@@ -3751,3 +3751,121 @@ a:focus-visible,
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Fase 53: coherencia visual R3, Fase 4 de la auditoría externa
+   (accesibilidad y cierre, R3-23 a R3-25, 11 dic 2026).
+   R3-25 es la lista de verificación final: va en el README.
+   Sin cambios de ids, clases funcionales, onclick ni disabled.
+   ========================================================================== */
+
+/* R3-23: contraste WCAG AA. Medido con luminancia relativa sobre
+   los pares reales texto/fondo (tabla completa en el README).
+   Solo se oscurece lo que quedaba bajo 4.5:1 en texto normal
+   (3:1 en texto grande/UI), lo mínimo y en la misma familia de
+   color, conservando la identidad CEV. */
+
+/* Texto secundario: #64748B daba 4.34:1 sobre el fondo de badge
+   #F1F5F9 y 3.86:1 en la pestaña segmentada inactiva sobre
+   --line. El token baja un paso en la misma escala slate:
+   5.79:1 en tarjeta, 5.53:1 en fondo, 5.28:1 en badge y
+   4.70:1 en segmentado inactivo. */
+:root { --ink-soft: #55677E; }
+
+/* Botón primario: el extremo verde del degradado (#359043) con
+   texto blanco daba 4.02:1 a 13.5 px. El degradado pasa al
+   verde CEV oscuro ya existente (--accent-dark, 5.83:1) y el
+   hover a un paso más oscuro (8.01:1). El verde CEV pleno se
+   conserva en bordes, iconos grandes y acentos. */
+button.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent-dark));
+}
+button.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-dark), #1F5C29);
+}
+
+/* Chip de filtro activo del alumno: blanco sobre --accent daba
+   4.02:1; sobre --accent-dark, 5.83:1. */
+.alu-chip-activo { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+/* Texto rojo sobre fondo rojo pálido: #E4151B sobre #FDECEC
+   daba 4.16:1. Baja a #C81016 (5.19:1), misma familia del
+   rojo CEV. El rojo pleno se conserva como fondo con texto
+   blanco (4.75:1) y en bordes/iconos. */
+.result.error, .alu-estado-baja, .alu-historial-ausente,
+.tabla-lista-papel td.celda-a, .btn-eliminar-usuario {
+  color: #C81016;
+}
+
+/* Texto verde sobre fondo verde pálido o tarjeta: #359043 daba
+   3.57:1 / 4.02:1. Pasa al verde CEV oscuro (5.17:1 / 5.83:1),
+   el mismo que ya usaban los badges de activa/presente. */
+.result.success, .paso-chip.paso-hecho, .estado-chip.ok,
+.tabla-lista-papel td.celda-p {
+  color: var(--accent-dark);
+}
+
+/* Texto ámbar: #D97706 daba 3.07:1 sobre --amber-soft y 3.19:1
+   en tarjeta. Baja a #B45309 (4.84:1 / 5.02:1). */
+.advertencias, .aviso-fecha-pasada, .estado-chip.pendiente,
+.tabla-lista-papel td.celda-j {
+  color: #B45309;
+}
+
+/* Botón de asistencia de Secundaria: blanco sobre el degradado
+   esmeralda daba 3.77:1 (y 3.06:1 en hover). El degradado baja
+   un paso (#047857 a #065F46, peor extremo 5.48:1); el hover
+   conserva el degradado y se distingue por sombra y elevación,
+   como ya hacía. */
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton {
+  background: linear-gradient(135deg, #047857, #065F46);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857, #065F46);
+}
+
+/* Estado «terminada» del horario de Secundaria: #94A3B8 sobre
+   blanco daba 2.56:1; pasa al texto secundario (5.79:1). */
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-terminada .alu-horario-estado {
+  color: var(--ink-soft);
+}
+
+/* Celda vacía de la lista tipo papel: #CBD5E1 (1.48:1) pasa al
+   texto secundario; si lleva marca, ahora se lee. */
+.tabla-lista-papel td.celda-vacia { color: var(--ink-soft); }
+
+/* R3-24: semántica y etiquetas.
+   - El título de marca del menú lateral pasa de span a h1 (el
+     panel docente no tenía h1; las vistas ya titulan en h2).
+     Solo se anula el margen por defecto del h1: mismo aspecto.
+   - «Concepto» en Calificaciones era un label sin control
+     asociado (titula un párrafo): pasa a span con la misma
+     presentación que el label base. */
+.menu-marca-titulo { margin: 0; }
+.alu-campo-etiqueta {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* R3-24: foco visible (refuerzo de R3-09). El anillo semitransparente
+   rgba(47,73,147,0.55) sobre blanco quedaba en 2.76:1; pasa al
+   azul CEV pleno (8.42:1 sobre blanco, 8.04:1 sobre el fondo),
+   mismo grosor y desplazamiento. */
+button:focus-visible,
+a:focus-visible,
+.alu-tabla-orden:focus-visible,
+.alu-foto-label:focus-visible,
+.segmented-option:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.busqueda-item:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}

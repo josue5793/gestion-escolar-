@@ -119,7 +119,7 @@ function cargarTareas() {
 function tarMaeMostrarTab_(tab) {
   var tabs = document.querySelectorAll('#tar-mae-tabs .asis-tab');
   tabs.forEach(function(b) {
-    b.classList.toggle('asis-tab-activo', b.getAttribute('data-tab') === tab);
+    b.classList.toggle('asis-tab-activo', b.getAttribute('data-tab') === tab); b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
   });
   var p1 = document.getElementById('tar-mae-panel-tareas');
   var p2 = document.getElementById('tar-mae-panel-por-calificar');

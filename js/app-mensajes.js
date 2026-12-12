@@ -439,7 +439,7 @@ function msgAluMostrarPestana_(cual) {
   var tabs = ['entrada', 'enviados', 'nuevo'];
   tabs.forEach(function(t) {
     var b = document.getElementById('msg-alu-tab-' + t);
-    if (b) b.classList.toggle('msg-tab-activo', t === cual);
+    if (b) { b.classList.toggle('msg-tab-activo', t === cual); b.setAttribute('aria-selected', t === cual ? 'true' : 'false'); }
   });
   var lista = document.getElementById('msg-alu-lista');
   var lectura = document.getElementById('msg-alu-lectura');
@@ -1234,7 +1234,7 @@ function msgMaeCambiarPestana_(p) {
   var tabs = ['recibidos', 'enviados', 'supervision', 'chats', 'por_alumno', 'nuevo', 'control'];
   tabs.forEach(function(t) {
     var b = document.getElementById('msg-mae-tab-' + t);
-    if (b) b.classList.toggle('msg-tab-activo', t === p);
+    if (b) { b.classList.toggle('msg-tab-activo', t === p); b.setAttribute('aria-selected', t === p ? 'true' : 'false'); }
   });
   var filtros = document.getElementById('msg-mae-filtros');
   var redactar = document.getElementById('msg-mae-redactar');

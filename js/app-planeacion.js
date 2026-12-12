@@ -129,7 +129,7 @@ function plaMostrarTab(tab) {
   ['nueva', 'lista'].forEach(function(t) {
     var btn = document.getElementById('pla-tab-' + t);
     var panel = document.getElementById('pla-panel-' + t);
-    if (btn) btn.classList.toggle('asis-tab-activo', t === tab);
+    if (btn) { btn.classList.toggle('asis-tab-activo', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
     if (panel) panel.style.display = t === tab ? '' : 'none';
   });
   if (tab === 'lista') plaCargarLista();
@@ -487,8 +487,8 @@ function plmMostrarTipo(tipo) {
   var btnMensual = document.getElementById('plm-tipo-mensual');
   var formTema = document.getElementById('pla-form-tema');
   var formMensual = document.getElementById('plm-form-mensual');
-  if (btnTema) btnTema.classList.toggle('asis-tab-activo', plmTipo_ === 'tema');
-  if (btnMensual) btnMensual.classList.toggle('asis-tab-activo', plmTipo_ === 'mensual');
+  if (btnTema) { btnTema.classList.toggle('asis-tab-activo', plmTipo_ === 'tema'); btnTema.setAttribute('aria-selected', plmTipo_ === 'tema' ? 'true' : 'false'); }
+  if (btnMensual) { btnMensual.classList.toggle('asis-tab-activo', plmTipo_ === 'mensual'); btnMensual.setAttribute('aria-selected', plmTipo_ === 'mensual' ? 'true' : 'false'); }
   if (formTema) formTema.style.display = plmTipo_ === 'tema' ? '' : 'none';
   if (formMensual) formMensual.style.display = plmTipo_ === 'mensual' ? '' : 'none';
 }

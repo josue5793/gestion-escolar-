@@ -55,7 +55,7 @@ function asisMostrarTab(tab) {
   ['tomar', 'ausentismo', 'diario'].forEach(function(t) {
     var btn = document.getElementById('asis-tab-' + t);
     var panel = document.getElementById('asis-panel-' + t);
-    if (btn) btn.classList.toggle('asis-tab-activo', t === tab);
+    if (btn) { btn.classList.toggle('asis-tab-activo', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
     if (panel) panel.style.display = (t === tab) ? '' : 'none';
   });
   if (tab === 'tomar') asisInitTomar_();

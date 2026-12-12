@@ -323,7 +323,7 @@ function repMostrarTab(tab) {
   var tabs = ['alumno', 'grupo', 'diaria'];
   tabs.forEach(function(t) {
     var btn = document.getElementById('rep-tab-' + t);
-    if (btn) btn.classList.toggle('asis-tab-activo', t === tab);
+    if (btn) { btn.classList.toggle('asis-tab-activo', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
     var panel = document.getElementById('rep-panel-' + t);
     if (panel) panel.style.display = (t === tab) ? '' : 'none';
   });

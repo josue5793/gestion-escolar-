@@ -264,9 +264,17 @@
    de CSS y plan de migración de onclick solo documentados (README),
    inline seguros a clases utilitarias, tokens de diseño en :root,
    preconnect de fuentes y movimiento reducido global. Sin cambios
-   de ids, clases funcionales, onclick ni funciones JS. */
+   de ids, clases funcionales, onclick ni funciones JS.
+   Fase 53: coherencia visual R3 Fase 4 (recursos en 79, versión
+   completa v3.2.79), visto bueno de Josué tras probar la Fase 3.
+   Accesibilidad y cierre de la auditoría (R3-23 a R3-25): contraste
+   WCAG AA medido y ajustado solo donde faltaba, semántica y
+   etiquetas (h1 del panel docente, role=tab/aria-selected en
+   pestañas, aria-label donde faltaba) y lista de verificación
+   final en el README. Sin cambios de ids, clases funcionales ni
+   onclick; en JS solo se sincroniza aria-selected. */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 78;
+$VERSION_RECURSOS = 79;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -279,7 +287,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=78">
+  <link rel="stylesheet" href="styles.css?v=79">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -605,9 +613,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <p class="desc">Escríbeles a tus compañeros de grupo y a tus profesores, como un pequeño correo. Solo ellos y tu maestro ven tus mensajes.</p>
           <div class="msg-alu-correo" id="msg-alu-correo">
             <div class="msg-alu-carpetas" role="tablist" aria-label="Carpetas de mensajes">
-              <button type="button" class="msg-tab msg-tab-activo" id="msg-alu-tab-entrada" onclick="msgAluMostrarPestana_('entrada')">Entrada <span class="msg-alu-contador-carpeta" id="msg-alu-contador-entrada" hidden>0</span></button>
-              <button type="button" class="msg-tab" id="msg-alu-tab-enviados" onclick="msgAluMostrarPestana_('enviados')">Enviados</button>
-              <button type="button" class="msg-tab" id="msg-alu-tab-nuevo" onclick="msgAluMostrarPestana_('nuevo')">Nuevo mensaje</button>
+              <button type="button" class="msg-tab msg-tab-activo" id="msg-alu-tab-entrada" onclick="msgAluMostrarPestana_('entrada')" role="tab" aria-selected="true">Entrada <span class="msg-alu-contador-carpeta" id="msg-alu-contador-entrada" hidden>0</span></button>
+              <button type="button" class="msg-tab" id="msg-alu-tab-enviados" onclick="msgAluMostrarPestana_('enviados')" role="tab" aria-selected="false">Enviados</button>
+              <button type="button" class="msg-tab" id="msg-alu-tab-nuevo" onclick="msgAluMostrarPestana_('nuevo')" role="tab" aria-selected="false">Nuevo mensaje</button>
             </div>
             <div id="msg-alu-lista"><p class="desc">Cargando mensajes…</p></div>
             <div class="msg-alu-lectura-col">
@@ -627,7 +635,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
                 <div class="msg-adjuntar">
                   <button type="button" class="btn-alumno-sec" onclick="msgAluElegirAdjunto_()"><i class="bi bi-paperclip"></i> Adjuntar de Mi nube</button>
                   <button type="button" class="btn-alumno-sec" onclick="document.getElementById('msg-alu-subir-input').click()"><i class="bi bi-cloud-upload"></i> Subir archivo</button>
-                  <input type="file" id="msg-alu-subir-input" hidden onchange="msgAluSubirAdjunto_(this)">
+                  <input type="file" id="msg-alu-subir-input" aria-label="Adjuntar archivo" hidden onchange="msgAluSubirAdjunto_(this)">
                   <span id="msg-alu-adjunto-chip" class="msg-chip" hidden></span>
                 </div>
                 <p class="desc" id="msg-alu-subir-estado" hidden></p>
@@ -745,7 +753,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <img id="app-logo" style="display:none;" alt="Logo de la escuela">
       <div class="badge-icon" id="app-badge-icon"><i class="bi bi-mortarboard-fill"></i></div>
       <div class="menu-marca-texto">
-        <span class="menu-marca-titulo">Gestión Escolar</span>
+        <h1 class="menu-marca-titulo">Gestión Escolar</h1>
         <span class="version-badge"><?= $VERSION_SITIO ?></span>
       </div>
       <p class="menu-marca-sub">Centro Escolar Veracruz</p>
@@ -937,7 +945,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
             <select id="alu-n-grado" onchange="aluNuevoGrado_()">
               <option value="">Elige el nivel primero</option>
             </select>
-            <input type="text" id="alu-n-grado-otro" maxlength="30" placeholder="Escribe el grado (ej. 1° C)" autocomplete="off" style="display:none;margin-top:6px;">
+            <input type="text" id="alu-n-grado-otro" aria-label="Escribe el grado" maxlength="30" placeholder="Escribe el grado (ej. 1° C)" autocomplete="off" style="display:none;margin-top:6px;">
           </div>
           <button type="button" class="btn-primary" onclick="aluAgregar(this)">Agregar alumno</button>
           <!-- Fase 17: aparece solo cuando el alta es un duplicado dado de baja. -->
@@ -977,7 +985,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
             <select id="alu-c-grado" onchange="aluCambiarGrado_()">
               <option value="">Elige el nivel primero</option>
             </select>
-            <input type="text" id="alu-c-grado-otro" maxlength="30" placeholder="Escribe el grado (ej. 1° C)" autocomplete="off" style="display:none;margin-top:6px;">
+            <input type="text" id="alu-c-grado-otro" aria-label="Escribe el grado" maxlength="30" placeholder="Escribe el grado (ej. 1° C)" autocomplete="off" style="display:none;margin-top:6px;">
           </div>
           <button type="button" class="btn-primary" onclick="aluCambiarGrupoGuardar(this)">Cambiar grupo</button>
           <button type="button" class="btn-accent" onclick="aluCambiarGrupoCancelar()">Cancelar</button>
@@ -993,10 +1001,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Asistencia</h2>
       <p class="desc">Toma la asistencia por grupo, revisa el ausentismo y el reporte diario. Si vuelves a tomar el mismo grupo el mismo día, se actualiza (no se duplica).</p>
 
-      <div class="asis-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" id="asis-tab-tomar" onclick="asisMostrarTab('tomar')">Tomar asistencia</button>
-        <button type="button" class="asis-tab" id="asis-tab-ausentismo" onclick="asisMostrarTab('ausentismo')">Ausentismo</button>
-        <button type="button" class="asis-tab" id="asis-tab-diario" onclick="asisMostrarTab('diario')">Reporte diario</button>
+      <div class="asis-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" id="asis-tab-tomar" onclick="asisMostrarTab('tomar')" role="tab" aria-selected="true">Tomar asistencia</button>
+        <button type="button" class="asis-tab" id="asis-tab-ausentismo" onclick="asisMostrarTab('ausentismo')" role="tab" aria-selected="false">Ausentismo</button>
+        <button type="button" class="asis-tab" id="asis-tab-diario" onclick="asisMostrarTab('diario')" role="tab" aria-selected="false">Reporte diario</button>
       </div>
 
       <!-- Panel: Tomar asistencia -->
@@ -1333,10 +1341,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Reportes</h2>
       <p class="desc">Reportes por alumno, por grupo y asistencia diaria por grupo. Con el botón de imprimir puedes guardar el reporte como PDF.</p>
 
-      <div class="asis-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" id="rep-tab-alumno" onclick="repMostrarTab('alumno')">Por alumno</button>
-        <button type="button" class="asis-tab" id="rep-tab-grupo" onclick="repMostrarTab('grupo')">Por grupo</button>
-        <button type="button" class="asis-tab" id="rep-tab-diaria" onclick="repMostrarTab('diaria')">Asistencia diaria</button>
+      <div class="asis-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" id="rep-tab-alumno" onclick="repMostrarTab('alumno')" role="tab" aria-selected="true">Por alumno</button>
+        <button type="button" class="asis-tab" id="rep-tab-grupo" onclick="repMostrarTab('grupo')" role="tab" aria-selected="false">Por grupo</button>
+        <button type="button" class="asis-tab" id="rep-tab-diaria" onclick="repMostrarTab('diaria')" role="tab" aria-selected="false">Asistencia diaria</button>
       </div>
 
       <!-- Panel: Por alumno -->
@@ -1436,12 +1444,12 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Calificaciones</h2>
       <p class="desc desc-larga" tabindex="0" title="Toca para ver la descripción completa">Sincroniza con Classroom, captura calificaciones a mano o por lote, configura los esquemas de evaluación por nivel y revisa la tabla del grupo con sus actividades, promedios y envío a Classroom.</p>
 
-      <div class="asis-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" id="cal-tab-sync" onclick="calMostrarTab('sync')">Sincronizar</button>
-        <button type="button" class="asis-tab" id="cal-tab-manual" onclick="calMostrarTab('manual')">Captura manual</button>
-        <button type="button" class="asis-tab" id="cal-tab-lote" onclick="calMostrarTab('lote')">Lote</button>
-        <button type="button" class="asis-tab" id="cal-tab-esquemas" onclick="calMostrarTab('esquemas')">Esquemas</button>
-        <button type="button" class="asis-tab" id="cal-tab-tabla" onclick="calMostrarTab('tabla')">Tabla</button>
+      <div class="asis-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" id="cal-tab-sync" onclick="calMostrarTab('sync')" role="tab" aria-selected="true">Sincronizar</button>
+        <button type="button" class="asis-tab" id="cal-tab-manual" onclick="calMostrarTab('manual')" role="tab" aria-selected="false">Captura manual</button>
+        <button type="button" class="asis-tab" id="cal-tab-lote" onclick="calMostrarTab('lote')" role="tab" aria-selected="false">Lote</button>
+        <button type="button" class="asis-tab" id="cal-tab-esquemas" onclick="calMostrarTab('esquemas')" role="tab" aria-selected="false">Esquemas</button>
+        <button type="button" class="asis-tab" id="cal-tab-tabla" onclick="calMostrarTab('tabla')" role="tab" aria-selected="false">Tabla</button>
       </div>
 
       <!-- Panel: Sincronizar con Classroom -->
@@ -1494,7 +1502,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           </select>
         </div>
         <div class="alu-campo">
-          <label>Concepto</label>
+          <span class="alu-campo-etiqueta">Concepto</span>
           <p class="desc" id="cal-concepto">—</p>
         </div>
         <button type="button" class="btn-primary" onclick="calSincronizar(this)">Sincronizar</button>
@@ -1674,10 +1682,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Tareas</h2>
       <p class="desc">Crea tareas para un grupo, ve quién entregó y quién falta, califica de 0 a 10 y comenta en privado. La nota cae en Calificaciones con el tema de la tarea. La tarea se cierra al llegar la fecha de entrega; puedes extenderla. En el detalle puedes calificar todas las entregas con una misma nota, y en la lista seleccionar tareas para eliminarlas (el borrado es definitivo).</p>
 
-      <div class="asis-tabs" id="tar-mae-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" data-tab="tareas" onclick="tarMaeMostrarTab_('tareas')">Mis tareas</button>
-        <button type="button" class="asis-tab" data-tab="por-calificar" onclick="tarMaeMostrarTab_('por-calificar')">Por calificar <span id="tar-mae-pc-n"></span></button>
-        <button type="button" class="asis-tab" data-tab="crear" onclick="tarMaeMostrarTab_('crear')">Crear tarea</button>
+      <div class="asis-tabs" id="tar-mae-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" data-tab="tareas" onclick="tarMaeMostrarTab_('tareas')" role="tab" aria-selected="true">Mis tareas</button>
+        <button type="button" class="asis-tab" data-tab="por-calificar" onclick="tarMaeMostrarTab_('por-calificar')" role="tab" aria-selected="false">Por calificar <span id="tar-mae-pc-n"></span></button>
+        <button type="button" class="asis-tab" data-tab="crear" onclick="tarMaeMostrarTab_('crear')" role="tab" aria-selected="false">Crear tarea</button>
       </div>
 
       <div id="tar-mae-panel-tareas">
@@ -1767,7 +1775,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Exámenes</h2>
       <p class="desc">Crea exámenes de Google Forms desde la «Plantilla Base de Examen», ve sus resultados y genera los exámenes calificados en la carpeta «Exámenes» de Drive.</p>
 
-      <div class="asis-tabs">
+      <div class="asis-tabs" role="tablist">
         <button type="button" class="asis-tab asis-tab-activo" id="exa-tab-crear" onclick="exaMostrarTab('crear')">Crear examen</button>
         <button type="button" class="asis-tab" id="exa-tab-lista" onclick="exaMostrarTab('lista')">Mis exámenes</button>
         <button type="button" class="asis-tab" id="exa-tab-resultados" onclick="exaMostrarTab('resultados')">Resultados</button>
@@ -1887,9 +1895,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Planeación</h2>
       <p class="desc">Secuencias didácticas y planes diarios con ayuda de Gemini. Gemini asiste, no condiciona: sin llave, escribe a mano y guarda igual.</p>
 
-      <div class="asis-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" id="pla-tab-nueva" onclick="plaMostrarTab('nueva')">Nueva secuencia</button>
-        <button type="button" class="asis-tab" id="pla-tab-lista" onclick="plaMostrarTab('lista')">Mis secuencias</button>
+      <div class="asis-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" id="pla-tab-nueva" onclick="plaMostrarTab('nueva')" role="tab" aria-selected="true">Nueva secuencia</button>
+        <button type="button" class="asis-tab" id="pla-tab-lista" onclick="plaMostrarTab('lista')" role="tab" aria-selected="false">Mis secuencias</button>
       </div>
 
       <!-- Panel: Nueva secuencia -->
@@ -1897,9 +1905,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <h2 class="zona-titulo">Nueva secuencia</h2>
       <p class="desc" id="pla-gemini-aviso"></p>
       <!-- Fase 7: selector de tipo (Por tema / Mensual). -->
-      <div class="asis-tabs">
-        <button type="button" class="asis-tab asis-tab-activo" id="plm-tipo-tema" onclick="plmMostrarTipo('tema')">Por tema</button>
-        <button type="button" class="asis-tab" id="plm-tipo-mensual" onclick="plmMostrarTipo('mensual')">Mensual (Primaria)</button>
+      <div class="asis-tabs" role="tablist">
+        <button type="button" class="asis-tab asis-tab-activo" id="plm-tipo-tema" onclick="plmMostrarTipo('tema')" role="tab" aria-selected="true">Por tema</button>
+        <button type="button" class="asis-tab" id="plm-tipo-mensual" onclick="plmMostrarTipo('mensual')" role="tab" aria-selected="false">Mensual (Primaria)</button>
       </div>
       <div id="pla-form-tema">
       <div class="alu-filtros">
@@ -2118,7 +2126,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <div id="plc-planes" style="display:none;">
         <h3 class="zona-titulo">Planes diarios</h3>
         <p class="desc">Revisa los planes y corrígelos antes de guardar. Se guardan como Doc en Drive, no en la base de datos.</p>
-        <textarea id="plc-planes-texto" rows="14"></textarea>
+        <textarea id="plc-planes-texto" rows="14" aria-label="Planes diarios"></textarea>
         <button type="button" class="btn-primary" onclick="plcGuardarPlanes(this)">Guardar planes en Drive</button>
         <button type="button" class="btn-accent" onclick="plcImprimir()">Imprimir</button>
         <div id="plc-planes-estado" class="estado-msg"></div>
@@ -2238,14 +2246,14 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     <section id="vista-mensajes" class="vista">
       <h2 class="zona-titulo">Mensajes</h2>
       <p class="desc desc-larga" tabindex="0" title="Toca para ver la descripción completa">Bandeja de mensajes con tus alumnos: lo que te escriben, lo que les escribes y todo lo que se escriben entre ellos (Supervisión). También puedes escribirle a todo un grupo, a todo un nivel o a toda la escuela, ver por alumno qué ha enviado cada uno y leer los chats grupales en vivo en «Chats grupales» (escribir ahí y pausar un grupo cuando haga falta). Los alumnos no pueden borrar mensajes; solo tú, y el borrado es suave: el mensaje queda guardado en Supervisión. Gemini vigila los mensajes: si un alumno escribe algo grave, lo elimina y le advierte en privado; en «Control» puedes bloquear el envío por alumno, por grupo o para toda la escuela.</p>
-      <div class="msg-pestanas" role="tablist">
-        <button type="button" class="msg-tab msg-tab-activo" id="msg-mae-tab-recibidos" onclick="msgMaeCambiarPestana_('recibidos')">Recibidos</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-enviados" onclick="msgMaeCambiarPestana_('enviados')">Enviados</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-supervision" onclick="msgMaeCambiarPestana_('supervision')">Supervisión</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-chats" onclick="msgMaeCambiarPestana_('chats')">Chats grupales</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-por_alumno" onclick="msgMaeCambiarPestana_('por_alumno')">Por alumno</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-nuevo" onclick="msgMaeCambiarPestana_('nuevo')">Nuevo mensaje</button>
-        <button type="button" class="msg-tab" id="msg-mae-tab-control" onclick="msgMaeCambiarPestana_('control')">Control</button>
+      <div class="msg-pestanas" role="tablist" aria-label="Pestañas de mensajes">
+        <button type="button" class="msg-tab msg-tab-activo" id="msg-mae-tab-recibidos" onclick="msgMaeCambiarPestana_('recibidos')" role="tab" aria-selected="true">Recibidos</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-enviados" onclick="msgMaeCambiarPestana_('enviados')" role="tab" aria-selected="false">Enviados</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-supervision" onclick="msgMaeCambiarPestana_('supervision')" role="tab" aria-selected="false">Supervisión</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-chats" onclick="msgMaeCambiarPestana_('chats')" role="tab" aria-selected="false">Chats grupales</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-por_alumno" onclick="msgMaeCambiarPestana_('por_alumno')" role="tab" aria-selected="false">Por alumno</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-nuevo" onclick="msgMaeCambiarPestana_('nuevo')" role="tab" aria-selected="false">Nuevo mensaje</button>
+        <button type="button" class="msg-tab" id="msg-mae-tab-control" onclick="msgMaeCambiarPestana_('control')" role="tab" aria-selected="false">Control</button>
       </div>
       <div id="msg-mae-filtros" hidden>
         <div class="alu-filtros">
@@ -2667,28 +2675,28 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=78"></script>
-<script src="js/app-reloj.js?v=78"></script>
-<script src="js/app-auth.js?v=78"></script>
-<script src="js/app-busqueda.js?v=78"></script>
-<script src="js/app-inicio.js?v=78"></script>
-<script src="js/app-alumnos.js?v=78"></script>
-<script src="js/app-asistencia.js?v=78"></script>
-<script src="js/app-observaciones.js?v=78"></script>
-<script src="js/app-horarios.js?v=78"></script>
-<script src="js/app-ahora.js?v=78"></script>
-<script src="js/app-calendario.js?v=78"></script>
-<script src="js/app-reporte-alumno.js?v=78"></script>
-<script src="js/app-classroom-sync.js?v=78"></script>
-<script src="js/app-calificaciones.js?v=78"></script>
-<script src="js/app-examenes.js?v=78"></script>
-<script src="js/app-planeacion.js?v=78"></script>
-<script src="js/app-configuracion.js?v=78"></script>
-<script src="js/app-administrar-alumnos.js?v=78"></script>
-<script src="js/app-alumno.js?v=78"></script>
-<script src="js/app-mensajes.js?v=78"></script>
-<script src="js/app-tareas.js?v=78"></script>
-<script src="js/app-promocion.js?v=78"></script>
-<script src="js/app-init.js?v=78"></script>
+<script src="js/app-core.js?v=79"></script>
+<script src="js/app-reloj.js?v=79"></script>
+<script src="js/app-auth.js?v=79"></script>
+<script src="js/app-busqueda.js?v=79"></script>
+<script src="js/app-inicio.js?v=79"></script>
+<script src="js/app-alumnos.js?v=79"></script>
+<script src="js/app-asistencia.js?v=79"></script>
+<script src="js/app-observaciones.js?v=79"></script>
+<script src="js/app-horarios.js?v=79"></script>
+<script src="js/app-ahora.js?v=79"></script>
+<script src="js/app-calendario.js?v=79"></script>
+<script src="js/app-reporte-alumno.js?v=79"></script>
+<script src="js/app-classroom-sync.js?v=79"></script>
+<script src="js/app-calificaciones.js?v=79"></script>
+<script src="js/app-examenes.js?v=79"></script>
+<script src="js/app-planeacion.js?v=79"></script>
+<script src="js/app-configuracion.js?v=79"></script>
+<script src="js/app-administrar-alumnos.js?v=79"></script>
+<script src="js/app-alumno.js?v=79"></script>
+<script src="js/app-mensajes.js?v=79"></script>
+<script src="js/app-tareas.js?v=79"></script>
+<script src="js/app-promocion.js?v=79"></script>
+<script src="js/app-init.js?v=79"></script>
 </body>
 </html>

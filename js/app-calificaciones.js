@@ -51,7 +51,7 @@ function calMostrarTab(tab) {
   var tabs = ['sync', 'manual', 'lote', 'esquemas', 'tabla'];
   tabs.forEach(function(t) {
     var btn = document.getElementById('cal-tab-' + t);
-    if (btn) btn.classList.toggle('asis-tab-activo', t === tab);
+    if (btn) { btn.classList.toggle('asis-tab-activo', t === tab); btn.setAttribute('aria-selected', t === tab ? 'true' : 'false'); }
     var panel = document.getElementById('cal-panel-' + t);
     if (panel) panel.style.display = (t === tab) ? '' : 'none';
   });
@@ -496,7 +496,7 @@ function calEsqPintarFilas_(rasgos) {
       + '<input type="text" class="esq-nombre" id="cal-e-nombre-' + i + '" maxlength="60" placeholder="Nombre del rasgo" value="' + escaparHtml(r.nombre) + '">'
       + '<input type="number" class="esq-valor" id="cal-e-valor-' + i + '" min="1" max="100" step="1" placeholder="%" value="' + r.valor + '" oninput="calEsqActualizarTotal_()">'
       + '<span class="esq-pct">%</span>'
-      + '<button type="button" class="btn-accent esq-quitar" onclick="calEsqQuitarFila(this)" title="Quitar este rasgo"><i class="bi bi-trash"></i></button>'
+      + '<button type="button" class="btn-accent esq-quitar" onclick="calEsqQuitarFila(this)" title="Quitar este rasgo" aria-label="Quitar este rasgo"><i class="bi bi-trash" aria-hidden="true"></i></button>'
       + '</div>';
   });
   html += '<div class="esq-total" id="cal-e-total"></div>';
@@ -518,7 +518,7 @@ function calEsqAgregarFila() {
   div.innerHTML = '<input type="text" class="esq-nombre" id="cal-e-nombre-' + i + '" maxlength="60" placeholder="Nombre del rasgo" value="">'
     + '<input type="number" class="esq-valor" id="cal-e-valor-' + i + '" min="1" max="100" step="1" placeholder="%" value="" oninput="calEsqActualizarTotal_()">'
     + '<span class="esq-pct">%</span>'
-    + '<button type="button" class="btn-accent esq-quitar" onclick="calEsqQuitarFila(this)" title="Quitar este rasgo"><i class="bi bi-trash"></i></button>';
+    + '<button type="button" class="btn-accent esq-quitar" onclick="calEsqQuitarFila(this)" title="Quitar este rasgo" aria-label="Quitar este rasgo"><i class="bi bi-trash" aria-hidden="true"></i></button>';
   var total = document.getElementById('cal-e-total');
   if (total) cont.insertBefore(div, total);
   else {
