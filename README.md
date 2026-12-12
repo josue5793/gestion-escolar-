@@ -4,7 +4,7 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión actual: **v3.2.77** (en vivo).
+Versión actual: **v3.2.78** (en vivo).
 
 ## Qué hace
 

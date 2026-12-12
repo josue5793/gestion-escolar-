@@ -257,9 +257,16 @@
    formulario con altura uniforme, estados cargando/vacío/error con
    un solo aspecto, primera columna de tabla fija en móvil y áreas
    táctiles de 44 px. Único HTML decorativo: clase desc-larga con
-   tabindex en 4 descripciones. */
+   tabindex en 4 descripciones.
+   Fase 52: coherencia visual R3 Fase 3 (recursos en 78, versión
+   completa v3.2.78), visto bueno de Josué tras probar la Fase 2.
+   Eficiencia y mantenimiento (R3-17 a R3-22): plan de consolidación
+   de CSS y plan de migración de onclick solo documentados (README),
+   inline seguros a clases utilitarias, tokens de diseño en :root,
+   preconnect de fuentes y movimiento reducido global. Sin cambios
+   de ids, clases funcionales, onclick ni funciones JS. */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 77;
+$VERSION_RECURSOS = 78;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -269,9 +276,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestión Escolar <?= $VERSION_SITIO ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=77">
+  <link rel="stylesheet" href="styles.css?v=78">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -1141,7 +1149,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         <button type="button" class="btn-accent" id="obs-cancelar-edicion" style="display:none;" onclick="obsCancelarEdicion()">Cancelar edición</button>
         <div id="obs-estado" class="estado-msg"></div>
         <!-- Fase 10: el análisis con Gemini queda colapsado (detalle bajo demanda). -->
-        <details class="colapsable gem-caja" style="margin-top:12px;">
+        <details class="colapsable gem-caja u-mt-12">
           <summary>Análisis del alumno con Gemini</summary>
           <p class="desc">Analiza al alumno elegido (arriba) con sus datos reales del periodo: asistencia, calificaciones y observaciones.</p>
           <button type="button" class="btn-accent" onclick="obsGemAnalizar(this)">Analizar alumno con Gemini</button>
@@ -1149,7 +1157,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         </details>
       </div>
 
-      <h2 class="zona-titulo" style="margin-top:24px;">Observaciones registradas</h2>
+      <h2 class="zona-titulo u-mt-24">Observaciones registradas</h2>
       <div class="alu-filtros">
         <div class="alu-campo">
           <label for="obs-f-nivel">Nivel</label>
@@ -1987,11 +1995,11 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <label for="plm-duracion">Duración por sesión, min (10–180)</label>
           <input type="number" id="plm-duracion" min="10" max="180" step="1" value="50">
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-proyecto">Proyecto</label>
           <input type="text" id="plm-proyecto" maxlength="200" placeholder="Ej. Evaluación del Primer Trimestre y Procesamiento de Imágenes Digitales">
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-campo">Campo formativo</label>
           <input type="text" id="plm-campo" placeholder="Ej. Saberes y Pensamiento Científico / De lo Humano y lo Comunitario">
         </div>
@@ -1999,39 +2007,39 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <label for="plm-metodologia">Metodología</label>
           <input type="text" id="plm-metodologia" maxlength="200" placeholder="Ej. Aprendizaje Servicio (AS) / STEM">
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-ejes">Ejes articuladores</label>
           <textarea id="plm-ejes" rows="2" placeholder="Ej. Pensamiento Crítico, Artes y Experiencias Estéticas, Inclusión"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-problema">Tema o situación problema</label>
           <textarea id="plm-problema" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-proposito">Propósito</label>
           <textarea id="plm-proposito" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-contenidos">Contenidos</label>
           <textarea id="plm-contenidos" rows="2" placeholder="Ej. Evaluación Trimestral 1, Tema 9 (Visualización de archivos, Pág. 29)"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-pda">PDA</label>
           <textarea id="plm-pda" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-instrumentos">Instrumentos de evaluación</label>
           <textarea id="plm-instrumentos" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-adecuaciones">Adecuaciones / Ajustes razonables (DUA / TEA / TDAH)</label>
           <textarea id="plm-adecuaciones" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-material">Material didáctico</label>
           <textarea id="plm-material" rows="2"></textarea>
         </div>
-        <div class="alu-campo" style="flex-basis:100%;">
+        <div class="alu-campo u-campo-completo">
           <label for="plm-observaciones">Observaciones</label>
           <textarea id="plm-observaciones" rows="2"></textarea>
         </div>
@@ -2659,28 +2667,28 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=77"></script>
-<script src="js/app-reloj.js?v=77"></script>
-<script src="js/app-auth.js?v=77"></script>
-<script src="js/app-busqueda.js?v=77"></script>
-<script src="js/app-inicio.js?v=77"></script>
-<script src="js/app-alumnos.js?v=77"></script>
-<script src="js/app-asistencia.js?v=77"></script>
-<script src="js/app-observaciones.js?v=77"></script>
-<script src="js/app-horarios.js?v=77"></script>
-<script src="js/app-ahora.js?v=77"></script>
-<script src="js/app-calendario.js?v=77"></script>
-<script src="js/app-reporte-alumno.js?v=77"></script>
-<script src="js/app-classroom-sync.js?v=77"></script>
-<script src="js/app-calificaciones.js?v=77"></script>
-<script src="js/app-examenes.js?v=77"></script>
-<script src="js/app-planeacion.js?v=77"></script>
-<script src="js/app-configuracion.js?v=77"></script>
-<script src="js/app-administrar-alumnos.js?v=77"></script>
-<script src="js/app-alumno.js?v=77"></script>
-<script src="js/app-mensajes.js?v=77"></script>
-<script src="js/app-tareas.js?v=77"></script>
-<script src="js/app-promocion.js?v=77"></script>
-<script src="js/app-init.js?v=77"></script>
+<script src="js/app-core.js?v=78"></script>
+<script src="js/app-reloj.js?v=78"></script>
+<script src="js/app-auth.js?v=78"></script>
+<script src="js/app-busqueda.js?v=78"></script>
+<script src="js/app-inicio.js?v=78"></script>
+<script src="js/app-alumnos.js?v=78"></script>
+<script src="js/app-asistencia.js?v=78"></script>
+<script src="js/app-observaciones.js?v=78"></script>
+<script src="js/app-horarios.js?v=78"></script>
+<script src="js/app-ahora.js?v=78"></script>
+<script src="js/app-calendario.js?v=78"></script>
+<script src="js/app-reporte-alumno.js?v=78"></script>
+<script src="js/app-classroom-sync.js?v=78"></script>
+<script src="js/app-calificaciones.js?v=78"></script>
+<script src="js/app-examenes.js?v=78"></script>
+<script src="js/app-planeacion.js?v=78"></script>
+<script src="js/app-configuracion.js?v=78"></script>
+<script src="js/app-administrar-alumnos.js?v=78"></script>
+<script src="js/app-alumno.js?v=78"></script>
+<script src="js/app-mensajes.js?v=78"></script>
+<script src="js/app-tareas.js?v=78"></script>
+<script src="js/app-promocion.js?v=78"></script>
+<script src="js/app-init.js?v=78"></script>
 </body>
 </html>

@@ -2465,7 +2465,7 @@ textarea { min-height: 60px; }
 .dash-clase-card { display: flex; flex-direction: column; gap: 6px; }
 .dash-agenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dash-agenda li { font-size: 13.5px; color: var(--ink); padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.dash-agenda-hoy { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
+.dash-agenda-hoy { border-color: var(--accent); background: var(--accent-soft); } /* R3-18: sin !important, ver bloque final */
 .dash-agenda-marca { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
 .dash-agenda-marca.dash-agenda-activa { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent); }
 .dash-ciclo-progreso-fila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; }
@@ -3683,5 +3683,71 @@ a:focus-visible,
   .alu-tabla-acciones button, .alu-tabla-acciones .alu-foto-label,
   .cal-tabla-acciones .btn-accent {
     min-height: 44px;
+  }
+}
+
+/* ==========================================================================
+   Fase 52: coherencia visual R3, Fase 3 de la auditoría externa
+   (eficiencia y mantenimiento, R3-17 a R3-22, 11 dic 2026).
+   R3-17 (consolidar CSS) y R3-22 (onclick inline) son SOLO PLAN:
+   van en el README de la fase, sin ejecutar. Sin cambios de ids,
+   clases funcionales, onclick, disabled ni funciones JS.
+   ========================================================================== */
+
+/* R3-19: tokens de diseño. Se centralizan los valores repetidos y se
+   usan SOLO en este bloque nuevo; el CSS histórico no se reescribe. */
+:root {
+  --texto-xs: 12px;
+  --texto-sm: 14px;
+  --texto-md: 16px;
+  --texto-lg: 20px;
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --control-sm: 36px;
+  --control-md: 44px;
+}
+
+/* R3-18: clases utilitarias que sustituyen los inline seguros (los que
+   el JS no manipula): 11 campos a todo ancho en Planeación (más 3
+   generados por app-planeacion.js) y 2 márgenes superiores. Los
+   display:none inline se quedan: el JS los alterna con
+   style.display en 111 sitios. */
+.u-campo-completo { flex-basis: 100%; }
+.u-mt-12 { margin-top: var(--esp-3); }
+.u-mt-24 { margin-top: var(--esp-6); }
+.u-oculto { display: none; }
+
+/* R3-18: compensación de los dos !important retirados de
+   .dash-agenda-hoy: con el li en el selector la especificidad
+   (0,2,1) gana a .dash-agenda li (0,1,1) sin necesitarlos, y el
+   resultado visual es el mismo. */
+.dash-agenda li.dash-agenda-hoy {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* R3-21: rendimiento percibido.
+   - content-visibility NO se aplica: las vistas inactivas ya son
+     display:none (.vista) y la activa se alterna por clase desde
+     mostrarVista(); content-visibility:auto en la activa arriesga
+     barras fijas/pegajosas y saltos de altura sin ganancia real,
+     porque el navegador ya no pinta lo oculto.
+   - will-change tampoco: las animaciones reales son cortas
+     (fadeIn/toastIn 0.15–0.2 s, spin) y will-change permanente
+     costaría memoria en cada botón.
+   - Sí se amplía prefers-reduced-motion a todo el sistema (antes
+     solo cubría las tarjetas del Inicio del alumno): sin
+     transiciones ni animaciones decorativas; el spinner de carga
+     se queda porque comunica espera. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none;
+    scroll-behavior: auto;
+  }
+  .asis-panel, .toast {
+    animation: none;
   }
 }
