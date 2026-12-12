@@ -272,9 +272,14 @@
    etiquetas (h1 del panel docente, role=tab/aria-selected en
    pestañas, aria-label donde faltaba) y lista de verificación
    final en el README. Sin cambios de ids, clases funcionales ni
-   onclick; en JS solo se sincroniza aria-selected. */
+   onclick; en JS solo se sincroniza aria-selected.
+   Fase 54: asistencia offline (recursos en 80, versión completa
+   v3.2.80), aprobado por Josué 12 dic 2026. Sin internet, la toma
+   se guarda en cola en el equipo y se sincroniza al volver la
+   señal; la última lista queda en caché para capturar sin señal.
+   En conflicto gana la captura más reciente y se avisa en pantalla. */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 79;
+$VERSION_RECURSOS = 80;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -287,7 +292,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=79">
+  <link rel="stylesheet" href="styles.css?v=80">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -1034,6 +1039,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           </div>
           <button type="button" class="btn-accent" onclick="asisCargarLista()">Cargar lista</button>
         </div>
+        <div id="asis-offline" class="asis-offline" style="display:none;"></div>
         <div id="asis-aviso"></div>
         <div id="asis-resumen"></div>
         <div class="acciones-masivas">
@@ -2675,28 +2681,28 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=79"></script>
-<script src="js/app-reloj.js?v=79"></script>
-<script src="js/app-auth.js?v=79"></script>
-<script src="js/app-busqueda.js?v=79"></script>
-<script src="js/app-inicio.js?v=79"></script>
-<script src="js/app-alumnos.js?v=79"></script>
-<script src="js/app-asistencia.js?v=79"></script>
-<script src="js/app-observaciones.js?v=79"></script>
-<script src="js/app-horarios.js?v=79"></script>
-<script src="js/app-ahora.js?v=79"></script>
-<script src="js/app-calendario.js?v=79"></script>
-<script src="js/app-reporte-alumno.js?v=79"></script>
-<script src="js/app-classroom-sync.js?v=79"></script>
-<script src="js/app-calificaciones.js?v=79"></script>
-<script src="js/app-examenes.js?v=79"></script>
-<script src="js/app-planeacion.js?v=79"></script>
-<script src="js/app-configuracion.js?v=79"></script>
-<script src="js/app-administrar-alumnos.js?v=79"></script>
-<script src="js/app-alumno.js?v=79"></script>
-<script src="js/app-mensajes.js?v=79"></script>
-<script src="js/app-tareas.js?v=79"></script>
-<script src="js/app-promocion.js?v=79"></script>
-<script src="js/app-init.js?v=79"></script>
+<script src="js/app-core.js?v=80"></script>
+<script src="js/app-reloj.js?v=80"></script>
+<script src="js/app-auth.js?v=80"></script>
+<script src="js/app-busqueda.js?v=80"></script>
+<script src="js/app-inicio.js?v=80"></script>
+<script src="js/app-alumnos.js?v=80"></script>
+<script src="js/app-asistencia.js?v=80"></script>
+<script src="js/app-observaciones.js?v=80"></script>
+<script src="js/app-horarios.js?v=80"></script>
+<script src="js/app-ahora.js?v=80"></script>
+<script src="js/app-calendario.js?v=80"></script>
+<script src="js/app-reporte-alumno.js?v=80"></script>
+<script src="js/app-classroom-sync.js?v=80"></script>
+<script src="js/app-calificaciones.js?v=80"></script>
+<script src="js/app-examenes.js?v=80"></script>
+<script src="js/app-planeacion.js?v=80"></script>
+<script src="js/app-configuracion.js?v=80"></script>
+<script src="js/app-administrar-alumnos.js?v=80"></script>
+<script src="js/app-alumno.js?v=80"></script>
+<script src="js/app-mensajes.js?v=80"></script>
+<script src="js/app-tareas.js?v=80"></script>
+<script src="js/app-promocion.js?v=80"></script>
+<script src="js/app-init.js?v=80"></script>
 </body>
 </html>

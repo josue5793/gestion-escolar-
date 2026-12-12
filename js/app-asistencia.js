@@ -67,12 +67,21 @@ function asisMostrarTab(tab) {
 
 /* Llena los filtros la primera vez y preselecciona la clase activa. */
 function asisInitTomar_() {
+  /* Fase 54: indicador offline y sincronizar pendientes al abrir. */
+  asisPintarOffline_();
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) asisSincronizarCola_();
   var selFecha = document.getElementById('asis-fecha');
   var selPeriodo = document.getElementById('asis-periodo');
   if (selFecha && !selFecha.value) selFecha.value = asisHoyISO_();
 
   apiFetch('asistencia', { params: { accion: 'alumnos' } })
     .then(function(res) {
+      /* Fase 54: cachear filtros para capturar sin señal. */
+      if (res.filtros) {
+        var cacheF = asisCacheLeer_() || {};
+        cacheF.filtros = res.filtros;
+        asisCacheGuardar_(cacheF);
+      }
       if (res.filtros) {
         if (!asisFiltrosCargados_) {
           llenarSelect_('asis-nivel', res.filtros.niveles, 'Elige el nivel');
@@ -101,7 +110,18 @@ function asisInitTomar_() {
       }
     })
     .catch(function(err) {
-      showToast('No se pudieron cargar los filtros: ' + escaparHtml(err.message), 'error');
+      /* Fase 54: sin señal, filtros desde la caché local. */
+      var cache = asisCacheLeer_();
+      if (cache && cache.filtros && !asisFiltrosCargados_) {
+        llenarSelect_('asis-nivel', cache.filtros.niveles, 'Elige el nivel');
+        llenarSelect_('asis-periodo', cache.filtros.periodos, 'Elige el periodo');
+        asisFiltrosCargados_ = true;
+        if (selPeriodo && !selPeriodo.value) selPeriodo.value = 'Segundo Trimestre';
+        asisPintarOffline_('Sin internet: usando la última lista guardada en este equipo.');
+        return;
+      }
+      showToast('No se pudieron cargar los filtros: ' + escaparHtml(err.message)
+        + ' Sin señal y sin lista guardada en este equipo: entra una vez con internet para poder capturar sin señal.', 'error');
     });
 }
 
@@ -167,7 +187,23 @@ function asisRefrescarGrados_(gradoAConservar) {
       }
       return false;
     })
-    .catch(function() { /* Si falla, el grado queda con el aviso. */ return false; });
+    .catch(function() {
+      /* Fase 54: sin señal, grados conocidos en la caché de listas. */
+      var cache = asisCacheLeer_();
+      var grados = [];
+      if (cache && cache.listas) {
+        Object.keys(cache.listas).forEach(function(k) {
+          var partes = k.split('|');
+          if (partes[0] === nivel && grados.indexOf(partes[1]) < 0) grados.push(partes[1]);
+        });
+      }
+      if (grados.length && selNivel && selNivel.value === nivel) {
+        llenarSelect_('asis-grado', grados.sort(), 'Elige el grado');
+        if (conservar && grados.indexOf(conservar) >= 0) selGrado.value = conservar;
+        return true;
+      }
+      return false;
+    });
 }
 
 /* Si hay clase activa ahora, pone su nivel+grado en los filtros (solo
@@ -243,6 +279,13 @@ function asisCargarLista() {
     params: { accion: 'alumnos', nivel: nivel, grado: grado, fecha: fecha, periodo: periodo }
   })
     .then(function(res) {
+      /* Fase 54: cachear la lista del grupo para capturar sin señal. */
+      var cacheL = asisCacheLeer_() || {};
+      cacheL.listas = cacheL.listas || {};
+      cacheL.listas[nivel + '|' + grado] = (res.alumnos || []).map(function(a) {
+        return { nombre: a.nombre, apellidos: a.apellidos };
+      });
+      asisCacheGuardar_(cacheL);
       asisAlumnos_ = res.alumnos || [];
       /* Precargar la toma existente (si la hay) en cada alumno. */
       asisAlumnos_.forEach(function(a) {
@@ -260,8 +303,32 @@ function asisCargarLista() {
       asisRenderLista_();
     })
     .catch(function(err) {
+      /* Fase 54: sin señal, lista desde la caché local (sin precarga
+         del servidor; si hay toma en cola para este grupo/fecha, se
+         precargan esas marcas). */
+      var cache = asisCacheLeer_();
+      var guardada = cache && cache.listas && cache.listas[nivel + '|' + grado];
+      if (guardada && guardada.length) {
+        var enCola = asisColaLeer_().filter(function(c) {
+          return c.nivel === nivel && c.grado === grado && c.fecha === fecha && c.periodo === periodo;
+        })[0];
+        var marcas = {};
+        if (enCola) enCola.alumnos.forEach(function(a) { marcas[a.nombre + '|' + a.apellidos] = a; });
+        asisAlumnos_ = guardada.map(function(a) {
+          var m = marcas[a.nombre + '|' + a.apellidos];
+          return { nombre: a.nombre, apellidos: a.apellidos,
+                   estado: m ? m.estado : '', nota: m ? (m.nota || '') : '', origen: '' };
+        });
+        if (aviso) aviso.innerHTML = '<div class="aviso-fecha-pasada">Sin internet: lista guardada en este equipo'
+          + (enCola ? ', con la toma pendiente de sincronizar precargada.' : '.')
+          + ' Al guardar quedará en cola y se sincronizará al volver la señal.</div>';
+        asisRenderLista_();
+        asisPintarOffline_();
+        return;
+      }
       if (cont) cont.innerHTML = '<p class="desc">No se pudo cargar la lista: '
-        + escaparHtml(err.message) + '</p>';
+        + escaparHtml(err.message)
+        + ' Sin señal y sin lista guardada de este grupo en este equipo: entra una vez con internet y carga el grupo para poder capturar sin señal.</p>';
     });
 }
 
@@ -358,14 +425,34 @@ function asisGuardar(boton) {
   var lista = asisAlumnos_.map(function(a) {
     return { nombre: a.nombre, apellidos: a.apellidos, estado: a.estado, nota: a.nota || '' };
   });
+  /* Fase 54: sin internet, directo a la cola del equipo. */
+  var toma = { nivel: nivel, grado: grado, periodo: periodo, fecha: fecha,
+               alumnos: lista, capturado_en: new Date().toISOString() };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    asisEncolar_(toma);
+    var msgOff = 'Sin internet: asistencia guardada en este equipo, se sincronizará al volver la señal.';
+    if (estado) estado.textContent = msgOff;
+    showToast(msgOff, 'exito');
+    return;
+  }
   if (estado) estado.textContent = 'Guardando…';
   apiFetch('asistencia', {
     method: 'POST',
     params: { accion: 'guardar' },
-    body: { fecha: fecha, periodo: periodo, nivel: nivel, grado: grado, alumnos: lista },
+    body: { fecha: fecha, periodo: periodo, nivel: nivel, grado: grado, alumnos: lista,
+            capturado_en: toma.capturado_en },
     boton: boton || null
   })
     .then(function(res) {
+      /* Fase 54: conflicto, ganó una captura más reciente. */
+      if (res.conflicto) {
+        var msgConf = 'Ya había una captura más reciente de este grupo en el servidor ('
+          + res.existente_capturado_en + '); se conservó esa y esta no se aplicó.';
+        if (estado) estado.textContent = msgConf;
+        showToast(escaparHtml(msgConf), 'error');
+        asisCargarLista();
+        return;
+      }
       var msg = 'Asistencia guardada: ' + res.total + ' alumno(s) — '
         + res.presentes + ' presente(s), ' + res.justificados + ' justificado(s), '
         + res.ausentes + ' ausente(s), ' + res.retardos + ' retardo(s).'
@@ -377,6 +464,15 @@ function asisGuardar(boton) {
       asisCargarLista();
     })
     .catch(function(err) {
+      /* Fase 54: fallo de red (sin respuesta del servidor) → cola.
+         Error de datos/sesión (con status) se avisa como siempre. */
+      if (!err.status) {
+        asisEncolar_(toma);
+        var msgCola = 'Sin conexión con el servidor: asistencia guardada en este equipo, se sincronizará al volver la señal.';
+        if (estado) estado.textContent = msgCola;
+        showToast(msgCola, 'exito');
+        return;
+      }
       if (estado) estado.textContent = 'No se pudo guardar: ' + err.message;
       showToast('No se pudo guardar: ' + escaparHtml(err.message), 'error');
     });
@@ -516,4 +612,119 @@ function asisCargarDiario() {
       cont.innerHTML = '<p class="desc">No se pudo cargar el reporte: '
         + escaparHtml(err.message) + '</p>';
     });
+}
+
+/* ==========================================================================
+   Fase 54: asistencia offline (12 dic 2026, aprobado por Josué).
+   - Sin internet (o si el guardado falla por red), la toma se guarda
+     en cola en este equipo (localStorage) con grupo, fecha, periodo,
+     marcas y hora de captura.
+   - Al volver la señal (evento online, al abrir la vista o botón
+     «Sincronizar ahora») la cola sube por api/asistencia.php
+     accion=guardar con capturado_en; en el servidor gana la captura
+     más reciente y si esta perdió se avisa en pantalla.
+   - La última lista/filtros quedan en caché local para capturar sin
+     señal tras haber entrado con internet al menos una vez.
+   Funciona igual en navegador y en la app Android envoltorio.
+   ========================================================================== */
+var ASIS_COLA_CLAVE_ = 'ge_asis_cola_v1';
+var ASIS_CACHE_CLAVE_ = 'ge_asis_cache_v1';
+var asisSincronizando_ = false;
+
+function asisColaLeer_() {
+  try { return JSON.parse(localStorage.getItem(ASIS_COLA_CLAVE_) || '[]'); }
+  catch (e) { return []; }
+}
+function asisColaGuardar_(cola) {
+  try { localStorage.setItem(ASIS_COLA_CLAVE_, JSON.stringify(cola)); } catch (e) {}
+}
+function asisCacheLeer_() {
+  try { return JSON.parse(localStorage.getItem(ASIS_CACHE_CLAVE_) || 'null'); }
+  catch (e) { return null; }
+}
+function asisCacheGuardar_(cache) {
+  try { localStorage.setItem(ASIS_CACHE_CLAVE_, JSON.stringify(cache)); } catch (e) {}
+}
+
+/* Indicador de pendientes / sin internet + botón Sincronizar ahora. */
+function asisPintarOffline_(mensaje) {
+  var el = document.getElementById('asis-offline');
+  if (!el) return;
+  var cola = asisColaLeer_();
+  var sinInternet = (typeof navigator !== 'undefined' && navigator.onLine === false);
+  if (!cola.length && !sinInternet && !mensaje) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  var html = '';
+  if (mensaje) html += escaparHtml(mensaje) + ' ';
+  if (sinInternet) html += 'Sin internet: la asistencia se guarda en este equipo y se sincronizará al volver la señal. ';
+  if (cola.length) {
+    html += '<strong>' + cola.length + ' toma(s) pendiente(s) de sincronizar</strong> ('
+      + cola.map(function(c) { return escaparHtml(c.nivel + ' ' + c.grado + ' · ' + asisFechaCorta_(c.fecha)); }).join('; ')
+      + '). <button type="button" class="btn-accent btn-auto" onclick="asisSincronizarCola_()">Sincronizar ahora</button>';
+  }
+  el.innerHTML = html;
+  el.style.display = '';
+}
+
+/* Encola una toma (reemplaza la pendiente del mismo grupo/fecha/periodo:
+   en el equipo manda la captura más reciente). */
+function asisEncolar_(toma) {
+  var cola = asisColaLeer_().filter(function(c) {
+    return !(c.nivel === toma.nivel && c.grado === toma.grado
+      && c.fecha === toma.fecha && c.periodo === toma.periodo);
+  });
+  cola.push(toma);
+  asisColaGuardar_(cola);
+  asisPintarOffline_();
+  return cola.length;
+}
+
+/* Sube la cola. Cada toma que el servidor aplica (o que pierde por
+   conflicto con una más reciente) sale de la cola y se avisa; si la
+   red sigue caída, la cola se queda intacta. */
+function asisSincronizarCola_() {
+  var cola = asisColaLeer_();
+  if (!cola.length || asisSincronizando_) { asisPintarOffline_(); return Promise.resolve(0); }
+  asisSincronizando_ = true;
+  var avisos = [];
+  var restantes = [];
+  var cadena = Promise.resolve();
+  cola.forEach(function(toma) {
+    cadena = cadena.then(function() {
+      return apiFetch('asistencia', {
+        method: 'POST', params: { accion: 'guardar' },
+        body: { fecha: toma.fecha, periodo: toma.periodo, nivel: toma.nivel,
+                grado: toma.grado, alumnos: toma.alumnos, capturado_en: toma.capturado_en }
+      }).then(function(res) {
+        if (res.conflicto) {
+          avisos.push('La toma de ' + toma.nivel + ' ' + toma.grado + ' del '
+            + asisFechaCorta_(toma.fecha) + ' no se aplicó: ya había una captura más reciente en el servidor ('
+            + res.existente_capturado_en + '). Se conservó la del servidor.');
+        } else {
+          avisos.push('Sincronizada la asistencia de ' + toma.nivel + ' ' + toma.grado
+            + ' del ' + asisFechaCorta_(toma.fecha) + ' (' + res.total + ' alumno(s)).');
+        }
+      }).catch(function(err) {
+        /* Error de red/sesión: se queda en cola. Error de datos (400):
+           también se queda y se avisa, para no perderla en silencio. */
+        restantes.push(toma);
+        avisos.push('No se pudo sincronizar ' + toma.nivel + ' ' + toma.grado + ' del '
+          + asisFechaCorta_(toma.fecha) + ': ' + err.message);
+      });
+    });
+  });
+  return cadena.then(function() {
+    asisSincronizando_ = false;
+    asisColaGuardar_(restantes);
+    var msg = avisos.join(' ');
+    asisPintarOffline_(restantes.length ? msg : '');
+    if (msg) showToast(escaparHtml(msg), restantes.length ? 'error' : 'exito');
+    var estado = document.getElementById('asis-estado');
+    if (estado && msg) estado.textContent = msg;
+    return cola.length - restantes.length;
+  });
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('online', function() { asisSincronizarCola_(); });
+  window.addEventListener('offline', function() { asisPintarOffline_(); });
 }

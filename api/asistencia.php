@@ -26,6 +26,15 @@
    - diario   (GET): reporte de un día (?fecha, ?nivel).
    - periodos (GET): lista de periodos de la tabla `periodos`.
    Solo con consultas preparadas (sin concatenar valores en el SQL).
+
+   Fase 54 (asistencia offline, 12 dic 2026): guardar acepta además
+   `capturado_en` (hora en que se capturó en el equipo, ISO). Columna
+   aditiva `asistencia.capturado_en`. Si el servidor ya tiene una toma
+   de ese grupo/fecha/periodo capturada DESPUÉS, no se pisa: responde
+   ok con conflicto=true y la hora ganadora, para que la pantalla lo
+   avise sin perder datos en silencio. Sin capturado_en (guardado en
+   línea de siempre) se usa la hora del servidor. El endpoint ya
+   libera el lock de sesión en auth.php (exigir_login, Fase 47c).
    ========================================================================= */
 
 require_once __DIR__ . '/../auth.php';
@@ -86,6 +95,22 @@ function asis_asegurar_origen_($pdo) {
     }
 }
 asis_asegurar_origen_($pdo);
+
+/* Columna `capturado_en` (Fase 54): hora de captura en el equipo para
+   resolver conflictos offline (gana la captura más reciente). Aditiva,
+   mismo patrón que `origen`. NULL = tomas anteriores a la Fase 54. */
+function asis_asegurar_capturado_($pdo) {
+    try {
+        $cols = $pdo->query('SHOW COLUMNS FROM asistencia LIKE "capturado_en"')->fetchAll();
+        if (!count($cols)) {
+            $pdo->exec('ALTER TABLE asistencia ADD COLUMN capturado_en DATETIME NULL AFTER origen');
+        }
+    } catch (Exception $e) {
+        /* Si no se puede agregar, se sigue; el guardado con
+           capturado_en fallará con error visible. */
+    }
+}
+asis_asegurar_capturado_($pdo);
 
 /* ==================== alumnos (GET) ==================== */
 if ($accion === 'alumnos' && $_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -181,6 +206,14 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $nivel = trim((string)($datos['nivel'] ?? ''));
     $grado = trim((string)($datos['grado'] ?? ''));
     $lista = $datos['alumnos'] ?? [];
+    /* Fase 54: hora de captura en el equipo (offline). Sin ella, la
+       del servidor. Se normaliza a 'Y-m-d H:i:s' para comparar. */
+    $capturadoEn = trim((string)($datos['capturado_en'] ?? ''));
+    $capturadoTs = $capturadoEn !== '' ? strtotime($capturadoEn) : false;
+    if ($capturadoEn !== '' && $capturadoTs === false) {
+        responder_error('La hora de captura no es válida.', 400);
+    }
+    $capturadoSql = date('Y-m-d H:i:s', $capturadoTs !== false ? $capturadoTs : time());
 
     if (!asis_fecha_valida($fecha)) responder_error('Elige una fecha válida (aaaa-mm-dd).', 400);
     if ($periodo === '' || $nivel === '' || $grado === '') {
@@ -225,6 +258,29 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
        registro de ese día/periodo/grupo/alumno se actualiza; si no,
        se inserta. Nada se borra. */
     try {
+        /* Fase 54: si ya hay una toma de este grupo/fecha/periodo
+           capturada después que esta, gana la más reciente y esta no
+           se aplica; se responde conflicto para avisar en pantalla. */
+        $stmtCap = $pdo->prepare(
+            'SELECT MAX(capturado_en) FROM asistencia
+             WHERE fecha = :fecha AND periodo = :periodo
+             AND nivel = :nivel AND grado = :grado'
+        );
+        $stmtCap->execute([
+            ':fecha' => $fecha, ':periodo' => $periodo,
+            ':nivel' => $nivel, ':grado' => $grado,
+        ]);
+        $maxExistente = $stmtCap->fetchColumn();
+        if ($maxExistente && strtotime($maxExistente) > strtotime($capturadoSql)) {
+            responder_json([
+                'ok' => true,
+                'conflicto' => true,
+                'aplicado' => false,
+                'capturado_en' => $capturadoSql,
+                'existente_capturado_en' => $maxExistente,
+                'total' => count($filas),
+            ]);
+        }
         $pdo->beginTransaction();
         $sel = $pdo->prepare(
             'SELECT id FROM asistencia
@@ -233,11 +289,12 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
              AND nombre = :nombre AND apellidos = :apellidos LIMIT 1'
         );
         $upd = $pdo->prepare(
-            "UPDATE asistencia SET estado = :estado, nota = :nota, origen = 'Manual' WHERE id = :id"
+            "UPDATE asistencia SET estado = :estado, nota = :nota, origen = 'Manual',
+             capturado_en = :capturado WHERE id = :id"
         );
         $ins = $pdo->prepare(
-            "INSERT INTO asistencia (fecha, periodo, nivel, grado, nombre, apellidos, estado, nota, origen)
-             VALUES (:fecha, :periodo, :nivel, :grado, :nombre, :apellidos, :estado, :nota, 'Manual')"
+            "INSERT INTO asistencia (fecha, periodo, nivel, grado, nombre, apellidos, estado, nota, origen, capturado_en)
+             VALUES (:fecha, :periodo, :nivel, :grado, :nombre, :apellidos, :estado, :nota, 'Manual', :capturado)"
         );
         $insertados = 0;
         $actualizados = 0;
@@ -251,7 +308,8 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $existe = $sel->fetch();
             if ($existe) {
                 $upd->execute([
-                    ':estado' => $f['estado'], ':nota' => $f['nota'], ':id' => $existe['id'],
+                    ':estado' => $f['estado'], ':nota' => $f['nota'],
+                    ':capturado' => $capturadoSql, ':id' => $existe['id'],
                 ]);
                 $actualizados++;
             } else {
@@ -260,6 +318,7 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':nivel' => $nivel, ':grado' => $grado,
                     ':nombre' => $f['nombre'], ':apellidos' => $f['apellidos'],
                     ':estado' => $f['estado'], ':nota' => $f['nota'],
+                    ':capturado' => $capturadoSql,
                 ]);
                 $insertados++;
             }
@@ -273,6 +332,9 @@ if ($accion === 'guardar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     responder_json([
         'ok' => true,
+        'conflicto' => false,
+        'aplicado' => true,
+        'capturado_en' => $capturadoSql,
         'total' => count($filas),
         'insertados' => $insertados,
         'actualizados' => $actualizados,
