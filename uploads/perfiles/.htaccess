@@ -1,0 +1,6 @@
+# Fotos de perfil (Gestión Escolar V 3.1, Fase 28). Son fotos de
+# menores: NUNCA se sirven por su ruta directa. La única forma de ver
+# una foto es api/foto-perfil.php, que exige sesión y comprueba quién
+# puede verla. Sin listado de directorio y sin acceso directo.
+Options -Indexes
+Require all denied

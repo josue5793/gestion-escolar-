@@ -1,0 +1,7 @@
+config.php
+*.zip
+uploads/*
+!uploads/perfiles/
+uploads/perfiles/*
+!uploads/perfiles/.htaccess
+!uploads/perfiles/index.html

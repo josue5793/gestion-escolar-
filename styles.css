@@ -1,0 +1,3687 @@
+/* =========================================================================
+   styles.css — Gestión Escolar V 3.0 (Fase 1)
+   Copia de Styles.html de Apps Script (V 2.23, colores del logo CEV),
+   adaptada a archivo CSS plano para el hosting PHP.
+   ========================================================================= */
+  :root {
+    /* V 2.23: paleta CEV — colores del logo de la escuela (C verde, E rojo, V azul) */
+    --ink: #0F172A;
+    --ink-soft: #64748B;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --line: #E2E8F0;
+    
+    --primary: #2F4993;          /* Azul CEV (la V del logo) */
+    --primary-dark: #263A76;     /* Azul CEV oscuro (hover) */
+    --primary-soft: #EBEEF7;     /* Azul CEV pálido */
+    
+    --accent: #359043;           /* Verde CEV (la C del logo) */
+    --accent-dark: #2A7336;      /* Verde CEV oscuro (hover) */
+    --accent-soft: #EAF4EB;      /* Verde CEV pálido */
+    
+    --verde: #359043;            /* Éxito (Verde CEV) */
+    --verde-soft: #EAF4EB;       /* Verde CEV pálido */
+    
+    --warn: #E4151B;             /* Error / Peligro (Rojo CEV, la E del logo) */
+    --warn-soft: #FDECEC;        /* Rojo CEV pálido */
+    
+    --amber: #D97706;            /* Alerta / Advertencias */
+    --amber-soft: #FFFBEB;
+    --amber-line: #FCD34D;
+    
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --shadow-md: 0 4px 12px -1px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+    --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 16px -6px rgba(15, 23, 42, 0.05);
+  }
+
+  * { 
+    box-sizing: border-box; 
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    padding: 24px 16px 60px;
+    line-height: 1.45;
+  }
+
+  /* Contenedor Principal — V 2.7: ancho limitado para que los
+     formularios y tarjetas no se estiren por toda la ventana.
+     Fase 9: 1240px para dar sitio a la barra lateral (240px).
+     Fase 33: sin tope de ancho — la app usa toda la ventana (Josué:
+     la columna centrada dejaba mucho blanco muerto a los lados). */
+  .app {
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  /* Encabezado Principal */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 20px;
+  }
+
+  .app-header .badge-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 28px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(47, 73, 147, 0.35);
+  }
+
+  .app-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+
+  .app-header p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  /* --- Estructuración por Zonas --- */
+  .zona-panel {
+    margin-bottom: 32px;
+  }
+
+  .zona-titulo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .zona-titulo::after {
+    content: '';
+    flex-grow: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+
+  /* Tarjetas Inteligentes Interactivas (Ajuste dinámico y efecto elástico) */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    /* Transición suave para simular deformación física/elástica */
+    transition: 
+      transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), 
+      box-shadow 0.25s ease, 
+      border-color 0.2s ease, 
+      background-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: auto; 
+    min-height: max-content;
+    justify-content: flex-start;
+    cursor: pointer;
+  }
+
+  /* Animación: Hover (Elevación y enfoque visual) */
+  .card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+  }
+
+  /* Animación: Click / Active (Efecto de compresión y hundimiento físico táctil) */
+  .card:active {
+    transform: translateY(-1px) scale(0.99);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  /* Exclusión de efectos interactivos agresivos sobre los contenedores globales fijos si se desea */
+  #global-card-container {
+    cursor: default;
+  }
+  #global-card-container:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+  #global-card-container:active {
+    transform: none;
+  }
+
+  /* Contenedores de Iconos en Tarjetas */
+  .card-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+    transition: transform 0.2s ease;
+  }
+  
+  .card:hover .card-icon-wrapper {
+    transform: scale(1.08) rotate(-3deg);
+  }
+
+  .card-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin: 0 0 4px;
+  }
+
+  .card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .card .desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+    line-height: 1.4;
+  }
+
+  /* Utilidades de espaciado y botones (Fase 1: sustituyen style inline repetidos) */
+  .estado-msg { margin-top: 8px; }
+  .card-separada { margin-top: 16px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-10 { margin-top: 10px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .btn-auto { width: auto; margin-top: 0; }
+  /* Los botones generados por JS (recientes, toasts, eliminar periodo) no
+     pueden llevar la clase .btn-auto en el HTML: comparten esta regla. */
+  .lista-recientes button, .toast .toast-acciones button, .lista-periodos .btn-eliminar-periodo { width: auto; margin-top: 0; }
+
+  /* --- V 2.21: Configuración organizada en tarjetas ---
+     Rejilla de 2 columnas en escritorio, 1 en móvil (regla en el bloque
+     @media de la V 2.12). Las tarjetas de formulario no se elevan al pasar
+     el mouse (sería incómodo al escribir); solo conservan el borde y la
+     sombra de .card. Los bloques anchos (Periodos, Rasgos) ocupan las 2
+     columnas. Las tarjetas solo-master ocultas (logo, Gemini) no dejan
+     hueco: display:none las saca de la rejilla. */
+  .config-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .card.config-tarjeta { cursor: default; }
+  .card.config-tarjeta:hover, .card.config-tarjeta:active { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line); }
+  .config-tarjeta-ancha { grid-column: 1 / -1; }
+  .config-tarjeta h3 { display: flex; align-items: center; gap: 8px; }
+  .config-tarjeta h3 i { color: var(--primary); font-size: 18px; }
+/* Fase 22: Configuración como panel de tarjetas. Cada categoría
+   (Escuela, Apariencia, Periodos y evaluación, Gemini, Base de datos,
+   Usuarios) es una tarjeta con su título; dentro siguen las tarjetas
+   de ajustes de siempre, con sus mismos ids y botones. */
+.cfg-categoria { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 16px; margin-bottom: 16px; }
+.cfg-categoria > .cfg-seccion-titulo { margin-top: 0; }
+.cfg-categoria .config-rejilla { margin-top: 12px; }
+
+  /* Inputs, Textareas y Formularios */
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    margin-top: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-family: inherit;
+    margin-bottom: 12px;
+    background: var(--card);
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--card);
+    box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.15);
+  }
+
+  textarea {
+    min-height: 70px;
+    resize: vertical;
+  }
+
+  /* Opciones Horizontales Compactas (Pregunta Única) */
+  .opciones-contenedor-horizontal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .opcion-bloque-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-soft);
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    transition: background 0.15s;
+  }
+
+  .opcion-bloque-inline:focus-within {
+    background: var(--card);
+    border-color: var(--primary);
+  }
+
+  .opcion-bloque-inline input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .opcion-bloque-inline input[type="text"] {
+    margin-bottom: 0;
+    padding: 4px 6px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+  }
+
+  .opcion-bloque-inline input[type="text"]:focus {
+    box-shadow: none;
+  }
+
+  /* Botones Modernizados con Efecto Activo y Gradientes */
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: auto; /* Empuja el botón al fondo si la tarjeta crece */
+    transition: all 0.15s ease, transform 0.1s ease;
+  }
+
+  button:active { 
+    transform: scale(0.96); 
+  }
+
+  button.btn-primary { 
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white; 
+    box-shadow: 0 4px 10px rgba(47, 73, 147, 0.2);
+  }
+
+  button.btn-primary:hover { 
+    background: linear-gradient(135deg, var(--primary-dark), var(--accent-dark));
+    box-shadow: 0 6px 16px rgba(47, 73, 147, 0.3);
+  }
+
+  button.btn-accent { 
+    background: var(--accent-soft); 
+    color: var(--primary); 
+    border: 1px solid rgba(47, 73, 147, 0.2);
+  }
+
+  button.btn-accent:hover { 
+    background: var(--primary-soft); 
+    color: var(--primary-dark);
+  }
+
+  button:disabled { 
+    opacity: 0.4; 
+    cursor: not-allowed; 
+    transform: none !important; 
+    box-shadow: none !important; 
+  }
+
+  /* Segmented Controls (Botones de Alternancia) */
+  .segmented { 
+    display: flex; 
+    gap: 4px; 
+    margin-bottom: 12px; 
+    background: var(--line);
+    padding: 3px;
+    border-radius: var(--radius-md);
+  }
+
+  .segmented-option {
+    flex: 1; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 6px;
+    padding: 7px 10px; 
+    border-radius: var(--radius-sm); 
+    border: none;
+    background: transparent; 
+    color: var(--ink-soft); 
+    font-size: 12.5px; 
+    font-weight: 700; 
+    cursor: pointer;
+    margin-top: 0;
+    transition: all 0.15s ease;
+  }
+
+  .segmented-option.active { 
+    background: var(--card); 
+    color: var(--primary); 
+    box-shadow: var(--shadow-sm);
+  }
+
+  .campo-seccion { 
+    display: none; 
+    animation: fadeIn 0.15s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Panel de Indicadores de Auditoría */
+  .panel-auditoria {
+    background: var(--primary-soft);
+    border: 1px solid rgba(47, 73, 147, 0.12);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    justify-content: space-around;
+    margin-top: 14px;
+  }
+
+
+  .auditoria-val { 
+    font-family: 'Space Grotesk', sans-serif; 
+    font-size: 24px; 
+    font-weight: 800; 
+    color: var(--primary); 
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .auditoria-lbl { 
+    font-size: 11px; 
+    font-weight: 600;
+    color: var(--ink-soft); 
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+
+  /* Spinners Animados */
+  .spinner { 
+    display: none; 
+    align-items: center; 
+    gap: 8px; 
+    margin-top: 12px; 
+    font-size: 13px; 
+    color: var(--ink-soft); 
+    background: #F9FAFB;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--line);
+  }
+
+  .spinner .bi { 
+    animation: spin 1s linear infinite; 
+    color: var(--primary); 
+    font-size: 16px;
+  }
+
+
+  @keyframes spin { 
+    to { transform: rotate(360deg); } 
+  }
+
+  /* Alertas de Resultados e Integración */
+  .result { 
+    display: none; 
+    margin-top: 12px; 
+    padding: 12px 14px; 
+    border-radius: var(--radius-md); 
+    font-size: 13px; 
+    align-items: flex-start; 
+    gap: 8px; 
+    line-height: 1.45;
+  }
+
+  .result.success { 
+    background: var(--verde-soft); 
+    color: var(--verde); 
+    border: 1px solid rgba(47, 73, 147, 0.15); 
+  }
+
+  .result.error { 
+    background: var(--warn-soft); 
+    color: var(--warn); 
+    border: 1px solid rgba(228, 21, 27, 0.15); 
+  }
+
+  .result a { 
+    color: inherit; 
+    font-weight: 700; 
+    text-decoration: underline; 
+  }
+
+  .result .bi { 
+    font-size: 16px; 
+    flex-shrink: 0; 
+  }
+
+  /* Advertencias de Reactivos Omitidos */
+  .advertencias { 
+    display: none; 
+    margin-top: 12px; 
+    padding: 14px; 
+    border-radius: var(--radius-md); 
+    font-size: 13px; 
+    background: var(--amber-soft); 
+    color: var(--amber); 
+    border: 1px solid var(--amber-line); 
+    flex-direction: column; 
+  }
+
+  .advertencias ul { 
+    margin: 6px 0 0; 
+    padding-left: 20px; 
+  }
+  /* === Fase 1: barra superior, zonas colapsables y pie === */
+  #global-card-container{position:sticky;top:0;z-index:100;box-shadow:var(--shadow-md);}
+  #global-card-container .auditoria-unidad{display:inline-flex;flex-direction:row;align-items:baseline;gap:6px;margin-right:18px;text-align:center;flex:1;}
+  .zona-panel{position:relative;}
+  .btn-colapsar{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-size:16px;line-height:1;cursor:pointer;}
+  .btn-colapsar:hover{background:var(--accent-soft);color:var(--accent-dark);}
+  .zona-panel.colapsada .zona-cuerpo{display:none;}
+  .app-footer{text-align:center;color:var(--ink-soft);font-size:13px;padding:18px 0 4px;}
+/* V 1.3: Navegación entre vistas */
+.menu-navegacion { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+.nav-btn { flex: 1; min-width: 140px; padding: 12px 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; font-size: 15px; border-radius: var(--radius-md); cursor: pointer; }
+.nav-btn:hover { border-color: var(--primary); }
+.nav-activo { background: var(--primary); color: #fff; border-color: var(--primary); }
+.vista { display: none; }
+.vista-activa { display: block; }
+.version-badge { display: inline-block; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.tabla-resultados { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.tabla-resultados th, .tabla-resultados td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: 14px; }
+.tabla-resultados th { background: var(--primary-soft); }
+
+/* ==========================================================================
+   V 1.7 (SPA): estilos nuevos — Dashboard, toasts, carga en botones,
+   indicadores de paso, resumen de resultados y resumen de asistencia.
+   El CSS original de arriba se conserva sin cambios.
+   ========================================================================== */
+
+/* --- Navegación por hash: los botones son enlaces <a> --- */
+.menu-navegacion a.nav-btn {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.menu-navegacion a.nav-btn.nav-activo { color: #fff; }
+
+/* --- Filas de asistencia (antes estilo inline en interfaz.html) ---
+   V 2.7: filas compactas; las opciones de estado son píldoras de selección
+   rápida (el radio queda oculto y la píldora marcada se resalta). */
+.asis-fila {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+  padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  margin-bottom: 6px; background: var(--card);
+}
+.asis-fila.asis-sin-marcar { border-color: var(--warn); background: var(--warn-soft); }
+.asis-nombre { flex: 1 1 200px; font-weight: 600; }
+.asis-opciones { display: flex; gap: 6px; flex-wrap: wrap; }
+.asis-opciones label {
+  display: inline-flex; align-items: center;
+  font-weight: 600; cursor: pointer; text-transform: none; letter-spacing: 0;
+  padding: 5px 12px; margin: 0; border: 1px solid var(--line);
+  border-radius: 999px; font-size: 12.5px; background: var(--card);
+  transition: all 0.15s ease;
+}
+.asis-opciones label input[type="radio"] { display: none; }
+.asis-opciones label:has(input:checked) { background: var(--primary); border-color: var(--primary); color: #fff; }
+.asis-nota { flex: 1 1 160px; margin-bottom: 0; }
+
+/* --- Filas de calificaciones (V 2.2) --- */
+.calif-lista { display: flex; flex-direction: column; gap: 8px; }
+.calif-fila {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  margin-bottom: 8px; background: var(--card);
+}
+.calif-nombre { flex: 1 1 220px; font-weight: 600; }
+.calif-nota { flex: 0 0 90px; text-align: center; }
+.calif-obs { flex: 1 1 200px; }
+
+/* --- Editor de esquemas de evaluación (V 2.2) --- */
+.esquema-fila { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.esquema-fila .esquema-nombre { flex: 1 1 160px; }
+.esquema-fila .esquema-valor { flex: 0 0 80px; text-align: center; }
+
+/* --- Dashboard (ViewHome) --- */
+.dashboard-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-bottom: 20px;
+}
+.dash-card { cursor: pointer; text-decoration: none; color: inherit; }
+.dash-card h3 { margin-bottom: 4px; }
+.dash-card .desc { margin-bottom: 0; }
+.dash-card .dash-accion {
+  margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--primary);
+  display: flex; align-items: center; gap: 6px;
+}
+.estado-sistema { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.estado-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+}
+.estado-chip .bi { font-size: 16px; }
+.estado-chip.ok { border-color: rgba(47, 73, 147, 0.4); color: var(--verde); }
+.estado-chip.pendiente { border-color: rgba(217, 119, 6, 0.4); color: var(--amber); }
+.estado-chip.error { border-color: rgba(228, 21, 27, 0.4); color: var(--warn); }
+.lista-recientes { list-style: none; margin: 0; padding: 0; }
+.lista-recientes li {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.lista-recientes li:last-child { border-bottom: none; }
+
+/* --- V 2.10: parrilla semanal de Horarios (como la imagen: 5 columnas,
+   tarjetas con el color del nivel, día de hoy resaltado) --- */
+.hor-leyenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 4px; }
+.hor-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.hor-chip-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.hor-parrilla { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+.hor-dia { display: flex; flex-direction: column; gap: 10px; }
+.hor-dia-titulo { background: #1E293B; color: #fff; text-align: center; font-weight: 700; font-size: 14px; padding: 8px 6px; border-radius: 20px; }
+.hor-dia-hoy .hor-dia-titulo { background: var(--primary-dark); box-shadow: 0 0 0 2px var(--primary); }
+.hor-hoy-badge { background: #fff; color: var(--primary-dark); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-left: 4px; }
+.hor-tarjeta { color: #fff; border-radius: var(--radius-md); padding: 12px; text-align: center; box-shadow: var(--shadow-sm); }
+.hor-tarjeta-profesor { font-weight: 700; font-size: 15px; }
+.hor-tarjeta-hora { font-weight: 600; font-size: 14px; margin-top: 2px; }
+.hor-tarjeta-grupo { font-weight: 600; font-size: 14px; }
+.hor-tarjeta-acciones { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.hor-accion { background: rgba(255,255,255,0.22); color: #fff; border: 1px solid rgba(255,255,255,0.55); border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.hor-accion:hover { background: rgba(255,255,255,0.38); }
+@media (max-width: 900px) { .hor-parrilla { grid-template-columns: repeat(3, 1fr); } }
+/* V 2.12: en móvil (≤768px) los días se apilan en 1 columna. */
+@media (max-width: 768px) { .hor-parrilla { grid-template-columns: 1fr; } }
+.lista-recientes .reciente-nombre { font-weight: 600; flex: 1 1 200px; }
+.lista-recientes .reciente-grado {
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  background: var(--primary-soft); border-radius: 999px; padding: 2px 10px;
+}
+.lista-recientes .reciente-fecha { font-size: 12px; color: var(--ink-soft); }
+.lista-recientes button { padding: 7px 12px; font-size: 12.5px; }
+
+/* --- Sistema de toasts (flotante, no bloqueante) --- */
+#toast-container {
+  position: fixed; right: 16px; bottom: 16px; z-index: 1000;
+  /* Fase 47c: el contenedor no intercepta clics (solo cada toast). */
+  pointer-events: none;
+  display: flex; flex-direction: column; gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+.toast {
+  pointer-events: auto;
+  display: flex; align-items: flex-start; gap: 10px;
+  background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+  padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: var(--ink);
+  animation: toastIn 0.2s ease forwards;
+}
+.toast-exito { border-left-color: var(--verde); }
+.toast-error { border-left-color: var(--warn); }
+.toast-info { border-left-color: var(--primary); }
+.toast .toast-icono { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.toast-exito .toast-icono { color: var(--verde); }
+.toast-error .toast-icono { color: var(--warn); }
+.toast-info .toast-icono { color: var(--primary); }
+.toast .toast-mensaje { flex: 1; }
+.toast .toast-acciones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.toast .toast-acciones button { padding: 8px 12px; font-size: 12.5px; }
+.toast .toast-cerrar {
+  background: none; border: none; width: auto; padding: 2px 6px; margin: 0;
+  font-size: 16px; color: var(--ink-soft); cursor: pointer; flex-shrink: 0;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Botón con indicador de carga --- */
+button.btn-cargando { opacity: 0.75; cursor: wait; }
+button.btn-cargando .bi.spin { animation: spin 1s linear infinite; display: inline-block; }
+
+/* --- Indicadores de paso (ViewExams) --- */
+.pasos-progreso {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.paso-chip {
+  flex: 1; min-width: 130px; display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft);
+}
+.paso-chip .paso-num {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--line); color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.paso-chip.paso-hecho { border-color: rgba(47, 73, 147, 0.4); color: var(--verde); }
+.paso-chip.paso-hecho .paso-num { background: var(--accent-dark); color: #fff; } /* V 2.23: verde oscuro, contraste 5.8:1 */
+.paso-chip.paso-activo { border-color: var(--primary); color: var(--primary); }
+.paso-chip.paso-activo .paso-num { background: var(--primary); color: #fff; }
+
+/* --- Resumen de resultados (ViewResults) --- */
+.resumen-resultados, .resumen-asistencia {
+  display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0;
+}
+.resumen-metrica {
+  flex: 1; min-width: 120px; background: var(--primary-soft);
+  border: 1px solid rgba(47, 73, 147, 0.12); border-radius: var(--radius-md);
+  padding: 12px 14px; text-align: center;
+}
+.resumen-metrica .resumen-val {
+  font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 800;
+  color: var(--primary); line-height: 1.1;
+}
+.resumen-metrica .resumen-lbl {
+  font-size: 11px; font-weight: 600; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.02em; margin-top: 2px;
+}
+
+/* --- Resumen de asistencia en tiempo real (ViewAttendance) --- */
+.resumen-asistencia .resumen-metrica { min-width: 100px; }
+.resumen-asistencia .resumen-metrica.presente { background: var(--verde-soft); }
+.resumen-asistencia .resumen-metrica.presente .resumen-val { color: var(--verde); }
+.resumen-asistencia .resumen-metrica.ausente { background: var(--warn-soft); }
+.resumen-asistencia .resumen-metrica.ausente .resumen-val { color: var(--warn); }
+/* V 2.7: Retardo con violeta, distinto de P (verde), J (ámbar) y A (rojo). */
+.resumen-asistencia .resumen-metrica.retardo { background: #F5F3FF; }
+.resumen-asistencia .resumen-metrica.retardo .resumen-val { color: #7C3AED; }
+.resumen-asistencia .resumen-metrica.sin-marcar { background: var(--amber-soft); }
+.resumen-asistencia .resumen-metrica.sin-marcar .resumen-val { color: var(--amber); }
+.acciones-masivas { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+
+/* ==========================================================================
+   V 2.0: interfaz renovada — iconos en la navegación y lista de periodos.
+   ========================================================================== */
+
+/* --- Iconos en la navegación principal --- */
+.menu-navegacion a.nav-btn { gap: 8px; }
+.menu-navegacion a.nav-btn .bi { font-size: 17px; }
+
+/* --- Lista de periodos (Configuración > Asistencia) --- */
+.lista-periodos { list-style: none; margin: 0; padding: 0; }
+.lista-periodos li {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.lista-periodos li:last-child { border-bottom: none; }
+.lista-periodos .periodo-nombre { font-weight: 600; flex: 1; }
+.lista-periodos .btn-eliminar-periodo {
+  padding: 7px 12px; font-size: 12.5px;
+  background: var(--warn-soft); color: var(--warn);
+  border: 1px solid rgba(228, 21, 27, 0.2);
+}
+.lista-periodos .btn-eliminar-periodo:hover { background: var(--warn); color: #fff; }
+
+/* ==========================================================================
+   V 2.1: pestañas de asistencia, grupos, lista tipo papel y reporte.
+   ========================================================================== */
+
+/* --- Pestañas de Asistencia --- */
+.asis-tabs {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  margin-bottom: 16px; background: var(--line);
+  padding: 3px; border-radius: var(--radius-md);
+}
+.asis-tab {
+  flex: 1; min-width: 110px; width: auto; margin-top: 0;
+  padding: 9px 12px; border-radius: var(--radius-sm); border: none;
+  background: transparent; color: var(--ink-soft);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.asis-tab:hover { color: var(--primary); }
+.asis-tab-activo { background: var(--card); color: var(--primary); box-shadow: var(--shadow-sm); }
+.asis-panel { animation: fadeIn 0.15s ease forwards; }
+
+/* --- Grupos --- */
+.grupos-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.grupo-item {
+  margin-top: 0; text-align: left;
+  display: flex; flex-direction: column; gap: 4px;
+  align-items: flex-start; justify-content: flex-start;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 16px;
+  box-shadow: var(--shadow-sm); cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.grupo-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+.grupo-nombre { font-size: 15px; font-weight: 700; color: var(--ink); }
+.grupo-alumnos { font-size: 13px; color: var(--ink-soft); }
+.grupo-accion { font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 6px; }
+
+/* --- Aviso de fecha pasada --- */
+.aviso-fecha-pasada {
+  background: var(--amber-soft); color: var(--amber);
+  border: 1px solid var(--amber-line); border-radius: var(--radius-md);
+  padding: 10px 12px; font-size: 13px; margin-bottom: 12px;
+}
+
+/* --- Lista tipo papel --- */
+.lista-papel { background: #fff; }
+.lista-papel h3 { font-family: 'Space Grotesk', sans-serif; font-size: 17px; margin: 12px 0 6px; }
+.tabla-scroll { overflow-x: auto; margin-top: 10px; }
+.tabla-lista-papel { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tabla-lista-papel th, .tabla-lista-papel td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; }
+.tabla-lista-papel th.col-alumno, .tabla-lista-papel td.col-alumno { text-align: left; min-width: 180px; }
+.tabla-lista-papel th { background: var(--primary-soft); font-size: 12px; }
+.tabla-lista-papel .col-num { width: 34px; color: var(--ink-soft); }
+.tabla-lista-papel .col-fecha { min-width: 44px; }
+.tabla-lista-papel .col-resumen { min-width: 34px; font-weight: 700; }
+.tabla-lista-papel td.celda-p { color: var(--verde); font-weight: 700; background: var(--verde-soft); }
+.tabla-lista-papel td.celda-j { color: var(--amber); font-weight: 700; background: var(--amber-soft); }
+.tabla-lista-papel td.celda-a { color: var(--warn); font-weight: 700; background: var(--warn-soft); }
+.tabla-lista-papel td.celda-r { color: #7C3AED; font-weight: 700; background: #F5F3FF; } /* V 2.7: Retardo */
+.tabla-lista-papel td.celda-vacia { color: #CBD5E1; }
+
+/* --- Búsqueda de alumno (reporte) --- */
+.lista-busqueda-alumno { list-style: none; margin: 0; padding: 0; }
+.lista-busqueda-alumno li { border-bottom: 1px solid var(--line); }
+.lista-busqueda-alumno li:last-child { border-bottom: none; }
+.lista-busqueda-alumno button {
+  margin-top: 0; text-align: left; justify-content: flex-start;
+  background: none; border: none; padding: 10px 4px;
+  font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.lista-busqueda-alumno button:hover { color: var(--primary); }
+.lista-busqueda-alumno .busqueda-grupo { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+
+/* --- V 2.5: login y sesión ---
+   V 2.20: login más elegante con controles más grandes (pedido de Josué,
+   5 dic 2026). Solo cambia el aspecto; la lógica de AppAuth.js.html y los
+   ids (loginUsuario, loginContrasena, btn-login, login-estado, login-logo,
+   pantalla-login) no se tocan. La tarjeta usa .login-pantalla .login-card
+   (mayor especificidad que .card) para que la regla .card de 480px no le
+   quite el aire en móvil. */
+.login-pantalla { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(160deg, #E9EFFA 0%, #F8FAFC 55%, #E9F3EA 100%); }
+.login-pantalla .login-card { max-width: 460px; width: 100%; text-align: center; padding: 40px 36px 36px; border-radius: 24px; box-shadow: 0 24px 60px -12px rgba(47, 73, 147, 0.25), 0 8px 24px -8px rgba(15, 23, 42, 0.10); }
+.login-card label { display: block; text-align: left; font-size: 14px; font-weight: 600; color: var(--ink); margin: 20px 0 8px; text-transform: none; letter-spacing: 0; }
+.login-card .badge-icon { width: 84px; height: 84px; border-radius: 24px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-size: 38px; margin: 0 auto 18px; box-shadow: 0 12px 32px rgba(47, 73, 147, 0.40); }
+.login-card h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 800; margin: 0 0 6px; color: var(--ink); letter-spacing: -0.02em; }
+.login-card .desc { font-size: 15px; margin: 0 0 10px; }
+/* V 2.20: la regla global de inputs no cubre type="password"; aquí se
+   estilan los dos campos del login (17px evita el zoom de iOS al enfocar). */
+.login-card input[type="text"], .login-card input[type="password"] { width: 100%; padding: 15px 18px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 17px; font-family: inherit; margin-bottom: 4px; background: var(--card); color: var(--ink); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.login-card input[type="text"]:focus, .login-card input[type="password"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(47, 73, 147, 0.15); }
+.login-card #btn-login { width: 100%; min-height: 54px; padding: 15px 20px; font-size: 17px; font-weight: 700; border-radius: 14px; margin-top: 22px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border: none; box-shadow: 0 8px 20px rgba(47, 73, 147, 0.35); }
+.login-card #btn-login:hover { background: linear-gradient(135deg, var(--primary-dark), var(--accent-dark)); box-shadow: 0 10px 26px rgba(47, 73, 147, 0.45); }
+.login-card #login-estado { margin-top: 16px; font-size: 14px; }
+.sesion-area { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+/* V 2.22: reloj del encabezado (digital o analógico), junto al nombre
+   de usuario en la esquina superior derecha, en todas las vistas. */
+.reloj-encabezado { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
+.reloj-encabezado:empty { display: none; }
+.reloj-analogico { display: block; width: 40px; height: 40px; flex-shrink: 0; }
+.ra-caratula { fill: #fff; stroke: var(--primary); stroke-width: 1.5; }
+.ra-marca { stroke: var(--ink-soft); stroke-width: 1; }
+.ra-marca-larga { stroke: var(--ink); stroke-width: 1.5; }
+.ra-manecilla-hora { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.ra-manecilla-minuto { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.ra-manecilla-segundo { stroke: var(--accent); stroke-width: 1; stroke-linecap: round; }
+.ra-centro { fill: var(--ink); }
+.btn-salir { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 600; }
+.btn-salir:hover { border-color: var(--primary); color: var(--primary); }
+.tabla-usuarios { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla-usuarios th, .tabla-usuarios td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+/* V 2.6: botones de acción en la tabla de usuarios (mismo rojo de eliminar
+   periodo; los botones no deben estirarse a todo lo ancho). */
+.tabla-usuarios .btn-accion-usuario { padding: 5px 10px; font-size: 12.5px; width: auto; margin-top: 0; }
+/* V 2.8: mismo botón compacto en la tabla de Ausentismo (Imprimir información). */
+.tabla-resultados .btn-accion-usuario { padding: 5px 10px; font-size: 12.5px; width: auto; margin-top: 0; white-space: normal; }
+.tabla-usuarios .btn-eliminar-usuario { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(228, 21, 27, 0.2); }
+.tabla-usuarios .btn-eliminar-usuario:hover { background: var(--warn); color: #fff; }
+/* V 2.9: botón Eliminar en la tabla de Observaciones (mismo rojo). */
+.tabla-resultados .btn-eliminar-usuario { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(228, 21, 27, 0.2); }
+.tabla-resultados .btn-eliminar-usuario:hover { background: var(--warn); color: #fff; }
+
+/* ==========================================================================
+   V 2.12: diseño responsivo (móvil). Solo se agrega comportamiento para
+   pantallas angostas; el escritorio (>768px) queda exactamente igual.
+   El meta viewport ya existe en Index.html
+   (width=device-width, initial-scale=1.0).
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Seguridad: la página nunca tiene scroll horizontal; el scroll de las
+     tablas y de la navegación es interno (cada uno en su contenedor).
+     `clip` no crea un contenedor de scroll, así que no rompe el sticky
+     de #global-card-container. */
+  html, body { overflow-x: clip; }
+
+  body { padding: 16px 12px 40px; }
+
+  /* Encabezado: se envuelve y se compacta. */
+  .app-header { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; }
+  .app-header .badge-icon { width: 48px; height: 48px; font-size: 22px; border-radius: 14px; }
+  .app-header h1 { font-size: 20px; }
+  .app-header p { font-size: 13px; }
+
+  /* Fase 9: la barra lateral es un panel fuera de pantalla; se abre con la
+     hamburguesa del encabezado. Sin JS no se abre: sin la clase
+     .menu-abierto en <body> queda oculta y no estorba. */
+  .app-cuerpo { display: block; }
+  .btn-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 22px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .menu-navegacion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 85vw);
+    flex: none;
+    z-index: 200;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 16px 12px 24px;
+    margin: 0;
+    max-height: none;
+    overflow-y: auto;
+    transform: translateX(-102%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  body.menu-abierto .menu-navegacion { transform: none; }
+  body.menu-abierto .menu-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 150;
+  }
+  /* El héroe de Inicio se apila en una columna. */
+  .inicio-hero { grid-template-columns: 1fr; }
+
+  /* Pantalla de login: tarjeta a ancho completo. */
+  .login-pantalla { padding: 16px 12px; }
+  /* V 2.20: el login conserva su aire en móvil (padding algo menor que en
+     escritorio, pero mayor que el de .card). */
+  .login-pantalla .login-card { padding: 32px 24px 28px; }
+  /* Fase 22: las dos tarjetas de la bienvenida se apilan en móvil. */
+  .login-bienvenida-cabecera h1 { font-size: 26px; }
+
+  /* Formularios: campos a 16px (evita el zoom automático de iOS al
+     enfocar) y con altura táctil; los de hora/fecha también a ancho completo. */
+  input[type="text"], input[type="number"], input[type="time"], input[type="date"], textarea, select {
+    font-size: 16px; padding: 12px 14px;
+  }
+  input[type="time"], input[type="date"] { width: 100%; }
+
+  /* Botones a la altura táctil (~44px). */
+  button { padding: 13px 16px; }
+  .btn-salir { padding: 10px 14px; }
+  .btn-colapsar { width: 40px; height: 40px; }
+
+  /* Filas de asistencia y calificaciones: la nota/observación ocupa su
+     propia fila y las píldoras de estado son más grandes al tacto. */
+  .asis-opciones label { padding: 10px 16px; font-size: 13px; }
+  .asis-nota { flex-basis: 100%; }
+  .calif-obs { flex-basis: 100%; }
+  .esquema-fila { flex-wrap: wrap; }
+
+  /* Controles segmentados: se envuelven en vez de aplastarse. */
+  .segmented { flex-wrap: wrap; }
+  .segmented-option { min-width: 120px; }
+
+  /* Botones de acción dentro de tablas y listas: más altos al tacto. */
+  .tabla-usuarios .btn-accion-usuario, .tabla-resultados .btn-accion-usuario { padding: 8px 12px; }
+  .lista-recientes button { padding: 9px 14px; }
+  .hor-accion { padding: 6px 12px; }
+
+  /* V 2.21: la rejilla de Configuración es de 1 columna en móvil. */
+  .config-rejilla { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  /* Tarjetas de Inicio en 1 columna. */
+  .dashboard-grid { grid-template-columns: 1fr; }
+  /* Fase 23: las tarjetas de cuentas de alumnos se apilan en 1 columna. */
+  .alu-tarjetas { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .app-header h1 { font-size: 19px; }
+}
+
+/* ==========================================================================
+   V 2.15: logo de la escuela y registro por grupo en Observaciones.
+   ========================================================================== */
+#login-logo { width: 80px; height: 80px; object-fit: contain; border-radius: 18px; margin: 0 auto 16px; display: block; }
+/* Fase 22: bienvenida con dos espacios. La cabecera lleva el logo
+   grande (120px) y el saludo; debajo, dos tarjetas lado a lado en
+   escritorio («Profesores» y «Alumnos») que se apilan en móvil
+   (regla en el bloque de 768px, junto a las demás reglas móviles). */
+.login-pantalla.login-bienvenida { flex-direction: column; }
+.login-bienvenida-cabecera { text-align: center; margin-bottom: 24px; }
+.login-bienvenida-cabecera #login-logo { width: 120px; height: 120px; }
+.login-bienvenida-cabecera .badge-icon { width: 96px; height: 96px; font-size: 44px; margin: 0 auto 16px; }
+.login-bienvenida-cabecera h1 { font-size: 30px; }
+/* Fase 30: bienvenida con UNA tarjeta centrada y pestañas (imagen de
+   referencia «Bienvenidos a Centro Escolar Veracruz»). La tarjeta
+   única sustituye a las dos tarjetas lado a lado de la Fase 22
+   (sus reglas de las dos tarjetas se eliminan);
+   los formularios y los ids no cambian. El botón «Entrar» lleva el degradado azul→verde de
+   la imagen (colores del CEV: --primary → --accent). */
+.login-bienvenida-cabecera .login-escuela { font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #475569; margin: 14px 0 6px; }
+.login-tarjeta-unica { text-align: left; }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f7; border-radius: 12px; padding: 5px; margin-bottom: 20px; }
+.login-tab { border: 0; background: transparent; padding: 11px 8px; border-radius: 9px; font-size: 15px; font-weight: 600; color: #475569; cursor: pointer; margin-top: 0; }
+.login-tab i { margin-right: 6px; }
+.login-tab.activo { background: #fff; color: #1e293b; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+.login-panel .desc { margin-top: 0; }
+.login-campo-icono { position: relative; }
+.login-campo-icono > i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 17px; pointer-events: none; }
+.login-campo-icono input[type="text"] { padding-left: 40px; }
+.login-campo-pass { position: relative; }
+.login-campo-pass > i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 17px; pointer-events: none; z-index: 1; }
+.login-campo-pass input[type="password"], .login-campo-pass input[type="text"] { padding-left: 40px; padding-right: 12px; }
+/* Fase 38: la casilla «Mostrar contraseña» va DEBAJO de la caja (ya no
+   hay ojo dentro del campo, así que el input no necesita el
+   padding-right de 44 px de la Fase 30). Es una etiqueta con su
+   casilla, a la izquierda, sin superponerse a nada: no intercepta
+   clics en la caja ni roba el foco. La regla lleva .login-card para
+   ganarle a .login-card label (que es display:block con margen). */
+.login-card label.login-mostrar { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-size: 14px; font-weight: 500; color: var(--ink-soft); cursor: pointer; }
+.login-mostrar input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.login-card button.login-entrar, .login-card #btn-login.login-entrar, .login-card #alu-btn-entrar.login-entrar { background: linear-gradient(90deg, var(--primary), var(--accent)); color: #fff; border: none; width: 100%; min-height: 54px; padding: 15px 20px; font-size: 17px; font-weight: 700; border-radius: 14px; margin-top: 22px; box-shadow: 0 8px 20px rgba(47, 73, 147, 0.35); }
+.login-card button.login-entrar:hover, .login-card #btn-login.login-entrar:hover, .login-card #alu-btn-entrar.login-entrar:hover { background: linear-gradient(90deg, var(--primary-dark), var(--accent-dark)); box-shadow: 0 10px 26px rgba(47, 73, 147, 0.45); }
+#app-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 12px; flex-shrink: 0; }
+#log-vista-previa { width: 120px; height: 120px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-md); margin-bottom: 12px; background: var(--card); }
+.obs-modo { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.obs-modo-opcion { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; margin-top: 0; }
+.obs-grupo-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.obs-grupo-lista { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 8px 12px; margin-bottom: 12px; }
+.obs-grupo-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-weight: 500; cursor: pointer; margin-top: 0; }
+#gem-analisis-resultado p { white-space: pre-line; }
+
+/* ==========================================================================
+   V 2.16: reloj en vivo y clase activa (Inicio + vista "Ahora").
+   ========================================================================== */
+.rel-inicio-card { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.rel-reloj { font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
+.rel-fecha { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+.rel-inicio-clase { flex: 1 1 220px; font-size: 14px; }
+.rel-inicio-clase .desc { margin-top: 2px; }
+.rel-reloj-card { text-align: center; margin-bottom: 20px; }
+.rel-reloj-grande { font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink); }
+.rel-activa-card { margin-bottom: 20px; }
+.rel-activa-etiqueta { font-size: 24px; margin: 4px 0 8px; }
+.rel-restante { font-size: 16px; font-weight: 700; color: var(--primary); margin: 8px 0 12px; }
+.rel-hoy-lista { list-style: none; margin: 0; padding: 0; }
+.rel-hoy-item { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); margin-bottom: 8px; background: var(--card); font-size: 14px; }
+.rel-hoy-item.rel-hoy-activa { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(47, 73, 147, 0.25); }
+.rel-hoy-item.rel-hoy-pasada { opacity: 0.55; }
+.rel-hoy-hora { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rel-hoy-grupo { font-weight: 600; flex: 1 1 160px; display: flex; align-items: center; gap: 8px; }
+.rel-hoy-color { width: 12px; height: 12px; border-radius: 4px; display: inline-block; flex-shrink: 0; }
+.rel-hoy-profesor { color: var(--ink-soft); }
+.rel-hoy-estado { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 10px; }
+.rel-hoy-pasada .rel-hoy-estado { color: var(--ink-soft); background: #F1F5F9; }
+@media (max-width: 768px) {
+  .rel-reloj-grande { font-size: 42px; }
+  .rel-activa-etiqueta { font-size: 20px; }
+}
+@media (max-width: 480px) {
+  .rel-reloj-grande { font-size: 34px; }
+  .rel-reloj { font-size: 26px; }
+}
+
+/* --- Impresión de la lista --- */
+@media print {
+  body { background: #fff; padding: 0; }
+  .app-header, .menu-navegacion, .btn-menu, .menu-velo, .accion-rapida, .asis-tabs, #global-card-container, .app-footer,
+  #toast-container, #asis-panel-lista > .desc, #asis-panel-lista > .card, #lista-estado { display: none !important; }
+  .tabla-lista-papel { font-size: 12px; }
+  .tabla-lista-papel th, .tabla-lista-papel td { padding: 5px 6px; }
+  /* Reporte por alumno: solo sale la hoja del reporte, sin filtros ni botones. */
+  #vista-reporte > .alu-filtros, #vista-reporte > .estado-msg,
+  #vista-reporte > .zona-titulo, #vista-reporte > .desc,
+  .rep-btn-imprimir { display: none !important; }
+  .rep-hoja { border: none !important; box-shadow: none !important; padding: 0 !important; }
+  .rep-hoja .tabla-resultados th, .rep-hoja .tabla-resultados td { font-size: 12px; padding: 5px 6px; }
+}
+
+/* ==========================================================================
+   V 3.0 Fase 2 — añadidos para Asistencia, Observaciones, Horarios y Ahora.
+   ========================================================================== */
+/* Los campos de fecha no estaban en la regla base de inputs (solo
+   text/number/textarea/select); en escritorio se veían sin estilo. */
+input[type="date"] {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-family: inherit;
+  margin-bottom: 12px;
+  background: var(--card);
+  color: var(--ink);
+  transition: all 0.15s ease;
+}
+input[type="date"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.15);
+}
+/* Los botones de acción masiva y de filtro no deben estirarse. */
+.acciones-masivas .btn-auto { width: auto; margin-top: 0; }
+/* Tarjetas de grupo en el reporte diario: no se elevan al pasar el mouse. */
+.card-separada { cursor: default; }
+.card-separada:hover, .card-separada:active { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line); }
+/* El select de alumno en Observaciones ocupa todo el ancho. */
+#obs-alumno { margin-bottom: 12px; }
+/* Botón "Ver detalle" del ranking: mismo estilo compacto que los demás. */
+.tabla-resultados .btn-accion-usuario { white-space: nowrap; }
+
+/* =========================================================================
+   V 3.0 Fase 1 — añadidos para la base PHP (Inicio + Alumnos).
+   ========================================================================= */
+/* Tarjeta "próximamente": vistas que llegan en las siguientes fases. */
+.dash-card-proximamente { cursor: default; }
+.dash-card-proximamente:hover, .dash-card-proximamente:active { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line); }
+/* Nota en el menú: resto de vistas en construcción. */
+.nav-proximamente { flex: 1; min-width: 140px; padding: 12px 16px; font-size: 13px; font-weight: 600; color: var(--ink-soft); text-align: center; }
+/* Filtros de Alumnos. */
+.alu-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+.alu-filtros .alu-campo { flex: 1 1 160px; }
+.alu-filtros .alu-campo.alu-busqueda { flex: 2 1 220px; }
+.alu-filtros label { margin-top: 0; }
+.alu-filtros button { width: auto; margin-top: 0; }
+.alu-total { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+/* Fase 23: tarjetas de cuentas de alumnos. Rejilla que se apila sola
+   en móvil (auto-fill con mínimo 280px); la tarjeta pendiente lleva
+   borde azul para destacar. El encabezado de grupo (nivel · grado)
+   separa cada bloque de tarjetas. */
+.alu-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.alu-tarjeta { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 14px; }
+.alu-tarjeta-pendiente { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(47, 73, 147, 0.18); }
+.alu-tarjeta-nombre { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; margin: 0 0 2px; color: var(--ink); }
+.alu-tarjeta-grupo { font-size: 13px; font-weight: 600; color: var(--primary); margin: 0 0 8px; }
+.alu-tarjeta-dato { font-size: 13px; color: var(--ink); margin: 0 0 8px; overflow-wrap: anywhere; }
+.alu-tarjeta p { margin-bottom: 8px; }
+.alu-estado { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.alu-estado-activa { color: var(--accent-dark); background: var(--accent-soft); }
+.alu-estado-inactiva { color: var(--ink-soft); background: #F1F5F9; }
+.alu-estado-baja { color: var(--warn); background: var(--warn-soft); }
+.alu-tarjeta-pendiente .alu-estado { color: #FFFFFF; background: var(--primary); }
+.alu-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.alu-acciones button { width: auto; margin-top: 0; }
+.alu-grupo-titulo { font-size: 15px; font-weight: 700; color: var(--ink); margin: 16px 0 8px; }
+.alu-grupo-titulo:first-child { margin-top: 4px; }
+/* Fase 17: baja de alumnos. La fila de un alumno dado de baja se ve
+   apagada; la marca «De baja» es texto, no un botón. El interruptor
+   «Mostrar dados de baja» va en la fila de filtros. */
+.alu-de-baja { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-right: 6px; }
+.tabla-alumnos tr.alu-fila-baja td { color: var(--ink-soft); }
+.alu-baja-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer; white-space: nowrap; }
+/* La tabla de alumnos reutiliza .tabla-resultados. */
+.tabla-alumnos td, .tabla-alumnos th { font-size: 13.5px; }
+
+/* ==========================================================================
+   V 3.0 Fase 3 — añadidos para el Reporte por alumno.
+   ========================================================================== */
+/* Hoja del reporte: tarjeta blanca que es lo único que sale al imprimir. */
+.rep-hoja {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 20px 22px;
+  margin-top: 16px;
+}
+.rep-encabezado { border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 8px; }
+.rep-encabezado h3 { margin: 0 0 4px; }
+.rep-encabezado p { margin: 2px 0; }
+.rep-seccion { margin-top: 22px; margin-bottom: 8px; font-size: 17px; }
+.rep-btn-imprimir { width: auto; margin-top: 16px; }
+
+/* ==========================================================================
+   Fase 3 — Calificaciones completa: lote y esquemas.
+   ========================================================================== */
+
+/* Campos de la tabla del lote (una calificación por alumno). */
+.cal-lote-input { width: 90px; padding: 6px 8px; text-align: center; }
+.cal-lote-obs { width: 100%; min-width: 140px; padding: 6px 8px; }
+
+/* Filas del editor de esquemas: nombre, peso, % y botón quitar. */
+.esq-fila {
+  display: flex; gap: 8px; align-items: center;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.esq-nombre { flex: 1; min-width: 180px; padding: 8px 10px; }
+.esq-valor { width: 80px; padding: 8px 10px; text-align: center; }
+.esq-pct { font-weight: 700; color: var(--ink-soft); }
+.esq-quitar { width: auto; margin-top: 0; padding: 8px 12px; }
+.esq-total { font-weight: 700; margin: 12px 0; }
+
+/* ==========================================================================
+   Fase 4 — Exámenes: detalle de resultados.
+   ========================================================================== */
+
+/* Opciones del detalle por alumno: verde la correcta, rojo la incorrecta
+   (mismos colores que el Doc calificado: #188038 y #CC0000). */
+.exa-op-correcta { color: #188038; }
+.exa-op-incorrecta { color: #CC0000; text-decoration: underline; }
+
+
+/* ==========================================================================
+   Fase 5 — Planeación, Configuración y Gemini en Observaciones
+   ========================================================================== */
+
+/* Texto de una secuencia o de unos planes (pre con salto de línea). */
+.pla-texto {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  background: var(--surface-muted, #f8fafc);
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: 420px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+/* Acciones de la tabla de secuencias (varios botones por fila). */
+.pla-acciones { white-space: normal; }
+.pla-acciones .btn-accent { width: auto; margin-top: 4px; }
+
+/* Caja de Gemini dentro del formulario de Observaciones. */
+.gem-caja {
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+  background: var(--surface-muted, #f8fafc);
+}
+.gem-caja .btn-accent { width: auto; margin-top: 12px; }
+
+/* Logo actual en la tarjeta de Configuración. */
+#cfg-logo-actual { border: 1px solid var(--line, #e2e8f0); border-radius: 8px; padding: 6px; background: #fff; margin: 8px 0; }
+
+/* ==========================================================================
+   Fase 7b — Cargar secuencia
+   ========================================================================== */
+
+/* Hoja de los planes diarios cargados: tarjeta blanca que es lo único
+   que sale al imprimir (mismo patrón que .rep-hoja de la Fase 3). */
+.plc-hoja {
+  background: #fff;
+  border: 1px solid var(--line, #e2e8f0);
+  border-radius: 8px;
+  padding: 20px 22px;
+  margin-top: 16px;
+}
+.plc-hoja h3 { margin: 0 0 8px; }
+.plc-hoja pre {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Impresión: solo sale la hoja (truco de visibility). Estas reglas van
+   DESPUÉS del bloque @media print existente, para que ganen los
+   empates. */
+@media print {
+  body.plc-imprimiendo * { visibility: hidden !important; }
+  body.plc-imprimiendo .plc-hoja, body.plc-imprimiendo .plc-hoja * { visibility: visible !important; }
+  body.plc-imprimiendo .plc-hoja { position: absolute; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; padding: 0 !important; }
+}
+
+/* ==================== Calendario (Fase 8, V 3.1) ==================== */
+.cal-controles { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.cal-mes { margin: 0 6px; font-size: 1.15rem; }
+.cal-filtro-label { font-size: .9rem; display: flex; gap: 6px; align-items: center; }
+.cal-filtro-label select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+.cal-semana, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-sem-dia { text-align: center; font-weight: 700; font-size: .8rem; padding: 4px 0; color: var(--ink-soft); }
+.cal-celda { min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; position: relative; font-size: 1rem; padding: 0; }
+.cal-celda-vacia { background: transparent; border-color: transparent; cursor: default; }
+.cal-celda:hover:not(.cal-celda-vacia) { outline: 2px solid var(--accent); }
+.cal-hoy { outline: 3px solid var(--accent); outline-offset: -1px; }
+.cal-sel { outline: 3px solid #E4151B; outline-offset: -1px; }
+.cal-num { display: block; padding: 10px 0; }
+.cal-puntos { position: absolute; top: 2px; right: 4px; font-size: .65rem; background: #111; color: #fff; border-radius: 50%; width: 16px; height: 16px; line-height: 16px; text-align: center; }
+.cal-detalle-titulo { margin-top: 0; }
+.cal-detalle-lista, .cal-prox-lista { list-style: none; padding: 0; margin: 8px 0; }
+.cal-detalle-lista li, .cal-prox-lista li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cal-chip { display: inline-block; width: 18px; height: 18px; border-radius: 4px; flex: 0 0 18px; margin-top: 2px; }
+.cal-cal-tag { font-size: .75rem; background: var(--primary-soft); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; white-space: nowrap; }
+.cal-en-curso { font-size: .75rem; background: #359043; color: #fff; border-radius: 10px; padding: 1px 7px; white-space: nowrap; }
+.cal-leyenda { display: flex; flex-wrap: wrap; gap: 6px; }
+.cal-leyenda-item { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 16px; padding: 4px 10px; cursor: pointer; font-size: .85rem; }
+.cal-leyenda-activa { outline: 2px solid var(--accent); }
+.cal-mes-detalle { margin-bottom: 6px; }
+.cal-mes-detalle summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+/* Etapa en Ahora (Fase 8, V 3.1) */
+.rel-etapa { border-left: 5px solid var(--accent); }
+.rel-etapa-sin-clases { border-left-color: #E4151B; }
+
+/* ==================== Navegación agrupada + Inicio (Fase 9, V 3.1) ==================== */
+
+/* Cuerpo con barra lateral: navegación a la izquierda, vistas a la derecha. */
+.app-cuerpo { display: flex; gap: 24px; align-items: flex-start; }
+#vistas { flex: 1 1 auto; min-width: 0; }
+
+/* Barra lateral: columna fija (sticky) de 240 px. */
+.menu-navegacion {
+  flex: 0 0 240px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 0;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+/* Los botones dejan de ser tarjetas a lo ancho: fila alineada a la izquierda,
+   sin borde ni fondo hasta el hover. */
+.menu-navegacion a.nav-btn {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 11px 14px;
+  border: 2px solid transparent;
+  background: transparent;
+  gap: 10px;
+}
+.menu-navegacion a.nav-btn:hover { background: var(--primary-soft); border-color: transparent; }
+/* Activo visible: fondo azul CEV sólido + texto blanco (como hoy), con sombra
+   para que no se confunda con el hover. El icono hereda el blanco. */
+.menu-navegacion a.nav-btn.nav-activo {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.menu-navegacion a.nav-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Encabezado de sección: mismo estilo que .zona-titulo, en pequeño. */
+.nav-seccion {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin: 18px 14px 6px;
+}
+.nav-seccion:first-of-type { margin-top: 12px; }
+/* Separador bajo el Inicio anclado. */
+.nav-divisor { border: none; border-top: 1px solid var(--line); margin: 10px 4px; }
+
+/* Botón hamburguesa y velo: ocultos en escritorio. */
+.btn-menu { display: none; }
+.menu-velo { display: none; }
+
+/* Accesos rápidos del encabezado (Ahora y Asistencia en un clic). */
+.app-header .sesion-area { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.accion-rapida {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--primary);
+  font-size: 18px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.accion-rapida:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+/* --- Inicio reorganizado: héroe con la clase de hoy y la etapa --- */
+.inicio-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.inicio-hero .card { margin-bottom: 0; }
+.rel-inicio-clase-wrap { flex: 1 1 220px; }
+.rel-inicio-clase-wrap .dash-accion { margin-top: 8px; }
+/* Tarjeta Ahora destacada entre los atajos (es el primer paso del día). */
+.dash-card-destacada { border: 2px solid var(--primary); }
+.dash-card-destacada .card-icon-wrapper { background: var(--primary); color: #fff; }
+
+/* ==========================================================================
+   V 3.1 Fase 10 — Interfaz eficiente (compacta).
+   Solo densidades y espaciados: paddings, márgenes, gaps y tamaños de
+   fuente/espacio menores para que quepa más información por pantalla.
+   LA PALETA NO CAMBIA: ningún color, fondo ni borde cambia aquí; las
+   variables --primary/--accent/--verde/--warn de :root quedan intactas.
+   Estas reglas van al final y ganan los empates por orden, con la misma
+   especificidad que las reglas que compactan.
+   ========================================================================== */
+
+/* Página y encabezado: menos aire arriba. */
+body { padding: 16px 12px 40px; }
+.app-header { gap: 14px; margin-bottom: 16px; padding-bottom: 12px; }
+.app-header .badge-icon { width: 52px; height: 52px; font-size: 24px; border-radius: 14px; }
+.app-header h1 { font-size: 22px; }
+.app-header p { margin-top: 2px; }
+#app-logo { width: 44px; height: 44px; }
+.sesion-area { gap: 8px; }
+.accion-rapida { width: 36px; height: 36px; font-size: 16px; }
+.btn-salir { padding: 5px 10px; }
+.app-footer { padding: 12px 0 4px; }
+
+/* Tarjetas más densas. */
+.card { padding: 14px; }
+.card-icon-wrapper { width: 36px; height: 36px; font-size: 18px; margin-bottom: 8px; }
+.card h3 { margin-bottom: 4px; }
+.card .desc { margin-bottom: 10px; }
+.zona-panel { margin-bottom: 20px; }
+.zona-titulo { margin-bottom: 10px; }
+.config-rejilla { gap: 10px; margin-top: 10px; }
+
+/* Títulos de sección de Configuración (Fase 10, punto 5). */
+.cfg-seccion-titulo { margin-top: 18px; }
+.cfg-seccion-titulo:first-of-type { margin-top: 8px; }
+
+/* Inicio: atajos y héroe más densos. */
+.dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.dash-card .dash-accion { margin-top: 10px; }
+.inicio-hero { gap: 10px; margin-bottom: 12px; }
+.estado-sistema { gap: 8px; margin-bottom: 12px; }
+.estado-chip { padding: 6px 12px; }
+
+/* Formularios y filtros: campos más bajos y juntos. */
+label { margin-top: 8px; margin-bottom: 4px; }
+input[type="text"], input[type="number"], textarea, select { padding: 8px 12px; margin-bottom: 8px; }
+input[type="date"] { padding: 8px 12px; margin-bottom: 8px; }
+textarea { min-height: 60px; }
+.alu-filtros { gap: 8px; margin-bottom: 8px; }
+.alu-total { margin-bottom: 6px; }
+.asis-tabs { margin-bottom: 10px; }
+.acciones-masivas { margin: 8px 0; }
+
+/* Tablas y listas compactas (misma información, menos alto por fila). */
+.tabla-resultados th, .tabla-resultados td { padding: 6px 8px; font-size: 13.5px; }
+.tabla-alumnos td, .tabla-alumnos th { font-size: 13px; }
+.tabla-usuarios th, .tabla-usuarios td { padding: 5px 8px; }
+.lista-recientes li { padding: 7px 4px; }
+.lista-periodos li { padding: 7px 4px; }
+.calif-lista { gap: 6px; }
+.calif-fila { gap: 8px; padding: 8px 10px; margin-bottom: 6px; }
+.esquema-fila { margin-bottom: 6px; }
+.obs-grupo-lista { max-height: 180px; }
+
+/* Resúmenes con métricas más bajas. */
+.resumen-resultados, .resumen-asistencia { gap: 8px; margin: 8px 0; }
+.resumen-metrica { padding: 9px 10px; }
+.resumen-metrica .resumen-val { font-size: 20px; }
+.pasos-progreso { margin-bottom: 14px; }
+.paso-chip { padding: 8px 10px; }
+
+/* Reloj y Ahora más compactos. */
+.rel-reloj-grande { font-size: 44px; }
+.rel-inicio-card { margin-bottom: 12px; }
+.rel-reloj-card { margin-bottom: 12px; }
+.rel-activa-card { margin-bottom: 12px; }
+.rel-hoy-item { padding: 7px 10px; }
+.ahora-compacto { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ahora-compacto .card { margin-bottom: 0; }
+
+/* Horarios: parrilla más densa. */
+.hor-parrilla { gap: 8px; margin-top: 8px; }
+.hor-dia { gap: 8px; }
+.hor-dia-titulo { padding: 6px; }
+.hor-tarjeta { padding: 9px; }
+
+/* Calendario: celdas más bajas. */
+.cal-controles { margin-bottom: 10px; }
+.cal-celda { min-height: 40px; }
+.cal-num { padding: 7px 0; }
+
+/* Reportes, planeación y hojas. */
+.rep-hoja { padding: 14px 16px; }
+.rep-seccion { margin-top: 16px; }
+.plc-hoja { padding: 14px 16px; }
+.pla-texto { max-height: 320px; padding: 10px 12px; }
+.gem-caja { padding: 10px; }
+
+/* Cuerpo con barra lateral: menos separación. */
+.app-cuerpo { gap: 16px; }
+.menu-navegacion a.nav-btn { padding: 9px 12px; }
+.nav-seccion { margin: 14px 14px 4px; }
+
+/* Toasts más bajos. */
+.toast { padding: 10px 12px; }
+
+/* Secciones colapsables (Fase 10, punto 2): el detalle queda bajo demanda. */
+.colapsable {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  padding: 8px 12px;
+  margin: 10px 0;
+}
+.colapsable > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--primary);
+  padding: 2px 0;
+  list-style-position: inside;
+}
+.colapsable > summary:hover { color: var(--primary-dark); }
+
+/* ==================== Monitor de base de datos (Fase 10, punto 6) ==================== */
+.bd-resumen { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.bd-metrica {
+  flex: 1; min-width: 120px; background: var(--primary-soft);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 10px 12px; text-align: center;
+}
+.bd-metrica .bd-val {
+  font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800;
+  color: var(--primary); line-height: 1.1;
+}
+.bd-metrica .bd-lbl {
+  font-size: 11px; font-weight: 600; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.02em; margin-top: 2px;
+}
+.bd-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bd-tabla th, .bd-tabla td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.bd-tabla th.num, .bd-tabla td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bd-tabla tr:last-child td { border-bottom: none; }
+.bd-zoom { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; flex-wrap: wrap; }
+.bd-zoom button { width: auto; margin-top: 0; }
+.bd-diagrama-scroll {
+  overflow: auto; max-height: 520px;
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--card); margin-top: 10px;
+}
+.bd-diagrama { display: block; }
+.bd-relaciones { font-size: 13px; margin: 10px 0 0; padding-left: 18px; }
+.bd-relaciones li { margin-bottom: 3px; }
+.bd-aviso { font-size: 12.5px; color: var(--ink-soft); }
+
+/* En móvil el icono del encabezado vuelve a 48px (regla de la V 2.12) y
+   el compacto de Ahora se apila en una columna. */
+@media (max-width: 768px) {
+  .app-header .badge-icon { width: 48px; height: 48px; font-size: 22px; }
+  .ahora-compacto { grid-template-columns: 1fr; }
+  .ahora-clase-plan { grid-template-columns: 1fr; }
+  .rel-reloj-grande { font-size: 36px; }
+}
+@media (max-width: 480px) {
+  .card { padding: 12px; }
+}
+
+/* =========================================================================
+   Fase 11 — Secuencias didácticas en Ahora (V 3.1)
+   - Clase activa y su secuencia didáctica, lado a lado (dos columnas).
+   - Títulos de grupo por nivel en «Mis secuencias».
+   ========================================================================= */
+.ahora-clase-plan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ahora-clase-plan .card { margin-bottom: 0; }
+/* La tarjeta de la secuencia llena su columna a lo alto. */
+#rel-planeacion-ahora { display: flex; }
+#rel-planeacion-ahora .card { flex: 1; }
+/* Si no hay clase (ni activa ni próxima) el hueco de la secuencia queda
+   vacío: la tarjeta de la clase ocupa todo el ancho. */
+.ahora-clase-plan:has(#rel-planeacion-ahora:empty) { grid-template-columns: 1fr; }
+/* Grupo por nivel en «Mis secuencias». */
+.pla-grupo-titulo { font-size: 15px; font-weight: 700; color: var(--ink); margin: 18px 0 8px; }
+.pla-grupo-titulo:first-child { margin-top: 4px; }
+
+/* =========================================================================
+   Fase 12 — Usuarios (V 3.1); Fase 12b, eliminar usuario
+   La sección «Usuarios» de Configuración reutiliza las clases que ya
+   existen: .config-rejilla, .config-tarjeta, .alu-filtros, .alu-campo,
+   .bd-tabla (la misma tabla del monitor de BD), .estado-msg y los
+   botones .btn-primary / .btn-accent. El botón «Eliminar» de la
+   Fase 12b reutiliza .btn-eliminar-usuario (ya existía para las
+   tablas de usuarios y resultados). No se agrega CSS nuevo.
+   ========================================================================= */
+
+/* =========================================================================
+   Fase 14 — Tabla de calificaciones (V 3.1)
+   Matriz estilo Classroom en la pestaña «Tabla» de Calificaciones.
+   Primera columna (alumno) fija al hacer scroll horizontal; celdas
+   editables al pulsar (calificación + comentario); fila de promedio
+   de la clase. Reutiliza .tabla-resultados y .tabla-scroll.
+   ========================================================================= */
+.cal-tabla { min-width: 640px; }
+.cal-tabla th, .cal-tabla td { text-align: center; white-space: nowrap; }
+.cal-tabla th.cal-tabla-alumno, .cal-tabla td.cal-tabla-alumno { text-align: left; min-width: 180px; }
+.cal-tabla th.cal-tabla-alumno, .cal-tabla td.cal-tabla-alumno {
+  position: sticky; left: 0; background: var(--card); z-index: 1;
+  box-shadow: 1px 0 0 var(--line);
+}
+.cal-tabla thead th.cal-tabla-alumno { background: var(--primary-soft); }
+.cal-tabla .cal-tabla-act { min-width: 96px; }
+.cal-tabla-rasgo { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+/* Fase 15 — Tema de Classroom en el encabezado de la tabla. */
+.cal-tabla-tema { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); font-style: italic; }
+.cal-tabla-prom { min-width: 76px; }
+.cal-tabla-promedio td { background: var(--primary-soft); }
+.cal-tabla-celda { cursor: pointer; }
+.cal-tabla-celda:hover { background: var(--primary-soft); outline: 2px solid var(--accent); outline-offset: -2px; }
+.cal-tabla-celda-editando { background: var(--primary-soft); }
+.cal-tabla-comentario { font-size: 13px; }
+.cal-tabla-cal { width: 70px; padding: 6px 8px; text-align: center; margin: 2px; }
+.cal-tabla-obs { width: 100%; min-width: 140px; padding: 6px 8px; margin: 2px 0; }
+.cal-tabla-acciones { display: flex; gap: 6px; justify-content: center; margin: 2px 0; }
+.cal-tabla-acciones .btn-accent { padding: 5px 10px; font-size: 12.5px; width: auto; margin-top: 0; }
+
+/* =========================================================================
+   Fase 16 — Alta de alumnos y cambio de grupo (V 3.1)
+   El formulario de alta reutiliza .colapsable (Fase 10). El área de
+   cambio de grupo usa el mismo aspecto de caja; los botones de la
+   tabla reutilizan .btn-accent como el de «Reporte de alumno».
+   ========================================================================= */
+#alu-cambiar {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  padding: 8px 12px;
+  margin: 10px 0;
+}
+#alu-cambiar > .desc { margin-top: 2px; }
+
+/* ==========================================================================
+   Fase 19 — Barra de estado azul + arreglo responsivo (V 3.1)
+   Dos cosas, en ese orden:
+
+   1) BARRA DE ESTADO: franja azul CEV (#2F4993, var --primary) con texto
+      blanco en la parte superior de la app, con el nombre del sitio, el
+      nombre completo del usuario de la sesión, el reloj y el botón Salir.
+      Reutiliza los ids existentes #sesion-nombre (lo llena mostrarApp_
+      en js/app-auth.js con el nombre del registro: para josuehl2 es
+      «Josué Hernández loyo»; para master es «Master», que es el nombre
+      registrado de esa cuenta) y #rel-reloj-encabezado (lo actualiza
+      relIniciarEncabezado_ en js/app-reloj.js; el reloj analógico
+      conserva su carátula blanca sobre el azul) y el botón Salir
+      (cerrarSesion(), sin cambios). La barra vive dentro de .app, así
+      que no se ve en la pantalla de login. No se toca ningún otro color.
+
+   2) ARREGLO RESPONSIVO (móvil): el diagnóstico en vivo a 360/390 px
+      (8 dic 2026, Chromium sin interfaz, copia local del paquete
+      Fase 18b) mostró que el sitio NO era usable en el teléfono por un
+      problema de cascada: las reglas de escritorio de la Fase 9 vienen
+      DESPUÉS del bloque responsivo de la V 2.12 en este archivo y, con
+      la misma especificidad, lo anulaban. Consecuencias medidas:
+      - .btn-menu { display: none; } (Fase 9) tapaba el inline-flex del
+        móvil: la hamburguesa no se veía nunca y el menú no se podía
+        abrir desde el teléfono.
+      - .app-cuerpo quedaba display: flex y .menu-navegacion
+        position: sticky con flex: 0 0 240px: la barra lateral, aunque
+        invisible (translateX(-102%)), reservaba 240 px y dejaba al
+        contenido ~100 px; todo se cortaba a la derecha (overflow-x:
+        clip lo escondía sin scroll) y el encabezado medía 245 px de alto.
+      - La Tabla de calificaciones (Fase 14) sí hacía scroll interno,
+        pero en una rendija de 110 px; Alumnos y Calendario se
+        desbordaban por el mismo estrechamiento.
+      La corrección reafirma las reglas móviles AL FINAL del archivo,
+      para que ganen por orden sin tocar el escritorio (>768px), que
+      queda exactamente igual. Los archivos JS no cambian: el menú ya
+      se abría y cerraba bien cuando se pulsaba (alternarMenu_ /
+      cerrarMenu_ en js/app-core.js); lo que faltaba era el botón.
+   ========================================================================== */
+
+/* --- Barra de estado (todas las pantallas) --- */
+.barra-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  margin-bottom: 16px;
+}
+.barra-estado-sitio {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.barra-estado-datos {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.barra-estado #sesion-nombre {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.barra-estado .reloj-encabezado { color: #fff; }
+/* Carátula del reloj analógico legible sobre el azul. */
+.barra-estado .ra-caratula { stroke: #fff; }
+.barra-estado .btn-salir {
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #fff;
+  background: transparent;
+  min-height: 36px;
+  padding: 6px 14px;
+  /* El botón base es width: 100% (línea 326): aquí va a su medida para
+     que quede junto al nombre y al reloj, no en una fila solo. */
+  width: auto;
+  margin-top: 0;
+}
+.barra-estado .btn-salir:hover {
+  background: #fff;
+  color: var(--primary);
+  border-color: #fff;
+}
+/* La barra no se imprime (como el encabezado). */
+@media print {
+  .barra-estado { display: none !important; }
+}
+
+@media (max-width: 768px) {
+  /* Hamburguesa visible y panel lateral fuera de pantalla (reafirmado:
+     la Fase 9 lo anulaba; ver el encabezado de esta sección). */
+  .btn-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 22px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .app-cuerpo { display: block; }
+  .menu-navegacion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 85vw);
+    flex: none;
+    z-index: 200;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 16px 12px 24px;
+    margin: 0;
+    max-height: none;
+    overflow-y: auto;
+    transform: translateX(-102%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  body.menu-abierto .menu-navegacion { transform: none; }
+  body.menu-abierto .menu-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 150;
+  }
+
+  /* El héroe de Inicio se apila en una columna (la rejilla de 2 columnas
+     de la Fase 9 ganaba a la regla de la V 2.12). */
+  .inicio-hero { grid-template-columns: 1fr; }
+
+  /* Encabezado: los accesos rápidos se envuelven sin tapar contenido.
+     La descripción bajo el título se oculta en móvil: el nombre del
+     sitio ya está en la barra de estado y en el título, y así el
+     encabezado no ocupa una fila extra en el teléfono. */
+  .app-header > div > p { display: none; }
+  .app-header .sesion-area { flex-wrap: wrap; }
+  .accion-rapida { width: 44px; height: 44px; font-size: 18px; }
+  /* Enlaces del menú lateral: altura táctil. */
+  .menu-navegacion a.nav-btn { padding: 12px 14px; min-height: 44px; }
+
+  /* Barra de estado: se envuelve con elegancia en dos filas. */
+  .barra-estado { padding: 10px 12px; }
+  .barra-estado-datos { gap: 6px 12px; }
+  .barra-estado .btn-salir { min-height: 44px; padding: 10px 16px; }
+
+  /* Botones dentro de tablas y listas: altura táctil (~44 px). */
+  .tabla-usuarios .btn-accion-usuario,
+  .tabla-resultados .btn-accion-usuario { min-height: 44px; padding: 8px 12px; }
+
+  /* El interruptor «Mostrar dados de baja» puede partir su texto en
+     vez de empujar la fila fuera de la pantalla. */
+  .alu-baja-toggle { white-space: normal; }
+}
+
+@media (max-width: 480px) {
+  /* Tarjetas de Inicio en 1 columna (la rejilla auto-fit de la Fase 10
+     ganaba a la regla de la V 2.12). */
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .card { padding: 12px; }
+}
+
+/* ==========================================================================
+   FASE 21 — Espacio del alumno (panel amigable con el logo)
+   Colores del logo CEV: azul #2F4993, verde #359043, rojo #E4151B
+   (variables --primary, --accent/--verde y --warn de :root).
+   Botones grandes y alturas táctiles (~44 px como mínimo; el botón de
+   asistencia es mucho más grande). Estas reglas van al final y no
+   tocan las vistas del maestro.
+   ========================================================================== */
+
+/* Enlace del alumno en la tarjeta de login de maestros. */
+.alumno-enlace { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.alumno-enlace .desc { margin: 0 0 10px; }
+.btn-alumno, .btn-alumno-sec {
+  display: block; width: 100%; min-height: 48px; padding: 12px 16px;
+  font-size: 16px; font-weight: 700; font-family: inherit; border-radius: 14px;
+  cursor: pointer; margin-top: 10px;
+}
+.btn-alumno { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border: none; box-shadow: 0 8px 20px rgba(47, 73, 147, 0.35); }
+.btn-alumno:hover { background: linear-gradient(135deg, var(--primary-dark), var(--accent-dark)); }
+.btn-alumno-sec { background: var(--card); color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-alumno-sec:hover { background: var(--primary-soft); }
+
+/* Tarjeta amigable del alumno: letra más grande y todo centrado. */
+.panel-alumno { text-align: center; }
+.panel-alumno h1 { font-size: 30px; }
+.panel-alumno .desc { font-size: 16px; }
+.panel-alumno label { font-size: 15px; }
+.panel-alumno input[type="text"], .panel-alumno input[type="password"] { font-size: 17px; }
+.panel-alumno select {
+  width: 100%; padding: 15px 18px; border: 1.5px solid var(--line); border-radius: 14px;
+  font-size: 17px; font-family: inherit; margin-bottom: 4px; background: var(--card); color: var(--ink);
+}
+.panel-alumno select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(47, 73, 147, 0.15); }
+/* Logo de la escuela en las pantallas del alumno: bien visible y al frente. */
+.alumno-logo-img { display: block; max-width: 150px; max-height: 150px; margin: 0 auto 18px; border-radius: 18px; }
+.panel-alumno .badge-icon { width: 84px; height: 84px; }
+
+/* El botón grande de asistencia: verde CEV, texto grande, altura 76 px. */
+.btn-asistencia {
+  display: block; width: 100%; min-height: 76px; padding: 18px 20px; margin-top: 22px;
+  font-size: 22px; font-weight: 800; font-family: inherit; line-height: 1.25;
+  color: #fff; background: linear-gradient(135deg, var(--accent), #2A7336);
+  border: none; border-radius: 18px; cursor: pointer;
+  box-shadow: 0 10px 26px rgba(53, 144, 67, 0.40);
+}
+.btn-asistencia:hover:not(:disabled) { background: linear-gradient(135deg, #2A7336, #1F5C2A); }
+.btn-asistencia:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn-asistencia .bi { font-size: 26px; margin-right: 8px; vertical-align: -3px; }
+
+/* Texto de la clase de hoy y mensaje de estado del panel del alumno. */
+.alumno-clase-texto { font-size: 19px; font-weight: 700; color: var(--ink); margin: 6px 0; }
+
+/* Fase 24: calendario del alumno. Reusa las clases .cal-* del maestro
+   (rejilla, celdas, chips, leyenda); la sección vive debajo del botón
+   de asistencia y se abre a demanda. El contenido va alineado a la
+   izquierda (el panel es centrado) y los días mantienen 44 px de alto
+   para tocarlos bien en el teléfono. */
+.alu-calendario { margin-top: 18px; text-align: left; }
+/* Fase 24b: el botón de las fechas clave va arriba de la rejilla, a la
+   vista al abrir el calendario, y ocupa todo el ancho para tocarlo
+   bien en el teléfono. */
+.alu-cal-fechas-toggle { width: 100%; text-align: left; margin: 12px 0 6px; }
+.alu-cal-titulo { margin: 16px 0 2px; font-size: 1.3rem; text-align: center; }
+.alu-cal-subtitulo { margin: 18px 0 4px; font-size: 1.05rem; }
+.alu-cal-controles { justify-content: center; }
+.alu-calendario .cal-celda { min-height: 44px; }
+.alu-calendario .cal-detalle-lista, .alu-calendario .cal-prox-lista { text-align: left; }
+.alu-calendario .cal-leyenda-item { cursor: default; }
+.alumno-estado { font-size: 16px; font-weight: 600; margin-top: 16px; min-height: 22px; }
+
+/* Etiqueta «Auto-registro» en la lista de Asistencia y en el reporte diario. */
+.alu-tag-auto {
+  display: inline-block; font-size: 11px; font-weight: 700; color: var(--primary);
+  background: var(--primary-soft); border: 1px solid rgba(47, 73, 147, 0.35);
+  border-radius: 999px; padding: 2px 8px; margin-left: 6px; white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  /* Panel del alumno en el teléfono: todo a lo ancho, botón aún más alto. */
+  .panel-alumno h1 { font-size: 26px; }
+  .btn-asistencia { min-height: 84px; font-size: 21px; }
+  .alumno-logo-img { max-width: 130px; max-height: 130px; }
+  /* Fase 22: las dos tarjetas de la bienvenida se apilan en móvil
+     (también está en el bloque móvil principal; aquí se reafirma al
+     final para que gane por orden, como en la Fase 19). */
+  .login-bienvenida-cabecera h1 { font-size: 26px; }
+}
+
+/* ==========================================================================
+   Fase 25: consola del alumno para niños. El panel pasa de una tarjeta
+   única a una pequeña consola con la organización del maestro en
+   pequeño: menú con Inicio, Mi calendario y Compañeros de clase; solo
+   se ve una sección a la vez. Colores alegres y claros, con los
+   colores del CEV como acento (Verde #359043, Rojo #E4151B, Azul
+   #2F4993); tarjetas redondeadas, letra grande y botones táctiles.
+   En escritorio el menú va a la izquierda como barra lateral (como
+   la del maestro); en el teléfono es una fila de botones arriba.
+   «Mis archivos» (nube de Drive, Fase 26) se añadirá al menú sin
+   rehacer el panel: un botón más y una sección más.
+   ========================================================================== */
+
+/* La consola es ancha (no la tarjeta de 460 px del login) y su
+   contenido va alineado a la izquierda; la cabecera sigue centrada.
+   Fase 33: sin tope de 980px, usa todo el ancho de la ventana. */
+.alu-consola { max-width: none; width: 100%; text-align: left; padding: 28px 28px 32px; }
+.alu-cabecera { text-align: center; }
+.alu-cabecera .alumno-logo-img { margin-bottom: 8px; }
+.alu-cabecera h1 { margin-bottom: 4px; }
+.alu-salir { max-width: 220px; margin: 12px auto 0; }
+.alu-cuerpo { display: block; margin-top: 20px; }
+
+/* Menú del alumno: botones grandes y redondeados, cada uno con su
+   color del CEV en el icono para reconocerlo de un vistazo. */
+.alu-menu { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+.alu-nav-btn {
+  flex: 1; min-width: 160px; min-height: 56px; padding: 12px 14px;
+  font-size: 17px; font-weight: 800; font-family: inherit;
+  border-radius: 16px; border: 2px solid var(--line);
+  background: #fff; color: var(--ink); cursor: pointer;
+}
+.alu-nav-btn .bi { font-size: 20px; margin-right: 8px; vertical-align: -3px; }
+.alu-nav-btn:hover { border-color: var(--primary); }
+.alu-nav-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.alu-nav-btn.alu-nav-activo {
+  background: linear-gradient(135deg, var(--primary), #1E3A7A);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 8px 20px rgba(47, 73, 147, 0.35);
+}
+#alu-nav-inicio .bi { color: #359043; }
+#alu-nav-calendario .bi { color: #2F4993; }
+#alu-nav-companeros .bi { color: #E4151B; }
+#alu-nav-archivos .bi { color: #2F4993; }
+.alu-nav-btn.alu-nav-activo .bi { color: #fff; }
+
+.alu-contenido { min-width: 0; }
+
+/* Mis archivos (Fase 26): la pequeña nube del alumno. La fila de
+   subida con el botón de elegir, el nombre del archivo y el botón de
+   subir; los archivos en tarjetas, como los compañeros. */
+.alu-arch-subir { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0 6px; }
+.alu-arch-input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.alu-arch-elegir { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; width: auto; margin-top: 0; }
+.alu-arch-subir-btn { width: auto; min-height: 48px; padding: 10px 18px; font-size: 17px; margin-top: 0; }
+.alu-archivos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.alu-archivo {
+  background: #fff; border: 2px solid #DCE6F7;
+  border-radius: 16px; padding: 12px 14px; text-align: left;
+}
+.alu-archivo-nombre { font-size: 16px; font-weight: 700; color: var(--ink); word-break: break-word; }
+.alu-archivo-datos { font-size: 14px; color: var(--ink-soft); margin: 4px 0 10px; }
+.alu-archivo-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.alu-archivo-acciones .btn-alumno-sec, .alu-archivo-acciones .btn-eliminar-usuario { width: auto; min-height: 44px; margin-top: 0; }
+/* Base del botón de eliminar (hasta ahora solo vivía dentro de las
+   tablas del maestro): rojo CEV pálido, rojo al pasar el ratón. */
+.btn-eliminar-usuario { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(228, 21, 27, 0.2); border-radius: 14px; padding: 12px 16px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.btn-eliminar-usuario:hover { background: var(--warn); color: #fff; }
+
+/* Compañeros: tarjetas con avatar de iniciales, en rejilla. */
+.alu-companeros { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+.alu-companero {
+  display: flex; align-items: center; gap: 12px;
+  background: #F2F7FF; border: 2px solid #DCE6F7;
+  border-radius: 16px; padding: 12px 14px;
+}
+.alu-companero-avatar {
+  flex: none; width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #2A7336);
+  color: #fff; font-weight: 800; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+}
+.alu-companero-nombre { font-size: 17px; font-weight: 700; color: var(--ink); }
+
+@media (min-width: 1024px) {
+  /* Consola del alumno en escritorio: menú a la izquierda, como el
+     del maestro en pequeño; el contenido a la derecha. */
+  .alu-cuerpo { display: flex; gap: 20px; align-items: flex-start; }
+  .alu-menu { flex: 0 0 230px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 16px; margin: 0; }
+  .alu-nav-btn { width: 100%; text-align: left; }
+  .alu-contenido { flex: 1; min-width: 0; }
+}
+
+@media (max-width: 768px) {
+  /* Consola del alumno en el teléfono: todo a lo ancho, menú en fila. */
+  .alu-consola { padding: 20px 16px 24px; }
+  .alu-nav-btn { min-width: 0; font-size: 15px; min-height: 52px; }
+  .alu-nav-btn .bi { font-size: 18px; margin-right: 6px; }
+  .alu-companeros { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Fase 28: rediseño del panel del alumno estilo portal (imagen de
+   referencia «CEV • Portal de Alumnos»: barra lateral con el logo, el
+   menú y la tarjeta del usuario con su foto al pie; barra superior
+   con saludo, fecha y periodo; Inicio con tarjetas de datos reales).
+   Para niños: colores del CEV (Verde #359043, Rojo #E4151B, Azul
+   #2F4993), tarjetas redondeadas, letra grande y botones táctiles de
+   44–56 px. Este bloque va al final para que gane por orden, como en
+   la Fase 19: la barra lateral y el menú ya tenían reglas de la
+   Fase 25 y aquí se redefinen.
+   ========================================================================== */
+
+/* El portal es más ancho que la consola de la Fase 25.
+   Fase 33: sin tope de 1180px, usa todo el ancho de la ventana. */
+.alu-portal { max-width: none; }
+
+/* Barra lateral: logo, título, menú y tarjeta del usuario. */
+.alu-barra { display: flex; flex-direction: column; gap: 16px; }
+.alu-barra-logo { text-align: center; }
+.alu-barra-logo .alumno-logo-img { margin: 0 auto 8px; max-width: 110px; max-height: 110px; }
+.alu-barra-logo .badge-icon { margin: 0 auto 8px; }
+.alu-barra-titulo { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); margin: 0; }
+
+/* Barra superior: saludo, fecha y periodo a la izquierda, salida a
+   la derecha. */
+.alu-barra-superior {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 2px 16px; border-bottom: 2px solid #DCE6F7; margin-bottom: 18px;
+}
+.alu-barra-superior h1 { margin: 0; font-size: 26px; text-align: left; }
+.alu-superior-fecha { font-size: 15px; color: var(--ink-soft); margin: 2px 0 0; }
+.alu-barra-superior .alu-salir { max-width: none; width: auto; margin: 0; min-height: 48px; padding: 10px 18px; flex: none; }
+
+/* Tarjeta del usuario al pie de la barra lateral: foto (o iniciales),
+   nombre, grupo, cambiar/quitar foto y cerrar sesión. */
+.alu-usuario {
+  background: #F2F7FF; border: 2px solid #DCE6F7; border-radius: 18px;
+  padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+}
+.alu-usuario-foto, .alu-usuario-iniciales {
+  width: 72px; height: 72px; border-radius: 50%; flex: none;
+}
+.alu-usuario-foto { object-fit: cover; border: 3px solid #fff; box-shadow: var(--shadow-sm); }
+.alu-usuario-iniciales {
+  background: linear-gradient(135deg, var(--accent), #2A7336);
+  color: #fff; font-weight: 800; font-size: 26px;
+  display: flex; align-items: center; justify-content: center;
+}
+.alu-usuario-nombre { font-size: 17px; font-weight: 800; color: var(--ink); margin: 0; overflow-wrap: anywhere; }
+.alu-usuario-grupo { font-size: 14px; color: var(--ink-soft); margin: 0; }
+.alu-usuario .btn-alumno-sec { width: 100%; min-height: 44px; margin-top: 0; text-align: center; }
+.alu-usuario-foto-btn { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Tarjetas de Inicio: rejilla; «Mi clase de hoy» ocupa todo el ancho. */
+.alu-tarjetas-inicio { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.alu-tarjeta-inicio { padding: 18px; text-align: left; }
+.alu-tarjeta-inicio h2 { font-size: 19px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.alu-tarjeta-inicio h2 .bi { font-size: 22px; color: var(--primary); }
+.alu-tarjeta-clase h2 .bi { color: var(--accent); }
+.alu-tarjeta-boton { width: auto; min-height: 44px; margin-top: 12px; }
+
+/* Anillo del % de asistencia (verde CEV, como la referencia). */
+.alu-resumen { display: flex; align-items: center; gap: 16px; }
+.alu-anillo {
+  flex: none; width: 110px; height: 110px; border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--pct, 0) * 1%), #E5EAF3 0);
+  display: flex; align-items: center; justify-content: center;
+}
+.alu-anillo-num {
+  width: 84px; height: 84px; border-radius: 50%; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; color: var(--accent-dark);
+}
+.alu-resumen-datos { min-width: 0; }
+.alu-resumen-linea { font-size: 16px; margin: 0 0 4px; }
+.alu-resumen-datos .desc { margin: 6px 0 0; }
+
+/* Horario del día: línea de tiempo sencilla, como la referencia. */
+.alu-horario-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.alu-horario-item {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  background: #F2F7FF; border: 2px solid #DCE6F7; border-radius: 14px; padding: 10px 12px;
+}
+.alu-horario-curso { border-color: var(--accent); background: #EFF8F0; }
+.alu-horario-hora { font-size: 16px; font-weight: 800; color: var(--ink); }
+.alu-horario-dato { font-size: 15px; color: var(--ink); }
+.alu-horario-estado { font-size: 13px; font-weight: 700; margin-left: auto; }
+.alu-horario-curso .alu-horario-estado { color: var(--accent-dark); }
+.alu-horario-proxima .alu-horario-estado { color: var(--primary); }
+.alu-horario-terminada .alu-horario-estado { color: var(--ink-soft); }
+
+/* Archivos recientes y compañeros de Inicio. */
+.alu-recientes-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.alu-recientes-lista li { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.alu-reciente-nombre { font-size: 16px; font-weight: 700; color: var(--ink); word-break: break-word; }
+.alu-reciente-dato { font-size: 14px; color: var(--ink-soft); }
+.alu-comp-resumen-avatares { display: flex; margin: 4px 0 10px; }
+.alu-comp-resumen-avatar {
+  width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff;
+  margin-right: -10px; object-fit: cover; flex: none;
+}
+.alu-comp-resumen-avatar.alu-companero-avatar { margin-right: -10px; }
+.alu-comp-resumen-texto { font-size: 16px; margin: 0; }
+
+/* Historial de asistencia: una fila por marca, con su estado. */
+.alu-historial-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.alu-historial-item {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  background: #fff; border: 2px solid #DCE6F7; border-radius: 14px; padding: 10px 12px;
+}
+.alu-historial-fecha { font-size: 16px; font-weight: 800; color: var(--ink); }
+.alu-historial-estado { font-size: 13px; font-weight: 800; border-radius: 999px; padding: 2px 10px; }
+.alu-historial-presente { color: var(--accent-dark); background: var(--accent-soft); }
+.alu-historial-justificado { color: var(--primary); background: var(--primary-soft); }
+.alu-historial-ausente { color: var(--warn); background: var(--warn-soft); }
+.alu-historial-retardo { color: #8A5A00; background: #FFF4D6; }
+.alu-historial-dato { font-size: 14px; color: var(--ink-soft); }
+
+/* Foto del compañero en su tarjeta (mismo tamaño que el avatar de
+   iniciales) y foto en las tarjetas de Administrar alumnos. */
+.alu-companero-foto { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.alu-tarjeta-cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+.alu-tarjeta-cabecera > div { min-width: 0; }
+.alu-tarjeta-foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+.alu-tarjeta-foto.alu-companero-avatar { font-size: 20px; }
+.alu-foto-label { display: inline-block; cursor: pointer; text-align: center; }
+.alu-acciones .alu-foto-label { width: auto; margin-top: 0; }
+
+/* Foto del maestro en la barra de estado (azul CEV) y en «Mi perfil». */
+.barra-foto { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; flex: none; }
+.barra-iniciales {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  background: rgba(255, 255, 255, 0.25); color: #fff;
+  font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cfg-perfil-foto, .cfg-perfil-iniciales { width: 96px; height: 96px; border-radius: 50%; margin-bottom: 10px; }
+.cfg-perfil-foto { object-fit: cover; border: 3px solid #fff; box-shadow: var(--shadow-sm); }
+.cfg-perfil-iniciales {
+  background: linear-gradient(135deg, var(--primary), #1E3A7A);
+  color: #fff; font-weight: 800; font-size: 34px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+@media (min-width: 1024px) {
+  /* Portal en escritorio: la barra lateral (230 px, como la del
+     maestro) lleva el logo, el menú y la tarjeta del usuario al pie;
+     el contenido va a la derecha. El menú ya no es el elemento de
+     230 px: lo es la barra entera. */
+  .alu-portal .alu-cuerpo { display: flex; gap: 20px; align-items: flex-start; }
+  .alu-barra { flex: 0 0 230px; position: sticky; top: 16px; }
+  .alu-barra .alu-menu { flex: none; position: static; margin: 0; }
+  .alu-barra .alu-nav-btn { width: 100%; text-align: left; }
+  .alu-usuario { margin-top: auto; }
+  .alu-principal { flex: 1; min-width: 0; }
+  .alu-tarjetas-inicio { grid-template-columns: 1fr 1fr; }
+  .alu-tarjeta-clase { grid-column: 1 / -1; }
+}
+
+@media (max-width: 768px) {
+  /* Portal en el teléfono: todo a lo ancho; la barra lateral se apila
+     arriba (logo, menú en fila, tarjeta del usuario) y las tarjetas
+     de Inicio van en una columna. */
+  .alu-portal { padding: 20px 16px 24px; }
+  .alu-barra-superior h1 { font-size: 22px; }
+  .alu-barra-superior { flex-wrap: wrap; }
+  .alu-usuario { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .alu-usuario-datos { flex: 1; min-width: 140px; }
+  .alu-usuario .btn-alumno-sec { flex: 1 1 140px; }
+}
+
+/* ==========================================================================
+   Fase 29: Mensajes (bandeja estilo correo) y notificaciones (campana).
+   ========================================================================== */
+/* Pestañas Entrada / Enviados / Supervisión / Nuevo mensaje. */
+.msg-pestanas { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.msg-tab { background: var(--card); border: 1.5px solid var(--line); color: var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.msg-tab:hover { border-color: var(--primary); color: var(--primary); }
+/* Fase 34: la pestaña activa se lee siempre en blanco. Antes la regla
+   `.msg-tab-activo` (una sola clase) perdía contra `.msg-tab:hover`
+   (clase + pseudo-clase) al pasar el ratón: texto azul sobre fondo
+   azul y la etiqueta no se veía al pulsar la pestaña (por el menú
+   lateral sí se leía, porque el ratón no estaba encima). Defecto
+   verificado en vivo 10 dic 2026 09:01–09:04. */
+.msg-tab-activo, .msg-tab-activo:hover, .msg-tab-activo:focus { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Fila de la lista de mensajes (un botón por mensaje). */
+.msg-fila { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--ink); }
+.msg-fila:hover { border-color: var(--primary); }
+.msg-fila-noleido { background: var(--primary-soft); border-color: var(--primary); }
+.msg-fila-avatar { flex-shrink: 0; width: 40px; height: 40px; }
+.msg-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 15px; }
+.msg-avatar-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+.msg-fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.msg-fila-nombre { font-weight: 700; font-size: 14.5px; }
+.msg-fila-extra { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
+.msg-fila-previa { color: var(--ink-soft); font-size: 13.5px; overflow-wrap: anywhere; }
+.msg-fila-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.msg-fila-fecha { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.msg-fila-iconos { display: flex; gap: 8px; align-items: center; color: var(--ink-soft); }
+/* Fase 29b: nombre del archivo adjunto junto al clip en la lista. */
+.msg-fila-archivo { font-size: 12px; color: var(--ink-soft); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-punto { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); display: inline-block; }
+
+/* Marcas de Gemini (solo las ve el maestro) y de borrado suave. */
+.msg-marca { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; align-self: center; }
+.msg-marca-urgente { color: #fff; background: var(--warn); }
+.msg-marca-revisar { color: var(--accent-dark); background: var(--accent-soft); }
+.msg-marca-eliminado { color: var(--ink-soft); background: #F1F5F9; }
+/* Fase 36: `alerta` (autolesión, lo más urgente: rojo con borde para
+   distinguirla de `urgente`), `moderado` (auto-eliminado por Gemini)
+   y `advertencia` (la advertencia automática al autor). */
+.msg-marca-alerta { color: #fff; background: var(--warn); box-shadow: inset 0 0 0 2px #7F0E12; }
+.msg-marca-moderado { color: #fff; background: #7C3AED; }
+.msg-marca-advertencia { color: var(--accent-dark); background: var(--accent-soft); }
+
+/* Fase 36: aviso de bloqueo en el redactar del alumno y bloques de la
+   pestaña «Control» del maestro. */
+.msg-alu-bloqueo { background: #FEF3C7; border: 1px solid #F59E0B; border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+.msg-control-bloque { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 14px; }
+.msg-control-bloque h3 { margin: 0 0 8px; font-size: 15px; }
+.msg-control-fila { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.msg-control-fila button { width: auto; margin-top: 0; }
+
+/* Lectura de un mensaje. */
+.msg-lectura-cabecera { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.msg-lectura-texto { font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+.msg-adjunto { font-size: 14px; background: var(--primary-soft); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+.msg-lectura-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.msg-lectura-acciones button { width: auto; margin-top: 0; }
+
+/* Redactar: adjunto y su lista de archivos. */
+.msg-adjuntar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+.msg-chip { display: inline-flex; gap: 6px; align-items: center; background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13.5px; font-weight: 600; }
+.msg-chip-quitar { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--ink); padding: 0 4px; }
+.msg-adjuntos-lista { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 12px; }
+.msg-archivo-opcion { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 8px 4px; cursor: pointer; font: inherit; color: var(--ink); }
+.msg-archivo-opcion:last-child { border-bottom: none; }
+.msg-archivo-opcion:hover { color: var(--primary); }
+
+/* Campana de notificaciones (alumno en su barra superior, maestro en
+   la barra azul). El contador solo se ve si hay algo sin leer. */
+.alu-campana-contenedor, .barra-campana-contenedor { position: relative; display: inline-flex; }
+.alu-campana { position: relative; }
+.alu-campana-contador, .barra-campana-contador { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+.barra-campana { background: transparent; border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; position: relative; }
+.barra-campana:hover { border-color: #fff; }
+.msg-campana-lista { position: absolute; right: 0; top: calc(100% + 8px); width: min(340px, 86vw); max-height: 380px; overflow-y: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); z-index: 60; padding: 6px; text-align: left; }
+.barra-campana-lista { z-index: 70; }
+.msg-aviso { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 10px 8px; cursor: pointer; font: inherit; color: var(--ink); }
+.msg-aviso:last-child { border-bottom: none; }
+.msg-aviso:hover { background: var(--primary-soft); }
+.msg-aviso-noleido { background: var(--primary-soft); }
+.msg-campana-vacio { padding: 12px; margin: 0; color: var(--ink-soft); font-size: 13.5px; }
+
+/* Fase 34 (Mensajes): contadores de Supervisión, conteo del masivo,
+   tabla «Por alumno», hilo de conversación y Eliminar en fila. */
+.msg-contadores { font-weight: 700; margin: 10px 0 0; }
+.msg-conteo { font-weight: 700; margin: 0 0 12px; }
+.msg-resumen-tabla { width: 100%; border-collapse: collapse; background: var(--card); font-size: 13.5px; }
+.msg-resumen-tabla th, .msg-resumen-tabla td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.msg-resumen-tabla th { font-weight: 700; }
+.msg-resumen-alumno { background: none; border: none; padding: 0; margin: 0; font: inherit; font-weight: 700; color: var(--primary); cursor: pointer; text-align: left; width: auto; }
+.msg-resumen-alumno:hover { text-decoration: underline; }
+.msg-hilo-titulo { font-weight: 700; margin: 0 0 12px; }
+.msg-hilo { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.msg-hilo-burbuja { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px; max-width: 85%; }
+.msg-hilo-mio { align-self: flex-end; background: var(--primary-soft); border-color: var(--primary); }
+.msg-hilo-actual { border-width: 2px; border-color: var(--primary); }
+.msg-hilo-clasificar { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.msg-hilo-clasificar button { width: auto; margin-top: 0; }
+.msg-hilo-eliminar { width: auto; margin-top: 6px; }
+.msg-fila-con-eliminar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.msg-fila-con-eliminar .msg-fila { flex: 1; min-width: 0; margin-bottom: 0; }
+.msg-fila-eliminar { flex-shrink: 0; width: auto; margin-top: 0; }
+
+/* Promoción de ciclo (Fase 32): tabla de alumnos con su acción y su
+   destino, y los lotes anteriores del grupo. Reutiliza .alu-filtros,
+   .alu-campo, .btn-primary y .btn-accent; la tabla sigue el patrón de
+   .tabla-resultados. */
+.pro-tabla { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.pro-tabla th, .pro-tabla td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: 14px; vertical-align: middle; }
+.pro-tabla th { background: var(--primary-soft); }
+.pro-tabla select { width: 100%; margin-top: 0; }
+.pro-tabla td:first-child { font-weight: 600; min-width: 170px; }
+#pro-lotes ul { margin: 6px 0 12px 18px; font-size: 13.5px; }
+#pro-conteos { font-weight: 700; margin-top: 12px; }
+#pro-resultado { margin-top: 12px; }
+
+@media (max-width: 768px) {
+  /* Mensajes en el teléfono: la fila se apila y la fecha baja. */
+  .msg-fila { flex-wrap: wrap; }
+  .msg-fila-meta { flex-direction: row; align-items: center; }
+  .msg-campana-lista { width: min(320px, 92vw); }
+}
+
+/* ==========================================================================
+   V 3.1 Fase 31 — Rediseño del dashboard del profesor (revisión de Gemini
+   pedida por Josué, 9 dic 2026).
+   - La barra de estado azul (Fase 19) y el encabezado principal duplicado
+     se sustituyen por una barra superior compacta (.barra-superior) con
+     breadcrumb, buscador Ctrl+K, fecha discreta, campana y perfil.
+   - Logo y versión v3.1 suben al menú lateral (.menu-marca); el menú es
+     azul marino oscuro, como la imagen de referencia de Josué.
+   - Un solo reloj en vivo, de 24 h, en el bloque de clase de Inicio
+     (#rel-reloj-inicio, app-reloj.js). El reloj del encabezado
+     (#rel-reloj-encabezado) y su tarjeta de Configuración se quitan.
+   - Las tarjetas de Inicio son resúmenes accionables con datos vivos
+     (KPIs, agenda del día, avance del ciclo); si un endpoint falla, la
+     tarjeta dice «Sin datos».
+   - [hidden] debe ocultar siempre: el contador de la campana con 0 se
+     veía en rojo porque .barra-campana-contador fija display:inline-flex
+     y eso vence al display:none del atributo hidden.
+   - Enlace «Ver en Ahora»: el morado de visitado venía del estilo por
+     defecto del navegador (el enlace del héroe no tenía regla de color
+     propia); ahora es azul institucional sin subrayado fijo.
+   ========================================================================== */
+
+/* [hidden] oculta siempre, aunque la regla del elemento fije display. */
+[hidden] { display: none !important; }
+
+/* --- Barra superior compacta --- */
+.barra-superior {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: 8px 14px; margin-bottom: 16px;
+  position: sticky; top: 8px; z-index: 60; box-shadow: var(--shadow-sm);
+}
+.migas { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.barra-busqueda { position: relative; flex: 1 1 280px; max-width: 480px; display: flex; align-items: center; min-width: 0; }
+.barra-busqueda > .bi-search { position: absolute; left: 10px; color: var(--ink-soft); font-size: 15px; pointer-events: none; z-index: 1; }
+#busqueda-rapida { width: 100%; padding: 8px 76px 8px 34px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; margin: 0; }
+#busqueda-rapida:focus { outline: none; border-color: var(--primary); background: var(--card); box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.15); }
+.busqueda-atajo { position: absolute; right: 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; pointer-events: none; }
+.busqueda-resultados { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-md); z-index: 80; overflow: hidden; }
+.busqueda-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 9px 12px; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; font-size: 14px; }
+.busqueda-item:last-child { border-bottom: 0; }
+.busqueda-item:hover, .busqueda-item:focus-visible { background: var(--primary-soft); outline: none; }
+.busqueda-item-nombre { font-weight: 700; color: var(--ink); }
+.busqueda-item-grupo { font-size: 12.5px; color: var(--ink-soft); }
+.busqueda-vacio { padding: 10px 12px; margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+.barra-fecha { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.barra-perfil { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.barra-perfil-texto { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+#sesion-nombre { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.barra-perfil-rol { font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+/* La campana y el botón Salir ya no van sobre azul: borde gris y texto oscuro. */
+.barra-campana { background: transparent; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 600; position: relative; }
+.barra-campana:hover { border-color: var(--primary); color: var(--primary); }
+.barra-superior .btn-salir { width: auto; min-height: 36px; padding: 6px 14px; margin-top: 0; }
+/* Foto e iniciales sobre la barra clara (antes iban sobre azul). */
+.barra-superior .barra-foto { width: 34px; height: 34px; border: 2px solid var(--primary-soft); }
+.barra-superior .barra-iniciales { width: 34px; height: 34px; background: var(--primary); color: #fff; font-size: 13px; }
+
+/* ==========================================================================
+   Fase 35: rediseño del panel del profesor (10 dic 2026).
+   Regla: la genérica `button { width: 100% }` NO se toca; cada
+   componente que necesita botones en línea lleva su propio
+   `width: auto` con alcance limitado (mismo patrón que .login-mostrar
+   en la Fase 38; antes era el ojo, quitado en la Fase 38).
+   ========================================================================== */
+/* G1: red de seguridad para que un salto por ancla no deje el título
+   bajo la barra superior fija (el desplazamiento al cambiar de vista
+   lo hace mostrarVista() en js/app-core.js). */
+.vista { scroll-margin-top: 76px; }
+/* G2: la búsqueda crece hasta 720 px y el grupo derecho (campana,
+   perfil, Salir) va al borde; la fecha se queda junto a la búsqueda. */
+.barra-busqueda { max-width: 720px; }
+.barra-campana-contenedor { margin-left: auto; }
+/* Calendario: botones y pastillas de la leyenda en línea (la regla
+   genérica los estiraba a todo el ancho y se apilaban en filas). */
+.cal-controles button { width: auto; flex: 0 0 auto; }
+/* Fase 35b: los botones seguían en 4 filas aunque ya eran angostos:
+   .cal-controles es también .card y .card fija flex-direction:
+   column, que .cal-controles no anulaba (misma especificidad, la
+   dirección solo la pone .card). Con flex-direction: row van en una
+   fila; el wrap se queda para que los dos filtros bajen de renglón
+   en pantallas angostas sin desbordar. Vale también para el
+   calendario del alumno (.alu-cal-controles usa la misma clase). */
+.cal-leyenda-item { width: auto; }
+/* Mensajes: las 5 pestañas se apilaban en 5 filas de ancho completo
+   porque .msg-tab es un <button> y la regla genérica lo estiraba. */
+.msg-tab { width: auto; }
+/* Configuración: «Mi foto de perfil» y «Logo de la escuela» no se
+   estiran a media pantalla con poco contenido. */
+.config-tarjeta-estrecha { max-width: 560px; }
+/* Usuarios (Configuración): los botones de la tabla no se estiran al
+   100% de su columna (Desactivar/Activar en «Acciones», Eliminar en
+   su columna de «Zona peligrosa»). */
+#cfg-usr-lista button { width: auto; }
+/* Planeación: Propósito y Evaluación necesitan más ancho para que su
+   placeholder no se corte (antes: «Ej. Propósito 7: resolver
+   proble…»). */
+/* Fase 35b: el ensanchado de la 35 nunca se aplicó: `.alu-campo-ancho`
+   (una clase) pierde contra `.alu-filtros .alu-campo` (dos clases),
+   así que los campos seguían en flex 1 1 160px y el placeholder se
+   cortaba a ~30 caracteres. Con la regla anclada a .alu-filtros sí
+   manda; el placeholder de Propósito se acorta además en index.php. */
+.alu-filtros .alu-campo.alu-campo-ancho { flex: 2 1 420px; }
+/* Paginador (Alumnos y Administrar alumnos, js/app-core.js). */
+.paginador { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.paginador button { width: auto; margin-top: 0; }
+.paginador-num { background: var(--card); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+.paginador-num:hover { border-color: var(--primary); color: var(--primary); }
+.paginador-activo { background: var(--primary); border-color: var(--primary); color: #fff; }
+.paginador-puntos { color: var(--ink-soft); padding: 0 2px; }
+/* Zona de peligro en las tarjetas de Administrar alumnos: «Eliminar
+   cuenta» separada de Editar/Desactivar, con su etiqueta. */
+.alu-acciones-peligro { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid #FECACA; margin-top: 10px; padding-top: 10px; }
+.alu-acciones-peligro button { width: auto; margin-top: 0; }
+.alu-peligro-etiqueta { font-size: 12px; font-weight: 700; color: #B91C1C; text-transform: uppercase; letter-spacing: .04em; }
+/* Bandeja vacía con guía (maestro y alumno, js/app-mensajes.js). */
+.msg-vacio { margin-top: 8px; }
+.msg-vacio button { width: auto; margin-top: 4px; }
+/* Pie del desplegable de la campana: lleva a Supervisión cuando hay
+   más avisos de revisión que los listados (Fase 35, §4c). */
+.msg-campana-pie { display: block; width: 100%; text-align: center; background: var(--primary-soft); border: none; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-md) var(--radius-md); padding: 10px 8px; cursor: pointer; font: inherit; font-weight: 700; color: var(--primary); }
+
+/* --- Menú lateral oscuro con marca arriba --- */
+.menu-navegacion { background: #0F1E33; border-radius: var(--radius-lg); padding: 14px 10px; }
+.menu-marca { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 8px; }
+.menu-marca #app-logo { width: 40px; height: 40px; border-radius: 10px; }
+.menu-marca .badge-icon { width: 40px; height: 40px; font-size: 19px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.menu-marca-texto { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.menu-marca-titulo { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 800; color: #fff; }
+.menu-marca .version-badge { margin-left: 0; background: rgba(255, 255, 255, 0.16); }
+.menu-marca-sub { width: 100%; margin: 6px 0 0; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #8FA0B8; }
+.menu-navegacion .nav-seccion { color: #8FA0B8; }
+.menu-navegacion a.nav-btn { color: #CBD5E1; }
+.menu-navegacion a.nav-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.menu-navegacion a.nav-btn.nav-activo { background: var(--primary); border-color: var(--primary); color: #fff; }
+.menu-navegacion .nav-divisor { border-top-color: rgba(255, 255, 255, 0.12); }
+
+/* --- Inicio: saludo, agenda, ciclo, KPIs y acciones rápidas --- */
+.inicio-saludo { margin-bottom: 14px; }
+.inicio-saludo-nombre { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; margin: 0 0 2px; }
+.inicio-saludo .desc { margin: 0; }
+.dash-clase-card { display: flex; flex-direction: column; gap: 6px; }
+.dash-agenda { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dash-agenda li { font-size: 13.5px; color: var(--ink); padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.dash-agenda-hoy { border-color: var(--accent) !important; background: var(--accent-soft) !important; }
+.dash-agenda-marca { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 6px; white-space: nowrap; }
+.dash-agenda-marca.dash-agenda-activa { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent); }
+.dash-ciclo-progreso-fila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+.dash-ciclo-barra { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.dash-ciclo-barra-lleno { height: 100%; background: var(--primary); border-radius: 999px; }
+.dash-fechas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.dash-fechas li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.dash-fechas li:last-child { border-bottom: 0; }
+.dash-kpi { text-decoration: none; color: inherit; }
+.dash-kpi-valor { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--ink); margin: 2px 0 4px; }
+.dash-kpi .dash-kpi-sub { margin-bottom: 0; }
+.dash-accion-rapida { text-decoration: none; color: inherit; }
+.dash-accion-rapida h3 { margin-bottom: 2px; }
+.dash-accion-rapida .desc { margin-bottom: 8px; }
+/* Enlace «Ver en Ahora» y «Ir a …»: azul institucional, sin subrayado fijo. */
+.dash-accion, a.dash-accion:visited { color: var(--primary); text-decoration: none; }
+.dash-accion:hover { text-decoration: underline; }
+
+@media (max-width: 768px) {
+  /* Barra superior: el buscador baja a su propia fila y la fecha se oculta. */
+  .barra-superior { gap: 8px; padding: 8px 10px; top: 0; }
+  .barra-busqueda { flex: 1 1 100%; max-width: none; order: 5; }
+  .barra-fecha { display: none; }
+  .migas { display: none; }
+  .inicio-saludo-nombre { font-size: 21px; }
+}
+
+/* ==========================================================================
+   Fase 37 (10 dic 2026, rediseño del panel del alumno; segunda de la
+   v3.2): barra de marca, tarjeta del usuario en fila, correo del
+   alumno en 3 columnas, carpetas en «Mi nube» y chat grupal.
+   Este bloque va al final para que gane por orden, como el de la
+   Fase 28.
+   ========================================================================== */
+
+/* Barra de marca del alumno (arriba de todo el panel): logo CEV +
+   «Gestión Escolar» + badge v3.2 + «Centro Escolar Veracruz», con la
+   campana y «Cerrar sesión» a la derecha. */
+.alu-marca {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 2px 14px; border-bottom: 2px solid #DCE6F7; margin-bottom: 16px;
+}
+.alu-marca-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; flex: none; }
+.alu-marca-icono { width: 44px; height: 44px; font-size: 20px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+.alu-marca-titulo { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); }
+.alu-marca-badge { font-size: 12px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.alu-marca-sub { font-size: 14px; color: var(--ink-soft); }
+.alu-marca-derecha { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.alu-marca .alu-salir { max-width: none; width: auto; margin: 0; min-height: 44px; padding: 8px 16px; flex: none; }
+
+/* Tarjeta del usuario en fila (Fase 37): foto arriba a la izquierda
+   (72 px), nombre y grupo a la derecha, botones abajo.
+   Fase 37b: los datos NO llevan mínimo de 140 px. La barra lateral
+   mide 230 px y la tarjeta quita 28 px de relleno + 4 px de borde, así
+   que quedan ~198 px: 72 (foto) + 8 (hueco) + 140 (mínimo) = 220 px y
+   los datos saltaban debajo de la foto. Con mínimo 0 el nombre cabe
+   a la derecha y se parte dentro si es largo (overflow-wrap). */
+.alu-usuario { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.alu-usuario-datos { flex: 1; min-width: 0; }
+.alu-usuario .btn-alumno-sec { flex: 1 1 140px; }
+
+/* Correo del alumno en 3 columnas (Fase 37): carpetas con contador /
+   lista / lectura. En escritorio las 3 se ven a la vez; en móvil una
+   sola columna y, al abrir un mensaje (msg-alu-leyendo), solo queda
+   la lectura con el botón «Volver». */
+.msg-alu-correo { display: grid; gap: 14px; }
+.msg-alu-carpetas { display: flex; flex-direction: column; gap: 6px; }
+.msg-alu-carpetas .msg-tab {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; text-align: left; border-radius: 12px; padding: 10px 12px; font-size: 15px;
+}
+.msg-alu-contador-carpeta {
+  min-width: 20px; height: 20px; border-radius: 999px; background: var(--warn); color: #fff;
+  font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px;
+}
+.msg-alu-carpetas .msg-tab-activo .msg-alu-contador-carpeta { background: #fff; color: var(--primary); }
+.msg-alu-volver { display: none; }
+.msg-alu-lectura-col { min-width: 0; }
+@media (min-width: 1024px) {
+  .msg-alu-correo { grid-template-columns: 200px 320px minmax(0, 1fr); align-items: start; }
+  .msg-alu-carpetas { position: sticky; top: 16px; }
+}
+@media (max-width: 1023px) {
+  .msg-alu-correo.msg-alu-leyendo .msg-alu-carpetas,
+  .msg-alu-correo.msg-alu-leyendo #msg-alu-lista { display: none; }
+  .msg-alu-correo.msg-alu-leyendo .msg-alu-volver {
+    display: inline-flex; align-items: center; gap: 6px; width: auto;
+    margin: 0 0 10px; min-height: 44px;
+  }
+}
+
+/* Carpetas en «Mi nube» (Fase 37): migas, crear carpeta y tarjetas
+   de carpeta (nombre + borrar). */
+.alu-migas { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; font-size: 15px; margin: 0 0 10px; }
+.alu-migas-btn { background: none; border: none; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+.alu-migas-btn:hover { text-decoration: underline; }
+.alu-migas-sep { color: var(--ink-soft); }
+.alu-migas-actual { font-weight: 700; color: var(--ink); }
+.alu-carpeta-crear, .alu-arch-crear { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0 6px; }
+.alu-carpeta-crear input, .alu-arch-crear input { flex: 1; min-width: 160px; margin-top: 0; }
+.alu-carpeta-crear button, .alu-arch-crear button { width: auto; min-height: 44px; margin-top: 0; }
+#alu-arch-carpetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0 0 14px; }
+#alu-arch-carpetas:empty { display: none; }
+.alu-carpeta { display: flex; align-items: center; background: #F2F7FF; border: 2px solid #DCE6F7; border-radius: 14px; padding: 4px 6px; }
+.alu-carpeta-abrir { display: flex; align-items: center; gap: 8px; background: none; border: none; font: inherit; cursor: pointer; color: var(--ink); font-weight: 700; flex: 1; min-width: 0; text-align: left; padding: 8px 6px; }
+.alu-carpeta-abrir .bi { color: #D99300; font-size: 22px; flex: none; }
+/* Fase 37b: el nombre se parte solo entre palabras (break-word), no
+   en cualquier letra. Con overflow-wrap: anywhere el ancho mínimo del
+   texto colapsaba a una sola letra y, al estrecharse el mosaico, el
+   nombre se escribía en vertical; con break-word la palabra más larga
+   marca el mínimo y el nombre se lee en horizontal. Los mosaicos pasan
+   de 180 px a 220 px de ancho mínimo, como las tarjetas de archivo. */
+.alu-carpeta-abrir .alu-carpeta-nombre { overflow-wrap: break-word; }
+.alu-carpeta-borrar { background: none; border: none; color: var(--warn); cursor: pointer; font-size: 17px; padding: 8px; flex: none; }
+.alu-carpeta-borrar:hover { color: #fff; background: var(--warn); border-radius: 10px; }
+
+/* Chat grupal (Fase 37): línea de «en línea», lista con burbujas
+   (reusa .msg-hilo-burbuja del 1 a 1, así los emoticones se ven
+   igual), botón «Ver anteriores» y caja para escribir. */
+#alu-nav-chat-grupal .bi { color: #2F4993; }
+.msg-chat-linea { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); margin: 0 0 10px; }
+.msg-chat-punto { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none; }
+.msg-chat-lista { max-height: 480px; overflow-y: auto; padding-right: 4px; }
+.msg-chat-lista .msg-hilo { margin-bottom: 0; }
+.msg-chat-anteriores { width: auto; min-height: 44px; margin: 0 0 10px; }
+
+/* Respuesta del maestro dentro del hilo del chat grupal. */
+.msg-grupo-respuesta { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.msg-grupo-respuesta label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.msg-grupo-respuesta textarea { width: 100%; margin-top: 0; }
+.msg-grupo-respuesta .btn-alumno { width: auto; min-height: 44px; margin-top: 8px; }
+
+/* Pie del panel del alumno (Fase 37): misma versión completa que el
+   del maestro, con la leyenda de creación. */
+.alu-pie { margin-top: 18px; }
+
+/* ==================== Zona de tareas (Fase 39) ==================== */
+/* Tarjetas y filas reutilizan la estructura de Mensajes y de la tabla
+   de calificaciones; solo se añaden las marcas de estado de tarea. */
+.tar-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.tar-tarjeta { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; cursor: pointer; }
+.tar-tarjeta:hover { border-color: var(--accent); }
+.tar-tarjeta-titulo { font-weight: 700; font-size: 15px; }
+.tar-tarjeta-meta { color: var(--ink-soft); font-size: 13px; margin-top: 4px; }
+.tar-nuevo { color: var(--warn); font-weight: 700; }
+.tar-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.tar-fila-nombre { font-weight: 700; min-width: 180px; }
+.tar-estado { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.tar-estado-ok { color: var(--accent-dark); background: var(--accent-soft); }
+.tar-estado-info { color: #1D4ED8; background: #DBEAFE; }
+.tar-estado-aviso { color: #fff; background: var(--warn); }
+.tar-estado-cerrada { color: var(--ink-soft); background: #F1F5F9; }
+.tar-estado-pendiente { color: var(--ink-soft); background: #F1F5F9; }
+.tar-vacio { color: var(--ink-soft); }
+.tar-detalle-titulo { margin: 12px 0 4px; }
+.tar-detalle-meta { color: var(--ink-soft); font-size: 13px; }
+.tar-instrucciones { white-space: pre-wrap; background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.tar-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.tar-texto { white-space: pre-wrap; }
+.tar-texto-moderado { white-space: pre-wrap; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 12px; }
+.tar-aviso { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 10px 12px; color: #7F0E12; }
+.tar-archivos { margin: 6px 0; }
+.tar-calificar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.tar-calificar input[type="number"] { width: 90px; }
+.tar-calificar input[type="text"] { min-width: 220px; }
+.tar-ayuda { color: var(--ink-soft); font-size: 13px; }
+.tar-comentarios { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.tar-comentario { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+.tar-comentario-autor { font-weight: 700; }
+.tar-comentario-fecha { color: var(--ink-soft); font-size: 12px; }
+.tar-comentario-maestro { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+.tar-comentar { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.tar-comentar textarea { flex: 1 1 auto; min-width: 0; width: auto; min-height: 64px; }
+.tar-comentar button, .tar-acciones button { width: auto; flex: 0 0 auto; margin-top: 0; }
+.tar-nota { font-size: 16px; }
+.tar-archivo-opcion { display: block; padding: 4px 0; }
+.tar-subir { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.tar-tipo-opciones { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 400; }
+.tar-tipo-opciones label { display: flex; gap: 4px; align-items: center; }
+.alu-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 13px; }
+.alu-chip-activo { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Fase 41: chats grupales en vivo del maestro. El aviso de mensajes
+   nuevos va a su ancho (la regla genérica button estira al 100%) y
+   el hilo reusa .msg-chat-lista del chat del alumno. */
+.msg-chat-nuevos { width: auto; min-height: 44px; margin: 0 0 10px; }
+
+/* Fase 42: calificación masiva y borrado de tareas. Botón de peligro
+   rojo (antes .btn-peligro no tenía estilo), barra de selección de la
+   lista y casilla en cada tarjeta sin abrir la tarea al marcarla. */
+.btn-peligro { background: var(--warn); color: #fff; border: 1px solid var(--warn); }
+.btn-peligro:hover:not(:disabled) { filter: brightness(0.92); }
+.btn-peligro:disabled { opacity: 0.45; cursor: not-allowed; }
+.tar-lista-acciones button { width: auto; flex: 0 0 auto; margin-top: 0; }
+.tar-seleccionar { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-soft); cursor: pointer; margin-bottom: 4px; }
+.tar-seleccionar input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+
+/* ==========================================================================
+   Fase 43: dashboards de Inicio por nivel (especificación de Josué
+   11 dic 2026). Misma arquitectura funcional y misma base HTML: el
+   JS pone data-nivel="primaria" o data-nivel="secundaria" en
+   #alu-seccion-inicio según el nivel real de la sesión (Bachillerato
+   usa el tema de Secundaria) y TODO el CSS de ambos temas cuelga de
+   esos selectores. Sin data-nivel, el Inicio se ve como siempre.
+   El HTML no cambia: mismos ids, onclick y disabled; los subtítulos
+   amigables de Primaria son ::after decorativos. El contenido que
+   inyecta el JS en los contenedores dinámicos se estiliza con
+   selectores descendientes en ambos temas, sin tocar la lógica.
+   Primaria (~8–10 años): luminoso, cálido y amigable, Nunito,
+   esquinas 20–24 px, acentos azul cielo / verde menta / amarillo
+   cálido / coral suave, botones táctiles grandes.
+   Secundaria (~12–15 años): dinámico, moderno y estructurado,
+   juvenil pero maduro, Inter, bordes 14–16 px, acentos índigo /
+   azul / esmeralda sobrios y neutros limpios, buen escaneo.
+   Responsive en ambos: escritorio ≥992 px con «Mi clase de hoy»
+   protagonista a todo el ancho, tablet 600–991 px en 2 columnas,
+   móvil <600 px en 1 columna sin scroll horizontal.
+   ========================================================================== */
+
+/* ---------- Rejilla y base comunes a ambos temas ---------- */
+#alu-seccion-inicio[data-nivel] { overflow-x: clip; }
+#alu-seccion-inicio[data-nivel] .alu-tarjetas-inicio {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 600px) {
+  #alu-seccion-inicio[data-nivel] .alu-tarjetas-inicio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-clase { grid-column: 1 / -1; }
+}
+@media (min-width: 992px) {
+  #alu-seccion-inicio[data-nivel] .alu-tarjetas-inicio { gap: 20px; }
+}
+#alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio {
+  background: #FFFFFF;
+  cursor: default;
+  min-width: 0;
+}
+#alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio:active { transform: none; }
+#alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio h2 {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+#alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio h2 .bi {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#alu-seccion-inicio[data-nivel] #alu-panel-boton:focus-visible,
+#alu-seccion-inicio[data-nivel] .alu-tarjeta-boton:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ==================== PRIMARIA (infantil) ==================== */
+#alu-seccion-inicio[data-nivel="primaria"] {
+  font-family: 'Nunito', 'Inter', -apple-system, sans-serif;
+  font-size: 16px;
+  background: linear-gradient(180deg, #F4F7FE 0%, #FFFDF9 100%);
+  border-radius: 24px;
+  padding: 20px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio {
+  border: 2px solid #E3EBFA;
+  border-top: 6px solid #B9CCF2;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(47, 73, 147, 0.08);
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(47, 73, 147, 0.12);
+}
+/* Acento alegre por bloque: clase menta, asistencia azul cielo,
+   horario ámbar, archivos lavanda, compañeros coral. */
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(1) { border-color: #CDEEDB; border-top-color: #2FBF71; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(2) { border-color: #CFE8FA; border-top-color: #2E9BE6; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(3) { border-color: #F7E3BC; border-top-color: #E8A13A; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) { border-color: #DDD5FC; border-top-color: #8B7CF0; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) { border-color: #FFD9CF; border-top-color: #F2765C; }
+/* Títulos cercanos: icono en pastilla de color + subtítulo amigable. */
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio h2 {
+  font-family: 'Nunito', 'Inter', -apple-system, sans-serif;
+  font-size: 21px; font-weight: 800; color: #22304D;
+  margin: 0 0 12px; row-gap: 2px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio h2 .bi {
+  width: 44px; height: 44px; border-radius: 14px; font-size: 22px;
+  background: #EBEEF7; color: #2F4993;
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(1) h2 .bi { background: #E3F6EC; color: #1E9E57; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(2) h2 .bi { background: #E3F2FD; color: #1773B8; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(3) h2 .bi { background: #FFF3DE; color: #B97A14; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) h2 .bi { background: #EFEBFF; color: #6A55D9; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) h2 .bi { background: #FFEDE8; color: #D9553A; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio h2::after {
+  flex-basis: 100%;
+  font-size: 14.5px; font-weight: 600; color: #6B7A90;
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(1) h2::after { content: 'Esto es lo que tienes hoy'; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(2) h2::after { content: 'Así vas este periodo'; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(3) h2::after { content: 'Tus clases de hoy, en orden'; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) h2::after { content: 'Tus trabajos más nuevos'; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) h2::after { content: 'Los niños y niñas de tu grupo'; }
+@media (min-width: 992px) {
+  #alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio { padding: 22px 24px; }
+  #alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-clase h2 { font-size: 24px; }
+}
+/* Contenido dinámico de Primaria (lo inyecta js/app-alumno.js). */
+#alu-seccion-inicio[data-nivel="primaria"] .desc {
+  font-size: 15.5px; line-height: 1.5; color: #54657C;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-clase .alumno-clase-texto {
+  font-size: 21px; font-weight: 800; color: #22304D; margin: 4px 0 6px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-estado {
+  font-size: 16px; font-weight: 700; color: #1E9E57;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-resumen-contenido .alu-anillo {
+  width: 116px; height: 116px;
+  background: conic-gradient(#2E9BE6 calc(var(--pct, 0) * 1%), #E3F2FD 0);
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-resumen-contenido .alu-anillo-num {
+  width: 88px; height: 88px;
+  font-size: 24px; font-weight: 900; color: #1773B8;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-resumen-contenido .alu-resumen-linea { font-size: 16.5px; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-item {
+  background: #FFF9EE; border: 2px solid #F7E3BC;
+  border-radius: 16px; padding: 12px 14px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-curso {
+  background: #E3F6EC; border-color: #8AD8B2;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-hora { font-size: 17px; font-weight: 800; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-dato { font-size: 15.5px; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-estado {
+  font-size: 13.5px; font-weight: 800; background: #FFFFFF;
+  border-radius: 999px; padding: 3px 12px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-curso .alu-horario-estado { color: #1E9E57; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-proxima .alu-horario-estado { color: #B97A14; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-horario-contenido .alu-horario-terminada .alu-horario-estado { color: #8496AB; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-recientes-contenido .alu-recientes-lista { gap: 10px; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-recientes-contenido .alu-recientes-lista li {
+  background: #F6F3FF; border: 2px solid #E6E0FF;
+  border-radius: 14px; padding: 10px 14px;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-recientes-contenido .alu-reciente-nombre {
+  font-size: 16px; font-weight: 700; overflow-wrap: anywhere;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-recientes-contenido .alu-reciente-dato { font-size: 14px; color: #6B7A90; }
+#alu-seccion-inicio[data-nivel="primaria"] #alu-comp-resumen-contenido .alu-comp-resumen-avatar {
+  width: 52px; height: 52px;
+  box-shadow: 0 4px 10px rgba(242, 118, 92, 0.30);
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-comp-resumen-contenido .alu-comp-resumen-avatar.alu-companero-avatar {
+  background: linear-gradient(135deg, #F2765C, #E85A3C);
+  font-size: 19px; font-weight: 900;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-comp-resumen-contenido .alu-comp-resumen-texto { font-size: 16.5px; }
+/* Botón grande de asistencia: táctil y con estados muy evidentes.
+   Apagado se ve gris (no verde desvanecido), sin salto brusco. */
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton {
+  min-height: 64px;
+  border-radius: 18px;
+  font-family: 'Nunito', 'Inter', -apple-system, sans-serif;
+  font-size: 20px; font-weight: 900;
+  background: linear-gradient(135deg, #2FBF71, #1E9E57);
+  box-shadow: 0 10px 24px rgba(47, 191, 113, 0.38);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #35CC7A, #22A862);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(47, 191, 113, 0.42);
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 6px 16px rgba(47, 191, 113, 0.35);
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton:disabled {
+  background: #D9E2EC; color: #8496AB; opacity: 1;
+  box-shadow: none; cursor: not-allowed; transform: none;
+}
+#alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton:focus-visible,
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-boton:focus-visible {
+  outline: 3px solid #2E9BE6;
+}
+/* Botones de tarjeta: píldora suave con el color de su bloque. */
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-boton {
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: 'Nunito', 'Inter', -apple-system, sans-serif;
+  font-size: 16.5px; font-weight: 800;
+  background: #EBEEF7; color: #2F4993;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-boton:hover { transform: translateY(-1px); }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-boton:active { transform: translateY(1px); }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) .alu-tarjeta-boton { background: #EFEBFF; color: #6A55D9; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) .alu-tarjeta-boton:hover { background: #E2DBFF; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) .alu-tarjeta-boton { background: #FFEDE8; color: #D9553A; }
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) .alu-tarjeta-boton:hover { background: #FFDFD4; }
+
+/* ==================== SECUNDARIA (moderno) ==================== */
+#alu-seccion-inicio[data-nivel="secundaria"] {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 15px;
+  background: #F7F9FC;
+  border: 1px solid #E6ECF5;
+  border-radius: 16px;
+  padding: 20px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio {
+  border: 1px solid #E2E8F0;
+  border-top: 3px solid #CBD5E1;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+  border-color: #CBD5E1;
+}
+/* Acentos sobrios pero activos: clase índigo, asistencia esmeralda,
+   horario azul, archivos índigo claro, compañeros teal. */
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(1) { border-top-color: #4F46E5; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(2) { border-top-color: #059669; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(3) { border-top-color: #2563EB; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) { border-top-color: #6366F1; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) { border-top-color: #0D9488; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio h2 {
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 18px; font-weight: 700; color: #0F172A;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio h2 .bi {
+  width: 38px; height: 38px; border-radius: 10px; font-size: 19px;
+  background: #EEF2FF; color: #4338CA;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(2) h2 .bi { background: #ECFDF5; color: #047857; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(3) h2 .bi { background: #EFF6FF; color: #1D4ED8; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(4) h2 .bi { background: #EEF2FF; color: #4F46E5; }
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjetas-inicio > .alu-tarjeta-inicio:nth-child(5) h2 .bi { background: #F0FDF9; color: #0F766E; }
+@media (min-width: 992px) {
+  #alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio { padding: 20px 22px; }
+  #alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-clase h2 { font-size: 20px; }
+}
+/* Contenido dinámico de Secundaria: escaneo rápido de horarios,
+   estados y archivos. */
+#alu-seccion-inicio[data-nivel="secundaria"] .desc {
+  font-size: 14.5px; line-height: 1.5; color: #64748B;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-clase .alumno-clase-texto {
+  font-size: 19px; font-weight: 700; color: #0F172A; margin: 4px 0 6px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-estado {
+  font-size: 15px; font-weight: 600; color: #047857;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-resumen-contenido .alu-anillo {
+  width: 104px; height: 104px;
+  background: conic-gradient(#059669 calc(var(--pct, 0) * 1%), #E2E8F0 0);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-resumen-contenido .alu-anillo-num {
+  width: 80px; height: 80px;
+  font-size: 21px; font-weight: 800; color: #047857;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-resumen-contenido .alu-resumen-linea { font-size: 15px; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-item {
+  background: #F8FAFC; border: 1px solid #E2E8F0;
+  border-radius: 12px; padding: 10px 14px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-curso {
+  background: #ECFDF5; border-color: #6EE7B7;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-hora {
+  font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-dato { font-size: 14.5px; color: #334155; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-estado {
+  font-size: 12.5px; font-weight: 700;
+  background: #FFFFFF; border: 1px solid #E2E8F0;
+  border-radius: 999px; padding: 2px 10px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-curso .alu-horario-estado { color: #047857; border-color: #A7F3D0; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-proxima .alu-horario-estado { color: #1D4ED8; border-color: #BFDBFE; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-horario-contenido .alu-horario-terminada .alu-horario-estado { color: #94A3B8; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-recientes-contenido .alu-recientes-lista { gap: 8px; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-recientes-contenido .alu-recientes-lista li {
+  background: #FFFFFF; border: 1px solid #E2E8F0;
+  border-radius: 12px; padding: 10px 14px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-recientes-contenido .alu-reciente-nombre {
+  font-size: 15px; font-weight: 600; color: #0F172A; overflow-wrap: anywhere;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-recientes-contenido .alu-reciente-dato { font-size: 13.5px; color: #64748B; }
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-comp-resumen-contenido .alu-comp-resumen-avatar {
+  width: 44px; height: 44px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-comp-resumen-contenido .alu-comp-resumen-avatar.alu-companero-avatar {
+  background: linear-gradient(135deg, #4F46E5, #2563EB);
+  font-size: 16px; font-weight: 700;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-comp-resumen-contenido .alu-comp-resumen-texto { font-size: 15px; }
+/* Botón de asistencia: esmeralda, estructurado, estados claros. */
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton {
+  min-height: 54px;
+  border-radius: 14px;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 17px; font-weight: 700;
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0AA873, #059669);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(5, 150, 105, 0.36);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 5px 14px rgba(5, 150, 105, 0.30);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton:disabled {
+  background: #E2E8F0; color: #94A3B8; opacity: 1;
+  box-shadow: none; cursor: not-allowed; transform: none;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton:focus-visible,
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-boton:focus-visible {
+  outline: 3px solid #6366F1;
+}
+/* Acceso ágil a archivos y compañeros: botón índigo suave. */
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-boton {
+  min-height: 46px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: 1px solid #C7D2FE;
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-size: 15px; font-weight: 700;
+  background: #EEF2FF; color: #4338CA;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-boton:hover {
+  background: #E0E7FF; transform: translateY(-1px);
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-boton:active { transform: translateY(1px); }
+
+/* Móvil (<600 px) en ambos temas: una columna, relleno lateral
+   cómodo y botones a todo el ancho para pulsar con el pulgar. */
+@media (max-width: 599px) {
+  #alu-seccion-inicio[data-nivel] { padding: 14px; }
+  #alu-seccion-inicio[data-nivel] .alu-tarjetas-inicio { gap: 14px; }
+  #alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-inicio { padding: 18px 16px; }
+  #alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-inicio { padding: 16px; }
+  #alu-seccion-inicio[data-nivel] #alu-panel-boton { width: 100%; }
+  #alu-seccion-inicio[data-nivel="primaria"] #alu-panel-boton { min-height: 64px; font-size: 19px; }
+  #alu-seccion-inicio[data-nivel="secundaria"] #alu-panel-boton { min-height: 54px; font-size: 16.5px; }
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-boton { width: 100%; }
+  #alu-seccion-inicio[data-nivel] .alu-resumen { flex-wrap: wrap; }
+  #alu-seccion-inicio[data-nivel="primaria"] #alu-resumen-contenido .alu-anillo { width: 100px; height: 100px; }
+  #alu-seccion-inicio[data-nivel="primaria"] #alu-resumen-contenido .alu-anillo-num { width: 76px; height: 76px; font-size: 21px; }
+  #alu-seccion-inicio[data-nivel="secundaria"] #alu-resumen-contenido .alu-anillo { width: 92px; height: 92px; }
+  #alu-seccion-inicio[data-nivel="secundaria"] #alu-resumen-contenido .alu-anillo-num { width: 70px; height: 70px; font-size: 19px; }
+  #alu-seccion-inicio[data-nivel] .alu-horario-estado { margin-left: 0; }
+}
+
+/* Sin animaciones si el sistema pide movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio,
+  #alu-seccion-inicio[data-nivel] #alu-panel-boton,
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-boton {
+    transition: none;
+  }
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-inicio:hover,
+  #alu-seccion-inicio[data-nivel] #alu-panel-boton:hover:not(:disabled),
+  #alu-seccion-inicio[data-nivel] .alu-tarjeta-boton:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Fase 44: coherencia visual (auditoría externa UI/UX, 11 dic 2026).
+   Correcciones CSS del portal del alumno (ALU-01 a ALU-09) y de dos
+   vistas del docente (DOC-01 a DOC-03); DOC-04 va en index.php.
+   Sin cambios de ids, clases funcionales, onclick ni funciones JS.
+   Este bloque va al final para ganar por orden de cascada sin
+   reordenar los bloques históricos.
+   ========================================================================== */
+
+/* ALU-01: tarjeta del usuario consolidada. La fila de la Fase 37 se
+   conserva (foto + nombre/grupo); los botones dejan el flex 1 1 140px
+   que saltaba desigual y quedan a todo el ancho, alineados, en la
+   barra lateral de 230 px y en móvil. En anchos intermedios
+   (769–1023 px), donde la tarjeta ocupa todo el ancho, los botones
+   vuelven a ir lado a lado. */
+.alu-usuario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.alu-usuario .btn-alumno-sec {
+  flex: 1 1 100%;
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .alu-usuario .btn-alumno-sec { flex: 1 1 140px; }
+}
+
+/* ALU-02: contraste WCAG AA en estado de retardo. */
+.alu-historial-retardo {
+  color: #78350F;
+  background: #FEF3C7;
+}
+
+/* ALU-03: espaciado y ancho de lectura en subsecciones del alumno.
+   El padre (.alu-principal) no limita el ancho, así que el tope de
+   1120 px solo actúa en monitores muy anchos; el borde izquierdo
+   queda alineado con el Inicio. */
+.alu-seccion:not(#alu-seccion-inicio) {
+  max-width: 1120px;
+  padding-top: 4px;
+}
+
+/* ALU-04: proporción visual del botón de subida en Mi nube (deja de
+   heredar el tamaño del botón principal de asistencia). */
+.alu-arch-subir-btn {
+  min-height: 46px;
+  font-size: 15.5px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(53, 144, 67, 0.25);
+}
+
+/* ALU-05: foco visible accesible en controles del alumno. */
+.btn-alumno:focus-visible,
+.btn-alumno-sec:focus-visible,
+.alu-chip:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ALU-06: alineación de contador de caracteres en mensajes y chat. */
+.alu-campo textarea {
+  margin-bottom: 6px;
+}
+#msg-chat-contador,
+#msg-alu-contador {
+  font-size: 12.5px;
+  text-align: right;
+  margin: -4px 0 10px;
+  color: var(--ink-soft);
+}
+
+/* ALU-07: contenedor de estado vacío en tareas (alumno y docente). */
+.tar-vacio {
+  padding: 16px;
+  text-align: center;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+}
+
+/* ALU-09: alineación de botón desplegable de fechas clave. */
+.alu-cal-fechas-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  font-weight: 700;
+}
+
+/* DOC-01: altura uniforme en tarjetas superiores de vista Ahora.
+   El JS ya deja #rel-planeacion-ahora con innerHTML='' cuando no hay
+   clase (app-ahora.js), así que :has(...:empty) funciona sin tocar JS. */
+.ahora-compacto {
+  align-items: stretch;
+}
+
+/* DOC-03: rejilla dedicada para creación de cuentas de alumnos. */
+.alu-form-cuenta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 14px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.alu-form-cuenta .alu-campo {
+  margin-bottom: 0;
+}
+.alu-form-cuenta label {
+  margin-top: 0;
+}
+.alu-form-cuenta button {
+  width: 100%;
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  /* DOC-02: alineación de etiqueta de estado en lista de clases de hoy. */
+  .rel-hoy-estado {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .alu-form-cuenta {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 400px) {
+  /* ALU-08: ajuste de rejilla de calendario en ~360 px. */
+  .alu-calendario .cal-grid {
+    gap: 2px;
+  }
+  .alu-calendario .cal-celda {
+    min-height: 40px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ==========================================================================
+   Fase 45: tarjeta «Mis tareas de Classroom» en el Inicio del alumno
+   (11 dic 2026). Solo Secundaria/Bachillerato (tema
+   data-nivel="secundaria" de la Fase 43) y solo si el grupo tiene
+   curso mapeado: el HTML nace oculto, el JS la muestra únicamente
+   cuando el servidor responde mostrar:true, y en Primaria esta
+   regla la mantiene oculta aunque algo la mostrara. Acento índigo
+   (#4F46E5, como «Mi clase de hoy») y radio 16, en coherencia con
+   el tema Secundaria y la Fase 44. Es la sexta tarjeta: los
+   acentos nth-child(1..5) de ambos temas no se mueven.
+   ========================================================================== */
+#alu-seccion-inicio[data-nivel="primaria"] .alu-tarjeta-classroom {
+  display: none !important;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-classroom {
+  border-top-color: #4F46E5;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-classroom h2 .bi {
+  background: #EEF2FF;
+  color: #4338CA;
+}
+@media (min-width: 600px) {
+  /* A todo el ancho bajo las demás tarjetas: la lista de tareas se
+     lee mejor sin partir títulos ni fechas. */
+  #alu-seccion-inicio[data-nivel="secundaria"] .alu-tarjeta-classroom {
+    grid-column: 1 / -1;
+  }
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-curso {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #4338CA;
+  margin: 0 0 10px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-item {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-titulo {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-enlace {
+  color: #4338CA;
+  text-decoration: none;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-enlace:hover {
+  text-decoration: underline;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-enlace:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-dato {
+  font-size: 13.5px;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-vencida {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-vencida .alu-classroom-dato {
+  color: #92400E;
+  font-weight: 600;
+}
+#alu-seccion-inicio[data-nivel="secundaria"] .alu-classroom-aviso {
+  margin: 10px 0 0;
+}
+
+/* ===== Fase 47: secuencias de periodo ===== */
+/* Fase 47b: tarjeta del detalle abierto y estado visible al guardar. */
+.plp-tarjeta-activa { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+#plp-estado { font-weight: 600; }
+.plp-tarjeta { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: #fff; }
+.plp-tarjeta h4 { margin: 0 0 6px; }
+.plp-progreso { height: 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin: 8px 0 12px; }
+.plp-progreso-barra { height: 100%; background: var(--primary); border-radius: 999px; }
+.plp-sesion { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: #fff; }
+.plp-sesion.plp-realizada { border-color: var(--verde, #359043); background: var(--verde-soft, #EAF5EC); }
+.plp-sesion.plp-pendiente { opacity: .75; }
+.plp-sesion-cab { margin: 0 0 6px; }
+.plp-bloque { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; }
+.plp-marca { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--verde, #359043); color: #fff; font-size: 12px; font-weight: 700; }
+.plp-marca-pendiente { background: var(--amber, #E8A13A); }
+.plp-obs-label { display: block; font-weight: 700; margin: 10px 0 4px; }
+.plp-sesion textarea { width: 100%; box-sizing: border-box; }
+.plp-acciones { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.plp-plan { margin-top: 10px; }
+.plp-datos pre, .plp-plan-ahora pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; }
+@media (max-width: 600px) {
+  .plp-acciones .btn-accent { flex: 1 1 100%; }
+}
+
+/* Fase 47c: botones de Secuencias de periodo con altura táctil y
+   margen de desplazamiento bajo la barra superior fija, para que
+   ningún clic caiga tapado ni fuera del botón. */
+#plp-periodo button { min-height: 44px; }
+#plp-detalle, #plp-estado, .plp-sesion { scroll-margin-top: 90px; }
+
+/* ===== Fase 48: Administrar alumnos en tabla =====
+   Sustituye las tarjetas (Fase 23) por una tabla densa con las
+   mismas acciones. En móvil se ocultan Grupo, Usuario y Estado del
+   alumno (grupo y usuario bajan bajo el nombre) para no desplazar
+   de lado; botones con altura táctil. */
+.alu-tabla-envoltura { overflow-x: auto; margin-bottom: 12px; }
+.alu-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.alu-tabla th, .alu-tabla td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.alu-tabla th { background: var(--primary-soft); font-size: 12.5px; white-space: nowrap; }
+.alu-tabla-orden { background: none; border: 0; padding: 0; margin: 0; width: auto; font: inherit; font-weight: 700; color: inherit; cursor: pointer; min-height: 44px; }
+.alu-tabla-foto-celda { width: 44px; }
+.alu-tabla-foto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+.alu-tabla-foto.alu-companero-avatar { display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+.alu-tabla-nombre { font-weight: 700; color: var(--ink); display: block; }
+.alu-tabla-sub { display: block; font-size: 12.5px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.alu-tabla-sub-movil { display: none; }
+.alu-tabla-grupo { white-space: nowrap; font-weight: 600; color: var(--primary); }
+.alu-tabla-usuario { overflow-wrap: anywhere; }
+.alu-tabla-acciones .alu-acciones { margin-top: 0; }
+.alu-tabla-acciones button, .alu-tabla-acciones .alu-foto-label { min-height: 44px; }
+.alu-tabla-eliminar { margin-left: auto; }
+.alu-fila-pendiente td { background: var(--primary-soft); }
+.alu-estado-pendiente { color: #FFFFFF; background: var(--primary); }
+.alu-tabla-detalle td { background: var(--bg); }
+.alu-tabla-conteo { font-weight: 700; margin-bottom: 6px; }
+/* Desviación menor de la Fase 44: el encabezado de crear cuenta
+   quedaba pegado bajo la paginación; aire claro antes del bloque. */
+.alu-crear-titulo { margin-top: 32px; }
+@media (max-width: 700px) {
+  .alu-tabla { font-size: 13px; }
+  .alu-tabla th, .alu-tabla td { padding: 6px; }
+  .alu-tabla .alu-tabla-grupo, .alu-tabla .alu-tabla-usuario,
+  .alu-tabla .alu-tabla-estado-alumno { display: none; }
+  .alu-tabla-sub-movil { display: block; }
+  .alu-tabla-foto { width: 34px; height: 34px; }
+  .alu-tabla-acciones .alu-acciones button,
+  .alu-tabla-acciones .alu-foto-label { flex: 1 1 auto; }
+}
+
+/* ===== Fase 49: banda de vista previa «Ver como alumno» =====
+   Permanente y pegada arriba mientras el maestro previsualiza el
+   panel de un alumno en solo lectura; imposible de confundir con
+   la sesión real del alumno. */
+.alu-vista-previa-banda {
+  position: sticky; top: 0; z-index: 190;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  background: #7C2D12; color: #FFFFFF;
+  padding: 10px 16px; font-weight: 700; font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.alu-vista-previa-texto { display: inline-flex; align-items: center; gap: 8px; }
+.alu-vista-previa-salir {
+  width: auto; min-height: 44px; padding: 8px 16px;
+  background: #FFFFFF; color: #7C2D12; border: 0; border-radius: 10px;
+  font: inherit; font-weight: 800; cursor: pointer;
+}
+.alu-vista-previa-salir:hover, .alu-vista-previa-salir:focus-visible {
+  background: #FFEDD5;
+}
+@media (max-width: 600px) {
+  .alu-vista-previa-banda { font-size: 14px; padding: 8px 12px; }
+  .alu-vista-previa-salir { flex: 1 1 auto; }
+}
+
+/* ==========================================================================
+   Fase 50 — Coherencia visual R3, Fase 1 (auditoría externa, 11 dic 2026)
+   Correcciones rápidas de CSS R3-01 a R3-09. Todo el bloque va al final,
+   sin reordenar históricos ni tocar IDs, clases funcionales ni onclick.
+   ========================================================================== */
+
+/* R3-01: el buscador de Alumnos (input[type="search"], #alu-buscar) no
+   heredaba la regla base de inputs y se veía nativo y angosto. Mismo
+   borde, radio, padding, foco y ancho completo de su .alu-campo que
+   los inputs de texto (densidad final de la Fase 35). */
+input[type="search"] {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-family: inherit;
+  margin-bottom: 8px;
+  background: var(--card);
+  color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input[type="search"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.15);
+}
+
+/* R3-02: filtros en móvil: cada campo a todo el ancho para que los
+   select no se corten («Todos los nivele…»). */
+@media (max-width: 480px) {
+  .alu-filtros .alu-campo,
+  .alu-filtros .alu-campo.alu-busqueda,
+  .alu-filtros .alu-campo.alu-campo-ancho { flex: 1 1 100%; }
+}
+
+/* R3-03: separación vertical de 8 px entre botones consecutivos
+   apilados en tarjetas (Planeación: Generar borrador / Guardar
+   secuencia; Configuración: Subir logo / Quitar logo). Acotado a
+   hijos directos para no tocar filas flex con gap (.alu-acciones). */
+#pla-form-tema > button + button,
+.config-tarjeta > button + button,
+.card > button + button { margin-top: 8px; }
+
+/* R3-04: selector de archivo visible con paleta CEV. Se excluyen los
+   inputs ocultos que dispara una etiqueta (.alu-arch-input, [hidden])
+   para no romper foto de alumno, nube ni adjuntos de mensajes. */
+input[type="file"]:not(.alu-arch-input):not([hidden]) {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-family: inherit;
+  margin-bottom: 8px;
+  background: var(--card);
+  color: var(--ink);
+}
+input[type="file"]:not(.alu-arch-input):not([hidden])::file-selector-button {
+  background: var(--accent-soft);
+  color: var(--primary);
+  border: 1px solid rgba(47, 73, 147, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  margin-right: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+input[type="file"]:not(.alu-arch-input):not([hidden])::file-selector-button:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+input[type="file"]:not(.alu-arch-input):not([hidden]):focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.15);
+}
+
+/* R3-05: la acción «Foto» de Administrar alumnos es un
+   <label class="btn-accent alu-foto-label"> y la regla histórica es
+   button.btn-accent, así que se veía como etiqueta «FOTO». Mismo
+   aspecto de botón compacto que Editar/Eliminar de la fila. */
+.alu-tabla-acciones .alu-foto-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  border: 1px solid rgba(47, 73, 147, 0.2);
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.alu-tabla-acciones .alu-foto-label:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+/* R3-06: columna Usuario fuera de la tabla de Administrar alumnos
+   (el correo va bajo el nombre y el usuario sigue buscable y visible
+   en el subtexto móvil). Selector por clase, acotado a los dos
+   contenedores de esa vista (lista y pendientes, misma tabla); no
+   toca ninguna otra tabla. En móvil ya estaba oculta. */
+#cfg-alu-lista .alu-tabla-usuario,
+#cfg-alu-pendientes .alu-tabla-usuario { display: none; }
+
+/* R3-07: sin cambio a propósito. .zona-titulo es la etiqueta de
+   sección (13 px, mayúsculas) y #inicio-saludo-nombre es el saludo
+   principal (24 px); ya comparten familia (Space Grotesk). Igualar
+   la escala achicaría el saludo a etiqueta. Documentado en README. */
+
+/* R3-08: texto mínimo de etiquetas y contadores de 11 a 12 px.
+   Insignias y chips con caja fija se quedan en 11 px para no
+   romperse: .hor-hoy-badge, .alu-tag-auto, .dash-agenda-marca y el
+   contador de campana (círculo de 18 px). */
+label,
+.card-eyebrow,
+.auditoria-lbl,
+.resumen-metrica .resumen-lbl,
+.bd-metrica .bd-lbl,
+.cal-tabla-rasgo,
+.cal-tabla-tema { font-size: 12px; }
+
+/* R3-09: foco visible. Los outline:none históricos (inputs, login,
+   select del panel, búsqueda rápida) ya traen borde + sombra de
+   foco; se refuerza el contraste de la sombra y se añade anillo
+   :focus-visible a botones, enlaces y controles que no lo tenían,
+   sin quitar el indicador de ningún elemento. */
+input:focus, textarea:focus, select:focus,
+.login-card input[type="text"]:focus,
+.login-card input[type="password"]:focus,
+.panel-alumno select:focus,
+#busqueda-rapida:focus {
+  box-shadow: 0 0 0 3px rgba(47, 73, 147, 0.35);
+}
+button:focus-visible,
+a:focus-visible,
+.alu-tabla-orden:focus-visible,
+.alu-foto-label:focus-visible,
+.segmented-option:focus-visible {
+  outline: 3px solid rgba(47, 73, 147, 0.55);
+  outline-offset: 2px;
+}
+.busqueda-item:focus-visible {
+  outline: 3px solid rgba(47, 73, 147, 0.55);
+  outline-offset: -3px;
+}
+
+/* ==========================================================================
+   Fase 51 — Coherencia visual R3, Fase 2 (auditoría externa, 11 dic 2026)
+   Coherencia de patrones R3-10 a R3-16. Todo el bloque va al final,
+   comentado por ID, sin reordenar históricos ni tocar IDs, clases
+   funcionales, onclick, disabled ni funciones JS. Único HTML decorativo:
+   clase .desc-larga + tabindex en 4 descripciones largas (R3-12).
+   ========================================================================== */
+
+/* R3-10: un solo patrón de pestañas. Mensajes usaba píldoras sueltas
+   (.msg-pestanas/.msg-tab); pasa al control segmentado de
+   Calificaciones/Tareas (.asis-tabs/.asis-tab): pista gris, pestaña
+   activa como tarjeta con sombra. Aplica también a las 3 pestañas de
+   Mensajes del alumno, que comparten las mismas clases. */
+.msg-pestanas {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  background: var(--line); padding: 3px;
+  border-radius: var(--radius-md); margin: 0 0 14px;
+}
+.msg-pestanas .msg-tab {
+  flex: 1 1 auto; min-width: 110px; width: auto; margin-top: 0;
+  padding: 9px 12px; border: none; border-radius: var(--radius-sm);
+  background: transparent; color: var(--ink-soft);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.msg-pestanas .msg-tab:hover { color: var(--primary); border-color: transparent; }
+.msg-pestanas .msg-tab-activo,
+.msg-pestanas .msg-tab-activo:hover,
+.msg-pestanas .msg-tab-activo:focus {
+  background: var(--card); color: var(--primary);
+  border-color: transparent; box-shadow: var(--shadow-sm);
+}
+@media (max-width: 700px) {
+  /* Las 7 pestañas de Mensajes desplazan DENTRO de la barra, nunca
+     la página. */
+  .msg-pestanas {
+    flex-wrap: nowrap; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .msg-pestanas::-webkit-scrollbar { display: none; }
+  .msg-pestanas .msg-tab { flex: 0 0 auto; min-width: 0; white-space: nowrap; }
+}
+
+/* R3-11: pestañas anidadas en Planeación. El subtítulo «Nueva
+   secuencia» repetía la pestaña activa y «Nueva planeación mensual»
+   repite la sub-pestaña; se ocultan solo esos dos encabezados y las
+   sub-pestañas (Por tema / Mensual) quedan subordinadas: sin pista
+   gris, más pequeñas y sin sombra. */
+#pla-panel-nueva > h2.zona-titulo,
+#plm-form-mensual > h2.zona-titulo { display: none; }
+#pla-panel-nueva .asis-tabs {
+  background: transparent; padding: 0; gap: 6px; margin-bottom: 12px;
+}
+#pla-panel-nueva .asis-tab {
+  flex: 0 1 auto; min-width: 0; padding: 7px 14px;
+  border: 1px solid var(--line); font-size: 12.5px;
+}
+#pla-panel-nueva .asis-tab-activo {
+  background: var(--primary-soft); box-shadow: none;
+  border-color: var(--primary);
+}
+
+/* R3-12: descripciones largas (.desc-larga en Alumnos, Mensajes y
+   Calificaciones). En móvil se limitan a 3 líneas; al tocarlas o
+   enfocarlas con teclado (tabindex decorativo en el HTML) se
+   despliegan completas. En escritorio no cambia nada. */
+@media (max-width: 700px) {
+  .desc-larga {
+    display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; line-clamp: 3;
+    overflow: hidden; cursor: pointer;
+  }
+  .desc-larga:focus, .desc-larga:active {
+    -webkit-line-clamp: unset; line-clamp: unset;
+    display: block; overflow: visible;
+  }
+}
+
+/* R3-13: alineación de formularios. La rejilla de Crear cuenta y los
+   filtros ya alineaban al final (align-items: end / flex-end); lo que
+   desalineaba era la etiqueta de 1 o 2 líneas. Altura mínima uniforme
+   de dos líneas con el texto pegado abajo, solo en esos dos bloques. */
+.alu-form-cuenta label,
+#vista-configuracion .config-tarjeta .alu-filtros label {
+  min-height: 2.6em;
+  display: flex; align-items: flex-end;
+}
+
+/* R3-14: estados vacíos y de carga con un solo aspecto. Clases
+   reutilizables nuevas para uso futuro y, sin tocar los JS que hoy
+   generan «Cargando…»/«No hay…» como p.desc, el mismo aspecto
+   aplicado por CSS a los contenedores equivalentes conocidos
+   (hijo único) y a .tar-vacio/.msg-vacio, que ya existían. */
+.estado-cargando, .estado-vacio,
+#alu-lista > p.desc:only-child,
+#cfg-alu-pendientes > p.desc:only-child,
+#cfg-alu-lista > p.desc:only-child,
+#msg-mae-lista > p.desc:only-child,
+.tar-vacio, .msg-vacio {
+  padding: 16px; text-align: center;
+  background: var(--bg); border: 1px dashed var(--line);
+  border-radius: var(--radius-md); color: var(--ink-soft);
+  margin: 0 0 12px;
+}
+.estado-error {
+  padding: 12px 16px; text-align: left;
+  background: #FEF2F2; border: 1px solid #FECACA;
+  border-radius: var(--radius-md); color: #991B1B;
+  margin: 0 0 12px;
+}
+
+/* R3-15: tablas en móvil. Las tablas JS ya viven en contenedores con
+   scroll interno (.tabla-scroll, .alu-tabla-envoltura) y la página ya
+   lleva overflow-x: clip ≤768 px; se refuerza el contenedor (ancho
+   máximo y desplazamiento suave) y la primera columna queda fija al
+   desplazar, salvo en Administrar alumnos, que en móvil oculta
+   columnas y no debe romperse. */
+.tabla-scroll, .alu-tabla-envoltura {
+  max-width: 100%; overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 768px) {
+  .tabla-scroll .tabla-resultados th:first-child,
+  .tabla-scroll .tabla-resultados td:first-child {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--card);
+    box-shadow: 1px 0 0 var(--line);
+  }
+  .tabla-scroll .tabla-resultados th:first-child {
+    background: var(--primary-soft); z-index: 2;
+  }
+}
+
+/* R3-16: áreas táctiles ≥44×44 px en móvil sin agrandar el aspecto:
+   altura mínima en botones y enlaces de acción, casillas con zona de
+   toque ampliada por su etiqueta. */
+@media (max-width: 768px) {
+  .vista button, .panel-alumno button,
+  .asis-tab, .msg-pestanas .msg-tab {
+    min-height: 44px;
+  }
+  .vista input[type="checkbox"], .panel-alumno input[type="checkbox"] {
+    width: 22px; height: 22px; accent-color: var(--primary);
+  }
+  label:has(> input[type="checkbox"]) {
+    min-height: 44px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .alu-tabla-acciones button, .alu-tabla-acciones .alu-foto-label,
+  .cal-tabla-acciones .btn-accent {
+    min-height: 44px;
+  }
+}
