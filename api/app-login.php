@@ -1,6 +1,12 @@
 <?php
 /* =========================================================================
-   api/app-login.php — Gestión Escolar (Fase 55, login nativo de la app)
+   api/app-login.php — Gestión Escolar (Fase 55, login nativo de la app;
+   Fase 56: la respuesta trae los mismos campos que los logins web
+   —docente usuario/nombre/rol, alumno nombre/nombre_mostrar/nivel/
+   grado— porque la SPA decide panel vs login desde sessionStorage
+   (gescolar_sesion / gescolar_sesion_alumno), no desde la cookie PHP:
+   sin esos campos la app no podía sembrar sessionStorage y tras el
+   login nativo volvía a mostrar el login web, bug 12 dic 2026)
 
    Endpoint ADITIVO para la primera pantalla nativa de la app Android
    (v1.5): un solo POST JSON {usuario, contrasena} que valida primero
@@ -232,7 +238,11 @@ if ($docente
     responder_json([
         'ok' => true,
         'tipo' => 'docente',
+        /* Fase 56: mismos campos que api/login.php; la app siembra
+           sessionStorage gescolar_sesion {usuario,nombre,rol}. */
+        'usuario' => (string)$docente['usuario'],
         'nombre' => (string)$docente['nombre'],
+        'rol' => (string)$docente['rol'],
     ]);
 }
 /* Docente inexistente, clave distinta o cuenta desactivada: se sigue
@@ -295,5 +305,11 @@ session_write_close();
 responder_json([
     'ok' => true,
     'tipo' => 'alumno',
-    'nombre' => $cuenta['nombre'] . ' ' . $cuenta['apellidos'],
+    /* Fase 56: mismos campos que `entrar`; nombre = «Apellidos
+       Nombre» como lo guarda aluSesionGuardar_ en sessionStorage
+       gescolar_sesion_alumno {nombre,nivel,grado,vista_previa}. */
+    'nombre' => $cuenta['apellidos'] . ' ' . $cuenta['nombre'],
+    'nombre_mostrar' => $cuenta['nombre'] . ' ' . $cuenta['apellidos'],
+    'nivel' => $cuenta['nivel'],
+    'grado' => $cuenta['grado'],
 ]);
