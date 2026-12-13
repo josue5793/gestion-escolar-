@@ -1,6 +1,8 @@
 <?php
 /* =========================================================================
-   api/app-dashboard.php — Gestión Escolar (Fase 57, dashboard nativo
+   api/app-dashboard.php — Gestión Escolar (Fase 57, dashboard nativo;
+   Fase 59: alumno trae nombre_sesion/vista_previa para sembrar
+   sessionStorage tras la huella en la app v1.10)
    de la app Android v1.8; diseño aprobado por Josué 12 dic 2026)
 
    Endpoint ADITIVO de solo lectura: un GET con la sesión PHP que ya
@@ -201,6 +203,11 @@ if ($alumno !== null) {
         'ok' => true,
         'tipo' => 'alumno',
         'nombre' => (string)($alumno['nombre_mostrar'] ?? $alumno['nombre']),
+        /* Fase 59: nombre exacto de la sesión («Apellidos Nombre»,
+           como gescolar_sesion_alumno del login web) y vista previa,
+           para que la app siembre sessionStorage tras la huella. */
+        'nombre_sesion' => (string)$alumno['nombre'],
+        'vista_previa' => !empty($alumno['vista_previa']),
         'nivel' => (string)$alumno['nivel'],
         'grado' => (string)$alumno['grado'],
         'fecha' => $fecha,
