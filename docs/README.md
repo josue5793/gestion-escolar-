@@ -1,0 +1,47 @@
+# Documentación — Gestión Escolar
+
+Índice de documentación del proyecto. Actualizado el 17 dic 2026.
+
+## Estado actual
+
+- **v3.2.82 — Fase 62 publicada y verificada en vivo** (17 dic 2026):
+  control de vacaciones (21 dic 2026–7 ene 2027, activación automática,
+  bloqueo de mensajes entre compañeros/chat en servidor, sí escribir al
+  maestro) y horario ilustrativo de Informática/Computación/Cultura
+  Digital en el dashboard del alumno.
+- **v3.2.83 — Fase 63 Bóveda de alumnos: construida, pendiente llave.**
+  Bóveda completa (códigos de Google, contraseñas y notas) solo para
+  Secundaria/Bachillerato, sin PIN extra para el alumno, visible solo
+  para el admin autorizado con reautenticación y auditoría sin secretos.
+  Falta generar la llave `BOVEDA_ALUMNOS_LLAVE`, guardarla en la Bóveda
+  personal de Josué y agregarla al `config.php` del servidor (nunca en
+  este repo ni en el chat). Sin llave, el módulo queda deshabilitado
+  con aviso seguro y el resto de la app funciona.
+
+## Documentos
+
+- [Planeación: bóveda de alumnos + vacaciones + horario](planeacion-boveda-alumnos-vacaciones-horario.md)
+  — diseño aprobado, cifrado, permisos, tablas aditivas, endpoints,
+  política de vacaciones, horario ilustrativo y pruebas.
+- [Fase 62 — Vacaciones y horario ilustrativo](fase-62-vacaciones-horario.md)
+  — qué se construyó, archivos, pruebas y publicación.
+- [Fase 63 — Bóveda de alumnos](fase-63-boveda-alumnos.md)
+  — qué se construyó, cómo generar/agregar la llave sin mostrarla y
+  pasos de publicación/verificación.
+
+## Issues abiertos
+
+- [#1 Expediente del alumno](https://github.com/josue5793/gestion-escolar-/issues/1)
+  — reunir en una sola vista toda la información que guarda el sistema
+  por alumno (datos, asistencia, calificaciones, observaciones,
+  mensajes, horario, documentos, línea de tiempo, PDF). La bóveda solo
+  mostraría conteos, nunca secretos. Primero planeación y diseño.
+- [#2 Analizar y optimizar el dashboard del profesor](https://github.com/josue5793/gestion-escolar-/issues/2)
+  — auditoría por zonas de la interfaz, lista priorizada de mejoras y
+  propuesta visual antes de construir.
+
+## Reglas de esta carpeta
+
+- Sin secretos: nunca llaves, contraseñas, tokens ni `config.php` real.
+  Solo nombres de constantes y marcadores de ejemplo.
+- La documentación se actualiza en cada fase verificada.
