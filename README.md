@@ -69,6 +69,8 @@ Versión en vivo: **v3.2.86** (recursos `?v=86`), Fase 66 rediseño login como p
 index.php            Interfaz completa (panel docente + portal del alumno)
 styles.css           Todos los estilos
 auth.php             Sesiones y validación de acceso
+lib.php              Helpers sin secretos (db, responder_json/error)
+sql/esquema-base.sql Esquema base MySQL (sin datos)
 config.example.php   Plantilla de configuración (sin secretos)
 api/                 Endpoints PHP por módulo (alumnos, asistencia,
                      calificaciones, tareas, mensajes, planeación,
@@ -92,10 +94,23 @@ app/version.json     Versión de la app Android (el APK no va en este snapshot)
    - `GEMINI_API_KEY` para moderación y planes.
    - `BOVEDA_ALUMNOS_LLAVE`: base64 de 32 bytes aleatorios, generada una
      vez; guardarla también en la Bóveda personal de Josué.
-4. Crea la base de datos vacía; las tablas se aseguran desde el código al
-   usarse (migraciones aditivas, sin borrar datos existentes).
-5. Entra con el usuario maestro inicial y configura escuela, grupos y
-   alumnos desde el panel.
+4. Crea la base de datos e importa `sql/esquema-base.sql`. Las tablas y
+   columnas posteriores se aseguran desde el código al usarse
+   (migraciones aditivas, sin borrar datos existentes). Para recuperar
+   producción, importa en su lugar el respaldo SQL semanal más reciente.
+5. Crea/restaura el usuario maestro en la tabla `usuarios` (rol `master`,
+   activo=1, contraseña como SHA-256 hexadecimal) o restaura el respaldo.
+6. Entra y configura escuela, grupos y alumnos desde el panel.
+
+### Recuperación si se pierde el hosting
+1. Clona este repo y sube todo excepto `config.php` real, APK y respaldos.
+2. Crea MySQL, importa el respaldo SQL semanal; si no hay respaldo, importa
+   `sql/esquema-base.sql` (recupera estructura, no datos históricos).
+3. Copia `config.example.php` como `config.php` y completa secretos desde
+   la Bóveda personal: MySQL, Google, Gemini y `BOVEDA_ALUMNOS_LLAVE`.
+   Sin la llave de bóveda, sus registros restaurados no se pueden descifrar.
+4. Verifica login docente/alumno, asistencia, mensajes, Classroom/Drive,
+   Gemini y Bóvedas de alumnos antes de abrirlo a la escuela.
 
 > ⚠️ **`config.php` nunca se sube al repositorio**: contiene la contraseña
 > de MySQL, los secretos de Google y la clave de Gemini. Está en
