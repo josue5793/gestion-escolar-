@@ -9,7 +9,7 @@ Bloque institucional discreto en la pantalla de login, antes de
 Misión/Visión:
 
 - Centro Escolar Veracruz
-- Eslogan: «Porque tú mereces lo mejor»
+- Eslogan: «Por que tus hijos merecen lo mejor»
 - Niveles: Guardería, Maternal, Preescolar, Primaria, Secundaria y Bachillerato
 - Dirección: Av. 5 Ote. #1312, Huatusco, C.P. 94100
 - Teléfono: 273 734 1350

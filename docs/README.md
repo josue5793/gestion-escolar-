@@ -21,6 +21,8 @@
 
 - **v3.2.84 — Fase 64 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), vista previa sin correo/usuario, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos. Issues #5 y #6 cerrados.
 
+- **v3.2.86 — Fase 66 publicada** (17 dic 2026): rediseño del login como página de escuela (información izquierda, acceso derecha; móvil apilado), con eslogan corregido «Por que tus hijos merecen lo mejor».
+
 - **v3.2.85 — Fase 65 publicada** (17 dic 2026): información institucional pública de Facebook CEV en login (eslogan, niveles, dirección, teléfono y enlace), sin correo personal; Misión/Visión se mantiene.
 
 ## Documentos
@@ -30,6 +32,7 @@
   política de vacaciones, horario ilustrativo y pruebas.
 - [Fase 62 — Vacaciones y horario ilustrativo](fase-62-vacaciones-horario.md)
   — qué se construyó, archivos, pruebas y publicación.
+- [Fase 66 — Login página de escuela](fase-66-login-escuela.md)
 - [Fase 65 — Login institucional Facebook CEV](fase-65-login-facebook.md)
 - [Fase 64 — Configuración del alumno](fase-64-configuracion-alumno.md)
 - [Fase 63 — Bóveda de alumnos](fase-63-boveda-alumnos.md)

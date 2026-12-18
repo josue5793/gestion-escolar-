@@ -3926,3 +3926,31 @@ a:focus-visible,
 .login-institucional-datos a{color:#2F4993;font-weight:700;text-decoration:none}
 .login-institucional-datos a:hover{text-decoration:underline}
 @media (max-width:720px){.login-institucional{padding:16px}.login-institucional-datos{flex-direction:column;gap:8px}}
+
+/* Fase 66: login como página de escuela.
+   Escritorio: información institucional izquierda, acceso derecha.
+   Móvil: información breve arriba, login después y Misión/Visión al final. */
+.login-pantalla.login-bienvenida{align-items:stretch;justify-content:center;padding:32px 24px;background:radial-gradient(circle at 12% 10%,rgba(53,144,67,.18),transparent 34%),radial-gradient(circle at 88% 8%,rgba(47,73,147,.20),transparent 36%),linear-gradient(160deg,#E9EFFA 0%,#F8FAFC 55%,#E9F3EA 100%)}
+.login-escuela-layout{width:min(1180px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(380px,.82fr);grid-template-areas:"cabecera acceso" "institucional acceso" "mision acceso";gap:22px 34px;align-items:start}
+.login-bienvenida-cabecera{grid-area:cabecera;text-align:left;margin:8px 0 0;padding:34px 36px;background:linear-gradient(135deg,rgba(47,73,147,.96),rgba(53,144,67,.92));color:#fff;border-radius:28px;box-shadow:0 24px 60px -18px rgba(47,73,147,.45);position:relative;overflow:hidden}
+.login-bienvenida-cabecera::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#359043 0 33.3%,#E4151B 33.3% 66.6%,#2F4993 66.6% 100%)}
+.login-bienvenida-cabecera #login-logo,.login-bienvenida-cabecera .badge-icon{margin:0 0 18px}
+.login-bienvenida-cabecera .login-escuela{color:#DCE8FF;margin-top:0}
+.login-bienvenida-cabecera h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,4.4vw,54px);line-height:1.05;margin:0 0 12px;letter-spacing:-.03em}
+.login-bienvenida-cabecera .desc{color:#EAF2FF;font-size:18px;margin:0}
+.login-acceso{grid-area:acceso;position:sticky;top:32px}
+.login-acceso .login-card{max-width:none}
+.login-institucional{grid-area:institucional;width:auto;margin-top:0;text-align:left;padding:24px 26px}
+.login-institucional-datos{justify-content:flex-start}
+.login-mision-vision{grid-area:mision;width:auto;margin-top:0}
+@media (max-width:900px){
+ .login-pantalla.login-bienvenida{padding:16px 12px}
+ .login-escuela-layout{grid-template-columns:1fr;grid-template-areas:"cabecera" "institucional" "acceso" "mision";gap:16px}
+ .login-bienvenida-cabecera{text-align:center;padding:26px 22px 32px}
+ .login-bienvenida-cabecera #login-logo,.login-bienvenida-cabecera .badge-icon{margin-left:auto;margin-right:auto}
+ .login-bienvenida-cabecera h1{font-size:32px}
+ .login-bienvenida-cabecera .desc{font-size:16px}
+ .login-acceso{position:static}
+ .login-institucional{text-align:center;padding:16px}
+ .login-institucional-datos{justify-content:center}
+}

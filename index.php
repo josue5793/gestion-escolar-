@@ -282,9 +282,11 @@
    (recursos en 82, versión completa v3.2.82), textos tomados de
    la foto de los carteles de la escuela que envió Josué.
    Fase 65: información institucional pública de Facebook CEV en login
-   (recursos en 85, versión completa v3.2.85), sin correo personal. */
+   (recursos en 85, versión completa v3.2.85), sin correo personal.
+   Fase 66: login como página de escuela, información a la izquierda
+   y acceso a la derecha (recursos en 86, versión v3.2.86). */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 85;
+$VERSION_RECURSOS = 86;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -297,7 +299,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=85">
+  <link rel="stylesheet" href="styles.css?v=86">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -320,6 +322,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
      cada caja (Fase 38; antes un ojo, Fases 30–30e, que estorbaba al
      hacer clic en la caja). -->
 <div id="pantalla-login" class="login-pantalla login-bienvenida">
+ <div class="login-escuela-layout">
   <div class="login-bienvenida-cabecera">
     <img id="login-logo" style="display:none;" alt="Logo de la escuela">
     <div class="badge-icon" id="login-badge-icon"><i class="bi bi-mortarboard-fill"></i></div>
@@ -327,6 +330,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     <h1>Bienvenidos a Centro Escolar Veracruz</h1>
     <p class="desc">Inicia sesión para ingresar a la plataforma</p>
   </div>
+  <main class="login-acceso" aria-label="Acceso a Gestión Escolar">
   <div class="card login-card login-tarjeta-unica">
     <div class="login-tabs" role="tablist" aria-label="Tipo de usuario">
       <button type="button" class="login-tab activo" id="login-tab-alumno" role="tab" aria-selected="true" onclick="loginCambiarTab_('alumno')"><i class="bi bi-mortarboard-fill"></i> Alumnos</button>
@@ -368,8 +372,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <div id="login-estado" class="estado-msg"></div>
     </div>
   </div>
+  </main>
   <section class="login-institucional" aria-label="Información institucional del Centro Escolar Veracruz">
-    <p class="login-institucional-eslogan">Porque tú mereces lo mejor</p>
+    <p class="login-institucional-eslogan">Por que tus hijos merecen lo mejor</p>
     <p class="login-institucional-niveles">Guardería · Maternal · Preescolar · Primaria · Secundaria · Bachillerato</p>
     <p class="login-institucional-datos">
       <span><i class="bi bi-geo-alt"></i> Av. 5 Ote. #1312, Huatusco, C.P. 94100</span>
@@ -387,6 +392,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <p>Una institución con una comunidad comprometida con la excelencia e impulsora del aprendizaje permanente, reconocida por sus logros académicos, la calidad humana y preparación de su personal; influyente y participativa en las demandas sociales del país y del mundo.</p>
     </article>
   </section>
+ </div>
 </div>
 
 <!-- Pantalla de registro del alumno (Fase 21). Correo, contraseña
@@ -2832,29 +2838,29 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=85"></script>
-<script src="js/app-reloj.js?v=85"></script>
-<script src="js/app-auth.js?v=85"></script>
-<script src="js/app-busqueda.js?v=85"></script>
-<script src="js/app-inicio.js?v=85"></script>
-<script src="js/app-alumnos.js?v=85"></script>
-<script src="js/app-asistencia.js?v=85"></script>
-<script src="js/app-observaciones.js?v=85"></script>
-<script src="js/app-horarios.js?v=85"></script>
-<script src="js/app-ahora.js?v=85"></script>
-<script src="js/app-calendario.js?v=85"></script>
-<script src="js/app-reporte-alumno.js?v=85"></script>
-<script src="js/app-classroom-sync.js?v=85"></script>
-<script src="js/app-calificaciones.js?v=85"></script>
-<script src="js/app-examenes.js?v=85"></script>
-<script src="js/app-planeacion.js?v=85"></script>
-<script src="js/app-configuracion.js?v=85"></script>
-<script src="js/app-administrar-alumnos.js?v=85"></script>
-<script src="js/app-alumno.js?v=85"></script>
-<script src="js/app-mensajes.js?v=85"></script>
-<script src="js/app-tareas.js?v=85"></script>
-<script src="js/app-promocion.js?v=85"></script>
-<script src="js/app-boveda-alumnos.js?v=85"></script>
-<script src="js/app-init.js?v=85"></script>
+<script src="js/app-core.js?v=86"></script>
+<script src="js/app-reloj.js?v=86"></script>
+<script src="js/app-auth.js?v=86"></script>
+<script src="js/app-busqueda.js?v=86"></script>
+<script src="js/app-inicio.js?v=86"></script>
+<script src="js/app-alumnos.js?v=86"></script>
+<script src="js/app-asistencia.js?v=86"></script>
+<script src="js/app-observaciones.js?v=86"></script>
+<script src="js/app-horarios.js?v=86"></script>
+<script src="js/app-ahora.js?v=86"></script>
+<script src="js/app-calendario.js?v=86"></script>
+<script src="js/app-reporte-alumno.js?v=86"></script>
+<script src="js/app-classroom-sync.js?v=86"></script>
+<script src="js/app-calificaciones.js?v=86"></script>
+<script src="js/app-examenes.js?v=86"></script>
+<script src="js/app-planeacion.js?v=86"></script>
+<script src="js/app-configuracion.js?v=86"></script>
+<script src="js/app-administrar-alumnos.js?v=86"></script>
+<script src="js/app-alumno.js?v=86"></script>
+<script src="js/app-mensajes.js?v=86"></script>
+<script src="js/app-tareas.js?v=86"></script>
+<script src="js/app-promocion.js?v=86"></script>
+<script src="js/app-boveda-alumnos.js?v=86"></script>
+<script src="js/app-init.js?v=86"></script>
 </body>
 </html>
