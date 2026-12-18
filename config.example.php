@@ -12,21 +12,11 @@ date_default_timezone_set('America/Mexico_City');
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'gestion_escolar');
 define('DB_USER', 'usuario_mysql');
-define('DB_PASS', 'contrasena_mysql');
+define('DB_PASS', 'PON_AQUI_LA_CONTRASENA_MYSQL');
+define('DB_CHARSET', 'utf8mb4');
 
-/* Conexión PDO compartida (singleton). auth.php y los endpoints de api/
-   la usan mediante db(). */
-function db() {
-    if (!isset($GLOBALS['pdo'])) {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $GLOBALS['pdo'] = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
-    }
-    return $GLOBALS['pdo'];
-}
+/* Helpers sin secretos: db(), responder_json(), responder_error(). */
+require_once __DIR__ . '/lib.php';
 
 /* --- Google (Classroom, Drive, Docs) --- */
 define('GOOGLE_CLIENT_ID', '');

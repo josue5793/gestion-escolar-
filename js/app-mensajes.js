@@ -370,7 +370,8 @@ function msgAluRenderCampana_(avisos) {
       + '<span class="msg-fila-avatar">' + msgAvatarHtml_(a.de_nombre, a.de_foto) + '</span>'
       + '<span class="msg-fila-texto"><span class="msg-fila-nombre">' + escaparHtml(a.de_nombre)
       + (esChat ? ' <span class="msg-marca">Chat grupal</span>' : '')
-      + (esTarea ? ' <span class="msg-marca">Tarea</span>' : '') + '</span>'
+      + (esTarea ? ' <span class="msg-marca">Tarea</span>' : '')
+      + (esLogin ? ' <span class="msg-marca msg-marca-urgente">Acceso</span>' : '') + '</span>'
       + '<span class="msg-fila-previa">' + escaparHtml(msgVistaPrevia_(a.texto_corto, 70)) + '</span></span>'
       + '<span class="msg-fila-fecha">' + escaparHtml(msgFecha_(a.creado_en)) + '</span>'
       + '</button>';
@@ -1156,8 +1157,9 @@ function msgMaeRenderCampana_(res) {
     /* Fase 39: el aviso de tarea (entrega nueva o comentario del
        alumno) abre la entrega en la vista «Tareas». */
     var esTarea = a.tipo === 'tarea_entrega';
+    var esLogin = a.tipo === 'login_alumno';
     html += '<button type="button" class="msg-aviso' + (a.leido ? '' : ' msg-aviso-noleido') + '"'
-      + ' onclick="msgMaeAbrirAviso_(' + a.id + ',' + (a.tipo === 'urgente' || a.tipo === 'revisar' || a.tipo === 'alerta' || a.tipo === 'moderado' ? 'true' : 'false') + ',' + (a.tipo_mensaje === 'grupal' ? '\'grupal\'' : 'null') + ',' + (esTarea ? a.entrega_id : 'null') + ')">'
+      + ' onclick="msgMaeAbrirAviso_(' + a.id + ',' + (a.tipo === 'urgente' || a.tipo === 'revisar' || a.tipo === 'alerta' || a.tipo === 'moderado' ? 'true' : 'false') + ',' + (a.tipo_mensaje === 'grupal' ? '\'grupal\'' : 'null') + ',' + (esTarea ? a.entrega_id : 'null') + ',' + (esLogin ? a.id : 'null') + ')">'
       + '<span class="msg-fila-avatar">' + msgAvatarHtml_(a.de_nombre, a.de_foto) + '</span>'
       + '<span class="msg-fila-texto"><span class="msg-fila-nombre">' + escaparHtml(a.de_nombre)
       + (a.tipo === 'urgente' ? ' <span class="msg-marca msg-marca-urgente">Urgente</span>' : '')
@@ -1204,11 +1206,16 @@ function msgMaeCampanaToggle_() {
    aviso del chat grupal (alerta o moderado) abre el hilo del grupo
    en Supervisión. Fase 39: un aviso de tarea abre la entrega en la
    vista «Tareas». */
-function msgMaeAbrirAviso_(id, esUrgente, tipoMensaje, entregaId) {
+function msgMaeAbrirAviso_(id, esUrgente, tipoMensaje, entregaId, loginAvisoId) {
   var lista = document.getElementById('sesion-campana-lista');
   if (lista) lista.hidden = true;
   if (entregaId) {
     if (typeof tarMaeAbrirAviso_ === 'function') tarMaeAbrirAviso_(entregaId);
+    return;
+  }
+  if (loginAvisoId) {
+    apiFetch('mensajes', { method: 'POST', params: { accion: 'marcar_login_aviso' }, body: { id: loginAvisoId, panel: 'maestro' } }).catch(function() {});
+    mostrarVista('administrar-alumnos');
     return;
   }
   mostrarVista('mensajes');
@@ -1265,7 +1272,7 @@ function msgMaeCambiarPestana_(p) {
   if (resumen) resumen.hidden = p !== 'por_alumno';
   if (control) control.hidden = p !== 'control';
   if (chats) chats.hidden = p !== 'chats';
-  if (lista) lista.hidden = p === 'por_alumno' || p === 'control' || p === 'chats';
+  if (lista) lista.hidden = p === 'por_alumno' || p === 'control' || p === 'chats' || p === 'nuevo';
   /* Fase 41: el sondeo de chats en vivo solo corre en su pestaña. */
   if (p !== 'chats') msgMaeChatsPararSondeo_();
   /* Fase 34: al cambiar de pestaña se olvida el hilo abierto. */

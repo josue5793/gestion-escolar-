@@ -10,6 +10,7 @@
    ========================================================================= */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/lib.php'; /* issue #3: helpers sin secretos */
 
 /* Fase 35 (10 dic 2026): la hora de MySQL en hora de México. Las
    marcas de tiempo guardadas (creado_en con DEFAULT CURRENT_TIMESTAMP)

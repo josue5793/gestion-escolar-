@@ -4,7 +4,7 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión en vivo: **v3.2.86** (recursos `?v=86`), Fase 66 rediseño login como página de escuela, publicada el 17 dic 2026.
+Versión en vivo: **v3.2.87** (recursos `?v=87`), Fase 67 publicada.
 
 ## Estado reciente
 
@@ -24,7 +24,8 @@ Versión en vivo: **v3.2.86** (recursos `?v=86`), Fase 66 rediseño login como p
 - **Fase 64 — v3.2.84 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), con vista previa protegida, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos.
 - **Fase 65 — v3.2.85 publicada** (17 dic 2026): bloque institucional discreto en login con eslogan, niveles Guardería a Bachillerato, dirección, teléfono y enlace Facebook CEV; sin correo personal. Misión/Visión se mantiene.
 - **Fase 66 — v3.2.86 publicada** (17 dic 2026): login como página de escuela, información institucional a la izquierda y acceso a la derecha en escritorio; móvil apilado con información breve arriba, login después y Misión/Visión al final. Eslogan corregido: «Por que tus hijos merecen lo mejor».
-- Issues abiertos: #1 Expediente, #2 dashboard profesor, #3 repo reconstruible, #4 límite login y #7 API Android. #5/#6 cerrados con Fase 64.
+- **Fase 67 — v3.2.87 publicada** (17 dic 2026): límite intentos login alumno y aviso al profesor al tercer fallo (#4).
+- Issues abiertos: #1 Expediente, #2 dashboard profesor, #3 repo reconstruible y #7 API Android. #4 cerrado con Fase 67; #5/#6 cerrados con Fase 64.
 - Documentación por fase en [`docs/`](docs/README.md).
 
 ## Qué hace
@@ -69,6 +70,8 @@ Versión en vivo: **v3.2.86** (recursos `?v=86`), Fase 66 rediseño login como p
 index.php            Interfaz completa (panel docente + portal del alumno)
 styles.css           Todos los estilos
 auth.php             Sesiones y validación de acceso
+lib.php              Helpers sin secretos (db, responder_json/error)
+sql/esquema-base.sql Esquema base MySQL (sin datos)
 config.example.php   Plantilla de configuración (sin secretos)
 api/                 Endpoints PHP por módulo (alumnos, asistencia,
                      calificaciones, tareas, mensajes, planeación,
@@ -92,10 +95,23 @@ app/version.json     Versión de la app Android (el APK no va en este snapshot)
    - `GEMINI_API_KEY` para moderación y planes.
    - `BOVEDA_ALUMNOS_LLAVE`: base64 de 32 bytes aleatorios, generada una
      vez; guardarla también en la Bóveda personal de Josué.
-4. Crea la base de datos vacía; las tablas se aseguran desde el código al
-   usarse (migraciones aditivas, sin borrar datos existentes).
-5. Entra con el usuario maestro inicial y configura escuela, grupos y
-   alumnos desde el panel.
+4. Crea la base de datos e importa `sql/esquema-base.sql`. Las tablas y
+   columnas posteriores se aseguran desde el código al usarse
+   (migraciones aditivas, sin borrar datos existentes). Para recuperar
+   producción, importa en su lugar el respaldo SQL semanal más reciente.
+5. Crea/restaura el usuario maestro en la tabla `usuarios` (rol `master`,
+   activo=1, contraseña como SHA-256 hexadecimal) o restaura el respaldo.
+6. Entra y configura escuela, grupos y alumnos desde el panel.
+
+### Recuperación si se pierde el hosting
+1. Clona este repo y sube todo excepto `config.php` real, APK y respaldos.
+2. Crea MySQL, importa el respaldo SQL semanal; si no hay respaldo, importa
+   `sql/esquema-base.sql` (recupera estructura, no datos históricos).
+3. Copia `config.example.php` como `config.php` y completa secretos desde
+   la Bóveda personal: MySQL, Google, Gemini y `BOVEDA_ALUMNOS_LLAVE`.
+   Sin la llave de bóveda, sus registros restaurados no se pueden descifrar.
+4. Verifica login docente/alumno, asistencia, mensajes, Classroom/Drive,
+   Gemini y Bóvedas de alumnos antes de abrirlo a la escuela.
 
 > ⚠️ **`config.php` nunca se sube al repositorio**: contiene la contraseña
 > de MySQL, los secretos de Google y la clave de Gemini. Está en

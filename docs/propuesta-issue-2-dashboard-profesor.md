@@ -1,9 +1,14 @@
 # Propuesta issue #2 — Dashboard del profesor
 
 **Estado:** propuesta aprobada por Josué el 17 de diciembre de 2026.
-La **Fase 1** quedó construida en esta misma rama
-(`feature/issue-2-dashboard-profesor`) esperando su revisión y
-publicación; las fases 2-5 siguen sin construir.
+La **Fase 1** se construyó en esta rama y Josué la llevó a
+producción. La **Fase 2** (correcciones de confianza, rápidos 4-6)
+quedó construida en esta misma rama el 17 de diciembre de 2026
+esperando su revisión y publicación; las fases 3-5 siguen sin
+construir. Nota: «Pendientes de hoy» es la Fase 3 de esta propuesta,
+no la Fase 2. En Horarios, Editar/Eliminar y el CRUD ya se ocultaban
+a usuarios no master en el código (en la prueba en vivo se vieron
+porque la cuenta era master); se verificó sin cambio.
 **Base:** código en `main` v3.2.86, prueba en vivo de solo lectura del
 17 de diciembre de 2026 y dirección aprobada por Josué ese día con maqueta.
 **Maqueta acompañante:** `docs/propuesta-issue-2-maqueta.html`

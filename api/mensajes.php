@@ -1506,6 +1506,18 @@ if ($accion === 'marcar_leida' && $metodo === 'POST') {
     responder_json(['ok' => true, 'id' => $id]);
 }
 
+/* Fase 67: marcar visto aviso de intentos de login (solo maestro). */
+if ($accion === 'marcar_login_aviso' && $metodo === 'POST') {
+    $datos = men_leer_json();
+    $s = men_sesion_($datos['panel'] ?? $panelGet);
+    if ($s['quien'] !== 'maestro') responder_error('Solo el profesor puede ver este aviso.', 403);
+    $id = (int)($datos['id'] ?? 0);
+    try {
+        $pdo->prepare('UPDATE cuentas_alumno_login_avisos SET visto_maestro = 1 WHERE id = :id')->execute([':id' => $id]);
+    } catch (Exception $e) {}
+    responder_json(['ok' => true, 'id' => $id]);
+}
+
 /* ==================== enviar (POST) ==================== */
 /* El remitente sale SIEMPRE de la sesión. El destinatario se valida en
    el servidor: el alumno solo a compañeros de su grupo o a profesores;
@@ -3358,7 +3370,32 @@ if ($accion === 'notificaciones' && $metodo === 'GET') {
         /* Sin avisos de tareas si las tablas aún no existen. */
         $tareas = 0;
     }
-    responder_json(['no_leidos' => $noLeidos, 'no_leidos_entrada' => $noLeidosEntrada, 'revisar' => $revisar, 'urgentes' => $urgentes, 'alerta' => $alerta, 'moderado' => $moderado, 'tareas' => $tareas, 'avisos' => $avisos]);
+    /* Fase 67: avisos de intentos de login alumno (issue #4). */
+    $loginAvisos = 0;
+    if ($esMaestro) {
+        try {
+            $loginAvisos = (int)$pdo->query("SELECT COUNT(*) FROM cuentas_alumno_login_avisos WHERE visto_maestro = 0 AND creado_en >= DATE_SUB(NOW(), INTERVAL 7 DAY)")->fetchColumn();
+            if ($loginAvisos > 0) {
+                $noLeidos += $loginAvisos;
+                $lstL = $pdo->query("SELECT av.id, av.intentos, av.creado_en, a.nombre, a.apellidos, a.nivel, a.grado FROM cuentas_alumno_login_avisos av JOIN alumnos a ON a.id = av.alumno_id WHERE av.visto_maestro = 0 AND av.creado_en >= DATE_SUB(NOW(), INTERVAL 7 DAY) ORDER BY av.creado_en DESC, av.id DESC LIMIT 25")->fetchAll(PDO::FETCH_ASSOC);
+                $avisosLogin = [];
+                foreach ($lstL as $fila) {
+                    $avisosLogin[] = [
+                        'id' => (int)$fila['id'],
+                        'tipo' => 'login_alumno',
+                        'tipo_mensaje' => 'individual',
+                        'de_nombre' => trim($fila['nombre'] . ' ' . $fila['apellidos']),
+                        'de_foto' => null,
+                        'texto_corto' => '3 intentos fallidos de acceso · ' . $fila['nivel'] . ' ' . $fila['grado'] . ' · puede necesitar restablecer contraseña',
+                        'creado_en' => (string)$fila['creado_en'],
+                        'leido' => false,
+                    ];
+                }
+                $avisos = array_merge($avisosLogin, $avisos);
+            }
+        } catch (Exception $e) { $loginAvisos = 0; }
+    }
+    responder_json(['no_leidos' => $noLeidos, 'no_leidos_entrada' => $noLeidosEntrada, 'revisar' => $revisar, 'urgentes' => $urgentes, 'alerta' => $alerta, 'moderado' => $moderado, 'tareas' => $tareas, 'login_avisos' => $loginAvisos, 'avisos' => $avisos]);
 }
 
 /* ==================== adjunto (GET) ==================== */
@@ -3447,7 +3484,7 @@ if ($accion === 'adjunto' && $metodo === 'GET') {
 /* Una acción conocida con el método equivocado se rechaza con 405
    (patrón de api/cuentas-alumno.php, Fase 21b). */
 if (in_array($accion, ['destinatarios', 'listar', 'leer', 'enviar', 'clasificar',
-    'marcar_leida', 'eliminar', 'restaurar', 'supervision', 'notificaciones', 'adjunto',
+    'marcar_leida', 'marcar_login_aviso', 'eliminar', 'restaurar', 'supervision', 'notificaciones', 'adjunto',
     'contar_alcance', 'enviar_masivo', 'resumen_alumnos', 'reclasificar_pendientes',
     'conversacion', 'bloquear', 'desbloquear', 'estado_bloqueo', 'control',
     'chat_listar', 'chat_enviar', 'chat_clasificar', 'chat_eliminar', 'chat_restaurar',

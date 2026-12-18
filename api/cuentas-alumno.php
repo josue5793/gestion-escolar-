@@ -103,6 +103,9 @@
      (Fase 28).
    - candidatos           (GET): ?nivel=&grado= → alumnos activos del
      grupo SIN cuenta (para el formulario de creación directa).
+   Fase 67 (issue #4): límite intentos login web alumno, espera
+   progresiva y aviso al profesor al tercer fallo, sin guardar la
+   contraseña intentada.
    Fase 49 (vista previa «Ver como alumno», solo lectura):
    - vista_previa_entrar  (POST, maestro): {alumno_id} → marca la
      sesión docente; el panel del alumno se lee desde su ficha
@@ -197,6 +200,30 @@ function alu_asegurar_esquema_($pdo) {
             . 'detalle VARCHAR(120) NULL, '
             . 'creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, '
             . 'PRIMARY KEY (id), KEY idx_cuenta_audit_alumno (alumno_id, creado_en)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS cuentas_alumno_login_intentos ('
+            . 'ip VARCHAR(45) NOT NULL, '
+            . 'identificador_hash CHAR(64) NOT NULL, '
+            . 'intentos INT UNSIGNED NOT NULL DEFAULT 0, '
+            . 'bloqueado_hasta DATETIME NULL, '
+            . 'aviso_enviado TINYINT(1) NOT NULL DEFAULT 0, '
+            . 'actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP '
+            . 'ON UPDATE CURRENT_TIMESTAMP, '
+            . 'PRIMARY KEY (ip, identificador_hash), '
+            . 'KEY idx_login_intentos_actualizado (actualizado_en)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS cuentas_alumno_login_avisos ('
+            . 'id INT UNSIGNED NOT NULL AUTO_INCREMENT, '
+            . 'alumno_id INT UNSIGNED NOT NULL, '
+            . 'cuenta_id INT UNSIGNED NULL, '
+            . 'intentos INT UNSIGNED NOT NULL DEFAULT 3, '
+            . 'visto_maestro TINYINT(1) NOT NULL DEFAULT 0, '
+            . 'creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, '
+            . 'PRIMARY KEY (id), KEY idx_login_aviso_visto (visto_maestro, creado_en)'
             . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
         );
     } catch (Exception $e) {
@@ -438,6 +465,53 @@ if ($accion === 'registrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'mensaje' => 'Tu registro quedó pendiente. Pídele a tu maestro que lo apruebe para poder entrar.']);
 }
 
+
+/* ===== Fase 67: límite intentos login web alumno (issue #4) ===== */
+function alu_login_clave_($identificador) {
+    $norm = function_exists('mb_strtolower') ? mb_strtolower(trim($identificador)) : strtolower(trim($identificador));
+    return hash('sha256', $norm);
+}
+function alu_login_fila_($pdo, $ip, $clave) {
+    try {
+        $pdo->exec("DELETE FROM cuentas_alumno_login_intentos WHERE actualizado_en < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+        $stmt = $pdo->prepare('SELECT intentos, aviso_enviado, TIMESTAMPDIFF(SECOND, actualizado_en, NOW()) AS hace_seg, TIMESTAMPDIFF(SECOND, NOW(), bloqueado_hasta) AS bloqueo_seg FROM cuentas_alumno_login_intentos WHERE ip = :ip AND identificador_hash = :h LIMIT 1');
+        $stmt->execute([':ip' => $ip, ':h' => $clave]);
+        return $stmt->fetch() ?: null;
+    } catch (Exception $e) { return null; }
+}
+function alu_login_espera_min_($intentos) {
+    if ($intentos >= 6) return 30;
+    if ($intentos === 5) return 15;
+    if ($intentos === 4) return 5;
+    if ($intentos === 3) return 1;
+    return 0;
+}
+function alu_login_registrar_fallo_($pdo, $ip, $clave, $fila, $cuenta) {
+    $intentos = 1; $avisoEnviado = 0;
+    if ($fila && (int)($fila['hace_seg'] ?? 0) <= 3600) {
+        $intentos = (int)$fila['intentos'] + 1;
+        $avisoEnviado = (int)($fila['aviso_enviado'] ?? 0);
+    }
+    $espera = alu_login_espera_min_($intentos);
+    try {
+        if ($cuenta && $intentos >= 3 && !$avisoEnviado) {
+            $pdo->prepare('INSERT INTO cuentas_alumno_login_avisos (alumno_id, cuenta_id, intentos) VALUES (:a, :c, :n)')
+                ->execute([':a' => (int)$cuenta['alumno_id'], ':c' => (int)$cuenta['id'], ':n' => $intentos]);
+            $pdo->prepare("INSERT INTO cuentas_alumno_audit (alumno_id, cuenta_id, actor, accion, detalle) VALUES (:a, :c, 'sistema', 'login_intentos_aviso', '3 intentos fallidos; aviso al profesor')")
+                ->execute([':a' => (int)$cuenta['alumno_id'], ':c' => (int)$cuenta['id']]);
+            $avisoEnviado = 1;
+        }
+        $sql = 'INSERT INTO cuentas_alumno_login_intentos (ip, identificador_hash, intentos, bloqueado_hasta, aviso_enviado) VALUES (:ip, :h, :n1, ' . ($espera ? 'DATE_ADD(NOW(), INTERVAL ' . $espera . ' MINUTE)' : 'NULL') . ', :av1) ON DUPLICATE KEY UPDATE intentos = :n2, bloqueado_hasta = ' . ($espera ? 'DATE_ADD(NOW(), INTERVAL ' . $espera . ' MINUTE)' : 'NULL') . ', aviso_enviado = :av2';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':ip'=>$ip, ':h'=>$clave, ':n1'=>$intentos, ':n2'=>$intentos, ':av1'=>$avisoEnviado, ':av2'=>$avisoEnviado]);
+    } catch (Exception $e) { /* fail-open del límite */ }
+    return [$intentos, $espera];
+}
+function alu_login_limpiar_($pdo, $ip, $clave) {
+    try { $pdo->prepare('DELETE FROM cuentas_alumno_login_intentos WHERE ip = :ip AND identificador_hash = :h')->execute([':ip'=>$ip, ':h'=>$clave]); }
+    catch (Exception $e) {}
+}
+
 /* ==================== entrar (POST, público) ==================== */
 if ($accion === 'entrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     bloquear_si_vista_previa_('entrar como alumno');
@@ -446,6 +520,13 @@ if ($accion === 'entrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $contrasena = (string)($datos['contrasena'] ?? '');
     if ($identificador === '' || $contrasena === '') {
         responder_error('Escribe tu correo o usuario y tu contraseña.', 400);
+    }
+    $ipLogin = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $claveLogin = alu_login_clave_($identificador);
+    $filaLogin = alu_login_fila_($pdo, $ipLogin, $claveLogin);
+    if ($filaLogin && (int)($filaLogin['bloqueo_seg'] ?? 0) > 0) {
+        $min = max(1, (int)ceil(((int)$filaLogin['bloqueo_seg']) / 60));
+        responder_error('Demasiados intentos fallidos. Espera ' . $min . ' minuto' . ($min === 1 ? '' : 's') . ' o pide ayuda a tu profesor para restablecer tu contraseña.', 429);
     }
     try {
         $stmt = $pdo->prepare(
@@ -465,8 +546,13 @@ if ($accion === 'entrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     /* hash_equals evita que el tiempo de comparación revele el hash. */
     if (!$c || !hash_equals(strtolower((string)$c['contrasena_hash']), hash('sha256', $contrasena))) {
-        responder_error('Correo o usuario, o contraseña, incorrectos.', 401);
+        list($intentosLogin, $esperaLogin) = alu_login_registrar_fallo_($pdo, $ipLogin, $claveLogin, $filaLogin, $c ?: null);
+        if ($esperaLogin > 0) {
+            responder_error('Demasiados intentos fallidos. Ya avisamos a tu profesor. Espera ' . $esperaLogin . ' minuto' . ($esperaLogin === 1 ? '' : 's') . ' o pídele ayuda para restablecer tu contraseña.', 429);
+        }
+        responder_error('Correo o usuario, o contraseña, incorrectos. Intento ' . $intentosLogin . ' de 3; al tercer fallo avisaremos a tu profesor.', 401);
     }
+    alu_login_limpiar_($pdo, $ipLogin, $claveLogin);
     if ((string)$c['estado'] !== 'aprobado') {
         responder_error('Tu registro todavía está pendiente. Pídele a tu maestro que lo apruebe.', 403);
     }
