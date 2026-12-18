@@ -3954,3 +3954,17 @@ a:focus-visible,
  .login-institucional{text-align:center;padding:16px}
  .login-institucional-datos{justify-content:center}
 }
+
+/* Issue #2 Fase 1: Inicio útil y barra fija de Asistencia.
+   Colores CEV existentes; acción principal grande para celular. */
+.dash-clase-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+button.dash-tomar-asistencia{width:auto;min-height:48px;padding:12px 20px;font-size:16px;margin-top:0}
+.asis-barra-guardar{position:sticky;bottom:12px;z-index:60;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg)}
+.asis-barra-resumen{font-weight:700;color:var(--ink)}
+button.asis-barra-boton{width:auto;min-height:48px;padding:12px 22px;margin:0 0 0 auto}
+@media (max-width:640px){
+  .dash-clase-acciones{align-items:stretch;flex-direction:column;gap:8px}
+  button.dash-tomar-asistencia{width:100%}
+  .asis-barra-guardar{bottom:8px}
+  button.asis-barra-boton{width:100%;margin-left:0}
+}

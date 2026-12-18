@@ -1,7 +1,9 @@
 # Propuesta issue #2 — Dashboard del profesor
 
-**Estado:** solo análisis y propuesta visual. Nada de esto está construido.
-Josué revisa y aprueba antes de tocar la interfaz.
+**Estado:** propuesta aprobada por Josué el 17 de diciembre de 2026.
+La **Fase 1** quedó construida en esta misma rama
+(`feature/issue-2-dashboard-profesor`) esperando su revisión y
+publicación; las fases 2-5 siguen sin construir.
 **Base:** código en `main` v3.2.86, prueba en vivo de solo lectura del
 17 de diciembre de 2026 y dirección aprobada por Josué ese día con maqueta.
 **Maqueta acompañante:** `docs/propuesta-issue-2-maqueta.html`

@@ -16,7 +16,46 @@
    grupos activos, planeaciones). Si un endpoint falla, su tarjeta dice
    «Sin datos»; nunca se inventan cifras. Un solo reloj en vivo, de
    24 h, en el bloque de clase (#rel-reloj-inicio, app-reloj.js).
+   Issue #2 Fase 1: botón «Tomar asistencia» en la clase actual que
+   precarga grupo y fecha en Asistencia; accesos rápidos diarios y
+   resumen general al final (orden en index.php).
    ========================================================================== */
+
+/* Clase activa de hoy según api/inicio.php (null si no hay). La usa
+   el botón «Tomar asistencia» de la tarjeta de clase actual. */
+var inicioClaseActiva_ = null;
+
+/* Muestra el botón «Tomar asistencia» solo si hay clase activa con
+   nivel y grupo; sin clase, Inicio queda como antes (agenda y
+   «Ver en Ahora»). */
+function inicioMostrarBotonAsistencia_(claseActiva) {
+  inicioClaseActiva_ = (claseActiva && claseActiva.nivel && claseActiva.grupo)
+    ? claseActiva : null;
+  var btn = document.getElementById('inicio-tomar-asistencia');
+  if (!btn) return;
+  btn.style.display = inicioClaseActiva_ ? '' : 'none';
+  if (inicioClaseActiva_) {
+    btn.innerHTML = '<i class="bi bi-clipboard-check"></i> Tomar asistencia · '
+      + escaparHtml(inicioClaseActiva_.nivel + ' ' + inicioClaseActiva_.grupo);
+  }
+}
+
+/* Un clic desde Inicio a la lista precargada: deja la preselección
+   (nivel, grupo y fecha de hoy) donde Asistencia ya la lee
+   (sessionStorage f2_asis_pre, asisPreseleccionarClaseActiva_) y
+   cambia de vista. El periodo lo pone Asistencia con su valor por
+   defecto si aún no se eligió otro. */
+function inicioTomarAsistencia_() {
+  if (!inicioClaseActiva_) { location.hash = '#asistencia'; return; }
+  try {
+    sessionStorage.setItem('f2_asis_pre', JSON.stringify({
+      nivel: inicioClaseActiva_.nivel,
+      grupo: inicioClaseActiva_.grupo,
+      fecha: inicioHoyISO_()
+    }));
+  } catch (e) { /* Sin sessionStorage, Asistencia preselecciona sola. */ }
+  location.hash = '#asistencia';
+}
 
 /* Fecha de hoy en ISO (aaaa-mm-dd), como asisHoyISO_() en
    app-asistencia.js, para pedir el reporte diario de hoy. */
@@ -207,6 +246,7 @@ function cargarInicio() {
         relMostrarClaseInicio_(res.clase_texto || '');
       }
       inicioMostrarAgenda_(res);
+      inicioMostrarBotonAsistencia_(res.clase_activa);
 
       /* Estado del sistema (MySQL). */
       var chipA = document.getElementById('estado-alumnos');
@@ -243,6 +283,7 @@ function cargarInicio() {
       }
       var agenda = document.getElementById('dash-agenda');
       if (agenda) agenda.innerHTML = '<li class="desc">No se pudo cargar la agenda de hoy.</li>';
+      inicioMostrarBotonAsistencia_(null);
     });
 }
 

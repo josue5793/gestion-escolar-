@@ -952,7 +952,13 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <div class="rel-inicio-clase-wrap">
             <div class="rel-inicio-clase" id="rel-clase-inicio">Cargando horarios…</div>
             <ul class="dash-agenda" id="dash-agenda"><li class="desc">Cargando agenda…</li></ul>
-            <a class="dash-accion" href="#ahora">Ver en Ahora <i class="bi bi-arrow-right"></i></a>
+            <!-- Issue #2 Fase 1: acción principal de la clase actual.
+                 Lo muestra inicioMostrarBotonAsistencia_ (app-inicio.js)
+                 solo cuando hay clase activa; precarga grupo y fecha. -->
+            <div class="dash-clase-acciones">
+              <button type="button" class="btn-primary dash-tomar-asistencia" id="inicio-tomar-asistencia" style="display:none" onclick="inicioTomarAsistencia_()"><i class="bi bi-clipboard-check"></i> Tomar asistencia</button>
+              <a class="dash-accion" href="#ahora">Ver en Ahora <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
         <!-- Etapa del ciclo (la llena inicioCargarEtapa_ en app-inicio.js;
@@ -960,7 +966,40 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         <div class="card rel-etapa dash-ciclo-card" id="rel-etapa-inicio"><p class="desc">Cargando etapa…</p></div>
       </div>
 
-      <!-- Fila 2: KPIs con datos vivos (los llena inicioCargarKpis_).
+      <!-- Fila 2 (issue #2 Fase 1): acciones rápidas de uso diario.
+           Asistencia, Tareas, Calificaciones y Mensajes; el resumen
+           general baja al final de Inicio. -->
+      <h2 class="zona-titulo">Acciones rápidas</h2>
+      <div class="dashboard-grid dash-acciones">
+        <a class="card dash-accion-rapida" href="#asistencia">
+          <div class="card-icon-wrapper"><i class="bi bi-clipboard-check"></i></div>
+          <h3>Asistencia</h3>
+          <p class="desc">Tomar asistencia, ausentismo y reporte diario</p>
+          <span class="dash-accion">Ir a Asistencia <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#tareas">
+          <div class="card-icon-wrapper"><i class="bi bi-list-task"></i></div>
+          <h3>Tareas</h3>
+          <p class="desc">Crear tareas y calificar entregas</p>
+          <span class="dash-accion">Ir a Tareas <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#calificaciones">
+          <div class="card-icon-wrapper"><i class="bi bi-journal-check"></i></div>
+          <h3>Calificaciones</h3>
+          <p class="desc">Capturar y consultar calificaciones</p>
+          <span class="dash-accion">Ir a Calificaciones <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#mensajes">
+          <div class="card-icon-wrapper"><i class="bi bi-envelope-fill"></i></div>
+          <h3>Mensajes</h3>
+          <p class="desc">Chats de grupos y alumnos</p>
+          <span class="dash-accion">Ir a Mensajes <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <h2 class="zona-titulo">Resumen del día</h2>
+      <!-- Fila 3 (issue #2 Fase 1): resumen general con KPIs de datos vivos
+           (los llena inicioCargarKpis_), después de lo accionable.
            Cada tarjeta enlaza a su vista. -->
       <div class="dashboard-grid dash-kpis">
         <a class="card dash-kpi" href="#asistencia" id="kpi-asistencia">
@@ -982,35 +1021,6 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <p class="card-eyebrow">Planeaciones</p>
           <div class="dash-kpi-valor">…</div>
           <p class="desc dash-kpi-sub">Cargando…</p>
-        </a>
-      </div>
-
-      <!-- Fila 3: acciones rápidas (una línea cada una). -->
-      <h2 class="zona-titulo">Acciones rápidas</h2>
-      <div class="dashboard-grid dash-acciones">
-        <a class="card dash-accion-rapida" href="#asistencia">
-          <div class="card-icon-wrapper"><i class="bi bi-clipboard-check"></i></div>
-          <h3>Pasar Asistencia</h3>
-          <p class="desc">Registra asistencia del grupo de hoy</p>
-          <span class="dash-accion">Ir a Asistencia <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#observaciones">
-          <div class="card-icon-wrapper"><i class="bi bi-chat-left-text"></i></div>
-          <h3>Registrar Observación</h3>
-          <p class="desc">Conducta o desempeño por alumno</p>
-          <span class="dash-accion">Ir a Observaciones <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#horarios">
-          <div class="card-icon-wrapper"><i class="bi bi-calendar-week"></i></div>
-          <h3>Ver Horarios</h3>
-          <p class="desc">Parrilla semanal de clases</p>
-          <span class="dash-accion">Ir a Horarios <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#reporte">
-          <div class="card-icon-wrapper"><i class="bi bi-file-earmark-text"></i></div>
-          <h3>Reporte de Alumnos</h3>
-          <p class="desc">Resumen de calificaciones</p>
-          <span class="dash-accion">Ir a Reportes <i class="bi bi-arrow-right"></i></span>
         </a>
       </div>
 
@@ -1168,7 +1178,12 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <button type="button" class="btn-accent btn-auto" onclick="asisMarcarTodos('Ausente')">Todos ausentes</button>
         </div>
         <div id="asis-lista"><p class="desc">Elige el nivel, el grado, el periodo y la fecha para cargar la lista.</p></div>
-        <button type="button" class="btn-primary" onclick="asisGuardar(this)">Guardar asistencia</button>
+        <!-- Issue #2 Fase 1: barra fija con marcados/faltantes y Guardar
+             siempre visible (lo actualiza asisActualizarResumen_). -->
+        <div class="asis-barra-guardar" id="asis-barra-guardar" style="display:none">
+          <span class="asis-barra-resumen" id="asis-barra-resumen" aria-live="polite"></span>
+          <button type="button" class="btn-primary asis-barra-boton" onclick="asisGuardar(this)">Guardar asistencia</button>
+        </div>
         <div id="asis-estado" class="estado-msg"></div>
       </div>
 

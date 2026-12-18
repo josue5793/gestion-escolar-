@@ -21,6 +21,10 @@
    grados del nivel anterior. Ahora el grado no se prellena, al cambiar
    el nivel las opciones se vacían de inmediato y solo se rellenan con
    los grados de ese nivel; la preselección espera al refresco.
+   Issue #2 Fase 1: la preselección pedida desde Inicio (botón «Tomar
+   asistencia») se aplica siempre que se llega con ella, no solo la
+   primera vez de la sesión, y trae la fecha de hoy; barra fija con
+   marcados/faltantes y Guardar siempre visible.
    ========================================================================== */
 
 var ASIS_ESTADOS = ['Presente', 'Justificado', 'Ausente', 'Retardo'];
@@ -103,8 +107,13 @@ function asisInitTomar_() {
           }
         }
       }
-      /* Preselección de la clase activa (una sola vez por sesión). */
-      if (!asisPreSeleccionHecha_) {
+      /* Preselección de la clase activa: automática una sola vez por
+         sesión, pero si se llega con una preselección pedida (botón
+         «Tomar asistencia» de Inicio, issue #2 Fase 1) se aplica
+         siempre, aunque Asistencia ya se haya visitado. */
+      var prePedida = false;
+      try { prePedida = !!sessionStorage.getItem('f2_asis_pre'); } catch (e) { prePedida = false; }
+      if (prePedida || !asisPreSeleccionHecha_) {
         asisPreSeleccionHecha_ = true;
         asisPreseleccionarClaseActiva_();
       }
@@ -216,6 +225,11 @@ function asisPreseleccionarClaseActiva_() {
     if (raw) { pre = JSON.parse(raw); sessionStorage.removeItem('f2_asis_pre'); }
   } catch (e) { pre = null; }
   if (pre && pre.nivel && pre.grupo) {
+    /* Issue #2 Fase 1: desde Inicio viene la fecha de hoy; se pone
+       antes de cargar para que la lista sea la de hoy aunque antes
+       se hubiera consultado otra fecha. */
+    var selFecha = document.getElementById('asis-fecha');
+    if (selFecha && pre.fecha) selFecha.value = pre.fecha;
     asisAplicarPreSeleccion_(pre.nivel, pre.grupo);
     return;
   }
@@ -393,6 +407,16 @@ function asisActualizarResumen_() {
     + '<div class="resumen-metrica retardo"><div class="resumen-val">' + c.Retardo + '</div><div class="resumen-lbl">Retardos</div></div>'
     + '<div class="resumen-metrica sin-marcar"><div class="resumen-val">' + c.sinMarcar + '</div><div class="resumen-lbl">Sin marcar</div></div>'
     + '</div>';
+  /* Issue #2 Fase 1: barra fija con marcados/faltantes + Guardar.
+     Solo se muestra con lista cargada; sin alumnos no hay qué guardar. */
+  var barra = document.getElementById('asis-barra-guardar');
+  var barraResumen = document.getElementById('asis-barra-resumen');
+  if (barra) barra.style.display = asisAlumnos_.length ? '' : 'none';
+  if (barraResumen && asisAlumnos_.length) {
+    var marcados = asisAlumnos_.length - c.sinMarcar;
+    barraResumen.textContent = marcados + ' de ' + asisAlumnos_.length + ' marcados'
+      + (c.sinMarcar ? ' · faltan ' + c.sinMarcar : ' · lista completa');
+  }
 }
 
 /* Guarda la toma (todos deben tener estado). */
