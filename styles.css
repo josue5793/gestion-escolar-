@@ -3916,3 +3916,13 @@ a:focus-visible,
 .alu-config-fila:last-child{border-bottom:0}
 .alu-config-etiqueta{font-weight:700}
 .alu-config-valor{word-break:break-all}
+
+/* Fase 65: información institucional Facebook CEV en login */
+.login-institucional{width:min(920px,100%);margin-top:22px;padding:18px 22px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px -18px rgba(47,73,147,.22)}
+.login-institucional p{margin:0}
+.login-institucional-eslogan{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--ink)}
+.login-institucional-niveles{margin-top:6px!important;font-weight:700;color:#359043}
+.login-institucional-datos{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-top:12px!important;color:#475569;font-size:14px}
+.login-institucional-datos a{color:#2F4993;font-weight:700;text-decoration:none}
+.login-institucional-datos a:hover{text-decoration:underline}
+@media (max-width:720px){.login-institucional{padding:16px}.login-institucional-datos{flex-direction:column;gap:8px}}

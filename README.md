@@ -4,7 +4,7 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión en vivo: **v3.2.84** (recursos `?v=84`), Fase 64 configuración del alumno #5+#6 publicada.
+Versión en vivo: **v3.2.85** (recursos `?v=85`), Fase 65 publicada: información institucional Facebook CEV en login.
 
 ## Estado reciente
 
@@ -22,6 +22,7 @@ Versión en vivo: **v3.2.84** (recursos `?v=84`), Fase 64 configuración del alu
   repo); queda pendiente su chequeo entrando como `josuehl2` →
   Bóvedas de alumnos para confirmar la activación.
 - **Fase 64 — v3.2.84 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), con vista previa protegida, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos.
+- **Fase 65 — v3.2.85 publicada** (17 dic 2026): bloque institucional discreto en login con eslogan, niveles Guardería a Bachillerato, dirección, teléfono y enlace Facebook CEV; sin correo personal. Misión/Visión se mantiene.
 - Issues abiertos: #1 Expediente, #2 dashboard profesor, #3 repo reconstruible, #4 límite login y #7 API Android. #5/#6 cerrados con Fase 64.
 - Documentación por fase en [`docs/`](docs/README.md).
 
