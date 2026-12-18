@@ -1,6 +1,6 @@
 # Issue #3 — Repo reconstruible
 
-Estado local preparado, sin publicar producción ni subir al repo todavía.
+Estado: código subido al repo; pendiente publicar en producción/espejo y verificar antes de cerrar el issue.
 
 ## Restaurado en fuente
 - `lib.php`: `db()`, `responder_json()`, `responder_error()` sin secretos,
