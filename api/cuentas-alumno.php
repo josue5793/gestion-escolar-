@@ -754,36 +754,69 @@ if ($accion === 'horario_dia' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         if (!$alumno) {
             responder_error('Tu cuenta ya no está en la lista de alumnos. Pídele a tu maestro que la revise.', 403);
         }
-        $stmt = $pdo->prepare(
-            "SELECT TIME_FORMAT(hora_inicio, '%H:%i') AS inicio,
-                    TIME_FORMAT(hora_fin, '%H:%i') AS fin, grupo, profesor
-             FROM horarios WHERE dia = :dia AND nivel = :nivel
-             AND (grupo = :grado OR (:nivel2 = 'Bachillerato' AND grupo = 'Bachillerato'))
-             ORDER BY hora_inicio"
-        );
-        $stmt->execute([
-            ':dia' => alu_dia_hoy_(), ':nivel' => $s['nivel'], ':nivel2' => $s['nivel'],
-            ':grado' => $s['grado'],
-        ]);
-        $ahora = ((int)date('G')) * 60 + ((int)date('i'));
+        /* Fase 62: columnas aditivas para filtrar solo Informática /
+           Computación / Cultura Digital. No se siembra, borra ni
+           duplica ninguna fila de producción; si materia viene vacía
+           se infiere por nivel (la tabla actual es el horario de
+           Sala de Cómputo) y si la tabla no existe se responde vacío. */
+        foreach (['materia' => 'VARCHAR(60) NULL', 'ilustrativo' => 'TINYINT(1) NOT NULL DEFAULT 1'] as $col => $def) {
+            try {
+                $hay = $pdo->query("SHOW COLUMNS FROM horarios LIKE '" . $col . "'")->fetchAll();
+                if (!count($hay)) $pdo->exec("ALTER TABLE horarios ADD COLUMN $col $def");
+            } catch (Exception $e) { /* Sin columna: se sigue con lo que haya. */ }
+        }
+        $esBach = ($s['nivel'] === 'Bachillerato');
+        $bachAplica = !$esBach || in_array(trim((string)$s['grado']), ['Cultura Digital 1','1er semestre','Primer Semestre','1° semestre'], true);
+        $semana = [];
         $clases = [];
-        foreach ($stmt->fetchAll() as $c) {
-            $ini = alu_minutos_de_hora_($c['inicio']);
-            $fin = alu_minutos_de_hora_($c['fin']);
-            if ($ini === null || $fin === null) continue;
-            if ($ini - ALU_GRACIA_MIN <= $ahora && $ahora < $fin + ALU_GRACIA_MIN) {
-                $momento = 'curso';
-            } elseif ($ini > $ahora) {
-                $momento = 'proxima';
-            } else {
-                $momento = 'terminada';
+        if ($bachAplica) {
+            try {
+                $stmt = $pdo->prepare(
+                    "SELECT dia, TIME_FORMAT(hora_inicio, '%H:%i') AS inicio,
+                            TIME_FORMAT(hora_fin, '%H:%i') AS fin, grupo, profesor,
+                            materia, ilustrativo
+                     FROM horarios WHERE nivel = :nivel
+                     AND (grupo = :grado OR (:nivel2 = 'Bachillerato' AND grupo IN ('Bachillerato','Cultura Digital 1','1er semestre')))
+                     ORDER BY FIELD(dia,'Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'), hora_inicio"
+                );
+                $stmt->execute([':nivel'=>$s['nivel'], ':nivel2'=>$s['nivel'], ':grado'=>$s['grado']]);
+                $filas = $stmt->fetchAll();
+            } catch (Exception $e) {
+                /* Tabla/columna ausente: dashboard sin tarjeta, sin romper. */
+                $filas = [];
             }
-            $clases[] = [
-                'inicio' => (string)$c['inicio'],
-                'fin' => (string)$c['fin'],
-                'profesor' => (string)$c['profesor'],
-                'momento' => $momento,
-            ];
+            $permitidas = ['informática','informatica','computación','computacion','cultura digital'];
+            $materiaNivel = $s['nivel'] === 'Primaria' ? 'Computación'
+                : ($s['nivel'] === 'Secundaria' ? 'Informática' : 'Cultura Digital');
+            $ahora = ((int)date('G')) * 60 + ((int)date('i'));
+            foreach ($filas as $c) {
+                $mat = trim((string)($c['materia'] ?? ''));
+                if ($mat !== '') {
+                    $ok = false;
+                    foreach ($permitidas as $permitida) {
+                        if (stripos($mat, $permitida) !== false) { $ok = true; break; }
+                    }
+                    if (!$ok) continue;
+                } else {
+                    $mat = $materiaNivel;
+                }
+                $ini = alu_minutos_de_hora_($c['inicio']);
+                $fin = alu_minutos_de_hora_($c['fin']);
+                if ($ini === null || $fin === null) continue;
+                $esHoy = ((string)$c['dia'] === alu_dia_hoy_());
+                $momento = 'semana';
+                if ($esHoy) {
+                    if ($ini - ALU_GRACIA_MIN <= $ahora && $ahora < $fin + ALU_GRACIA_MIN) $momento = 'curso';
+                    elseif ($ini > $ahora) $momento = 'proxima';
+                    else $momento = 'terminada';
+                }
+                $fila = ['dia'=>(string)$c['dia'],'inicio'=>(string)$c['inicio'],
+                    'fin'=>(string)$c['fin'],'profesor'=>(string)$c['profesor'],
+                    'materia'=>$mat,'momento'=>$momento,'hoy'=>$esHoy,
+                    'ilustrativo'=>!isset($c['ilustrativo']) || (bool)$c['ilustrativo']];
+                $semana[] = $fila;
+                if ($esHoy) $clases[] = $fila;
+            }
         }
         $hoyMarca = null;
         $stmt2 = $pdo->prepare(
@@ -807,6 +840,8 @@ if ($accion === 'horario_dia' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         'fecha' => $fecha,
         'dia' => alu_dia_hoy_(),
         'clases' => $clases,
+        'semana' => $semana,
+        'ilustrativo' => true,
         'hoy' => $hoyMarca,
     ]);
 }

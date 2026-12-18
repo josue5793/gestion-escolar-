@@ -3882,3 +3882,29 @@ a:focus-visible,
   font-size: 14px;
 }
 .asis-offline .btn-accent { margin-left: 8px; }
+
+/* Fase 61: Misión y Visión en el login. Dos tarjetas bajo el acceso
+   (una columna en celular), insignia roja como los carteles y
+   listón verde/rojo/azul del CEV al pie de cada tarjeta. */
+.login-mision-vision { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: min(920px, 100%); margin-top: 28px; }
+.login-mv-tarjeta { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px 26px 34px; box-shadow: 0 16px 40px -18px rgba(47, 73, 147, 0.28); text-align: left; overflow: hidden; }
+.login-mv-tarjeta::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, #359043 0 33.3%, #E4151B 33.3% 66.6%, #2F4993 66.6% 100%); }
+.login-mv-tarjeta h2 { margin: 0 0 14px; }
+.login-mv-insignia { display: inline-block; background: radial-gradient(circle at 35% 30%, #F0524F, #C8102E 70%); color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; padding: 10px 22px; border-radius: 999px; box-shadow: 0 8px 20px rgba(200, 16, 46, 0.35); }
+.login-mv-tarjeta p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink); }
+@media (max-width: 720px) { .login-mision-vision { grid-template-columns: 1fr; } }
+
+/* Fase 62: horario ilustrativo + vacaciones */
+.alu-horario-hoy{outline:2px solid var(--verde,#359043);border-radius:8px}
+.msg-control-bloque input[type='date'],.msg-control-bloque input[type='text']{max-width:100%}
+
+/* Fase 63: bóveda de alumnos */
+.bov-registro{margin:0 0 12px;padding:14px}
+.bov-registro h3,.bov-registro h4{margin:0 0 6px}
+.bov-registro-usado{opacity:.65}
+.bov-secreto{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;word-break:break-all;background:var(--fondo-suave,#f3f6f3);padding:4px 8px;border-radius:6px}
+.bov-usado{display:inline-flex;gap:6px;align-items:center;margin:6px 0}
+.bov-formulario{margin-top:16px;padding:16px}
+.bov-acepto{background:#fff8e1;border:1px solid #e3c878;border-radius:8px;padding:10px 12px}
+.bov-adm-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--borde,#dde5dd);flex-wrap:wrap}
+@media (max-width:720px){.bov-adm-fila{flex-direction:column;align-items:flex-start}}

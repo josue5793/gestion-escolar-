@@ -25,7 +25,7 @@
    ========================================================================== */
 
 /* ---------------- Estado global ---------------- */
-var VISTAS = ['inicio', 'alumnos', 'asistencia', 'observaciones', 'horarios', 'ahora', 'calendario', 'reporte', 'calificaciones', 'tareas', 'examenes', 'planeacion', 'configuracion', 'administrar-alumnos', 'mensajes', 'promocion'];
+var VISTAS = ['inicio', 'alumnos', 'asistencia', 'observaciones', 'horarios', 'ahora', 'calendario', 'reporte', 'calificaciones', 'tareas', 'examenes', 'planeacion', 'configuracion', 'administrar-alumnos', 'mensajes', 'promocion', 'bovedas-alumnos'];
 
 function escaparHtml(texto) {
   var div = document.createElement('div');
@@ -274,6 +274,10 @@ function mostrarVista(vista) {
   /* Fase 32: la vista «Promoción» (promoción de ciclo por grupo)
      tiene su propio cargador en js/app-promocion.js. */
   if (vista === 'promocion') { cargarPromocion(); }
+  /* Fase 63: bóvedas de alumnos (solo admin josuehl2, con
+     reautenticación en el servidor). Al salir se limpian secretos. */
+  if (vista === 'bovedas-alumnos' && typeof cargarBovedasAlumnos === 'function') { cargarBovedasAlumnos(); }
+  if (vista !== 'bovedas-alumnos' && typeof bovAdmLimpiarSecretos_ === 'function') { bovAdmLimpiarSecretos_(); }
   /* Fase 39: la vista «Tareas» (zona de tareas) tiene su propio
      cargador en js/app-tareas.js. */
   if (vista === 'tareas') { cargarTareas(); }
@@ -291,7 +295,7 @@ function mostrarVista(vista) {
   /* Fase 31: breadcrumb de la barra superior («Inicio / …»). */
   var migas = document.getElementById('barra-migas');
   if (migas) {
-    var nombres = { inicio: 'Panel Principal', alumnos: 'Alumnos', asistencia: 'Asistencia', observaciones: 'Observaciones', horarios: 'Horarios', ahora: 'Ahora', calendario: 'Calendario', reporte: 'Reportes', calificaciones: 'Calificaciones', tareas: 'Tareas', examenes: 'Exámenes', planeacion: 'Planeación', configuracion: 'Configuración', 'administrar-alumnos': 'Administrar alumnos', mensajes: 'Mensajes', promocion: 'Promoción' };
+    var nombres = { inicio: 'Panel Principal', alumnos: 'Alumnos', asistencia: 'Asistencia', observaciones: 'Observaciones', horarios: 'Horarios', ahora: 'Ahora', calendario: 'Calendario', reporte: 'Reportes', calificaciones: 'Calificaciones', tareas: 'Tareas', examenes: 'Exámenes', planeacion: 'Planeación', configuracion: 'Configuración', 'administrar-alumnos': 'Administrar alumnos', mensajes: 'Mensajes', promocion: 'Promoción', 'bovedas-alumnos': 'Bóvedas de alumnos' };
     migas.textContent = 'Inicio / ' + (nombres[vista] || 'Panel Principal');
   }
    /* En móvil, cambiar de vista cierra el panel lateral. */

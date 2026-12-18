@@ -478,6 +478,8 @@ function aluMostrarPanel_() {
   var tarjetaCl = document.getElementById('alu-tarjeta-classroom');
   if (tarjetaCl) tarjetaCl.style.display = 'none';
   if (typeof msgAluReiniciar_ === 'function') msgAluReiniciar_();
+  /* Fase 63: menú/tarjeta de bóveda según nivel y vista previa. */
+  if (typeof bovAjustarVisibilidadAlumno_ === 'function') bovAjustarVisibilidadAlumno_();
   aluIrSeccion_('inicio');
   aluCargarHoy_();
   /* Fase 29: campana de notificaciones del alumno (js/app-mensajes.js). */
@@ -783,7 +785,7 @@ function aluSalir() {
 /* Fase 37: la sección que está abierta ahora (para avisar al salir
    del chat grupal). Empieza en 'inicio'. */
 var aluSeccionActual_ = 'inicio';
-var ALU_SECCIONES = ['inicio', 'calendario', 'asistencia', 'companeros', 'archivos', 'mensajes', 'chat-grupal', 'tareas'];
+var ALU_SECCIONES = ['inicio', 'calendario', 'asistencia', 'companeros', 'archivos', 'mensajes', 'chat-grupal', 'tareas', 'boveda'];
 function aluIrSeccion_(sec) {
   if (ALU_SECCIONES.indexOf(sec) === -1) sec = 'inicio';
   /* Fase 37: al salir del chat se avisa al servidor (chat_salir) para
@@ -823,6 +825,9 @@ function aluIrSeccion_(sec) {
   /* Fase 39: la sección «Tareas» la abre js/app-tareas.js
      (tarAluAbrir_: recarga las tareas del alumno cada vez). */
   if (sec === 'tareas' && typeof tarAluAbrir_ === 'function') tarAluAbrir_();
+  /* Fase 63: la bóveda recarga cada vez que se abre (datos frescos,
+     secretos solo en memoria de la pestaña). */
+  if (sec === 'boveda' && typeof bovAluAbrir_ === 'function') bovAluAbrir_();
 }
 
 /* ---------------- Compañeros de clase (Fase 25) ----------------
@@ -944,22 +949,25 @@ function aluCargarHorarioDia_() {
 }
 function aluRenderHorarioDia_(res) {
   var cont = document.getElementById('alu-horario-contenido');
+  var tarjeta = document.getElementById('alu-tarjeta-horario');
   if (!cont) return;
-  var clases = res.clases || [];
-  if (!clases.length) {
-    cont.innerHTML = '<p class="desc">Hoy no tienes clases.</p>';
+  var semana = res.semana || res.clases || [];
+  if (!semana.length) {
+    if (tarjeta) tarjeta.style.display = 'none';
+    cont.innerHTML = '';
     return;
   }
-  var etiquetas = { curso: 'En curso', proxima: 'Próxima', terminada: 'Terminada' };
+  if (tarjeta) tarjeta.style.display = '';
+  var etiquetas = { curso: 'En curso', proxima: 'Próxima hoy', terminada: 'Terminada hoy', semana: '' };
   var html = '<ul class="alu-horario-lista">';
-  clases.forEach(function(c) {
-    html += '<li class="alu-horario-item alu-horario-' + escaparHtml(c.momento) + '">'
-      + '<span class="alu-horario-hora">' + escaparHtml(c.inicio) + ' – ' + escaparHtml(c.fin) + '</span>'
-      + '<span class="alu-horario-dato">Profesor: ' + escaparHtml(c.profesor) + '</span>'
-      + '<span class="alu-horario-estado">' + escaparHtml(etiquetas[c.momento] || c.momento) + '</span>'
+  semana.forEach(function(c) {
+    html += '<li class="alu-horario-item alu-horario-' + escaparHtml(c.momento || 'semana') + (c.hoy ? ' alu-horario-hoy' : '') + '">'
+      + '<span class="alu-horario-hora">' + escaparHtml(c.dia || res.dia || '') + ' · ' + escaparHtml(c.inicio) + ' – ' + escaparHtml(c.fin) + '</span>'
+      + '<span class="alu-horario-dato">' + escaparHtml(c.materia || 'Informática/Computación') + ' · Profesor: ' + escaparHtml(c.profesor) + '</span>'
+      + (etiquetas[c.momento] ? '<span class="alu-horario-estado">' + escaparHtml(etiquetas[c.momento]) + '</span>' : '')
       + '</li>';
   });
-  html += '</ul>';
+  html += '</ul><p class="desc">Horario ilustrativo de Sala de Cómputo; puede cambiar por actividades escolares.</p>';
   if (res.hoy) {
     html += '<p class="desc">Hoy: ' + escaparHtml(res.hoy.estado)
       + (res.hoy.origen === 'Auto-registro' ? ' (la registraste tú)' : ' (la pasó tu maestro)') + '</p>';

@@ -9,14 +9,15 @@
   bloqueo de mensajes entre compañeros/chat en servidor, sí escribir al
   maestro) y horario ilustrativo de Informática/Computación/Cultura
   Digital en el dashboard del alumno.
-- **v3.2.83 — Fase 63 Bóveda de alumnos: construida, pendiente llave.**
+- **v3.2.83 — Fase 63 Bóveda de alumnos publicada** (17 dic 2026).
   Bóveda completa (códigos de Google, contraseñas y notas) solo para
   Secundaria/Bachillerato, sin PIN extra para el alumno, visible solo
-  para el admin autorizado con reautenticación y auditoría sin secretos.
-  Falta generar la llave `BOVEDA_ALUMNOS_LLAVE`, guardarla en la Bóveda
-  personal de Josué y agregarla al `config.php` del servidor (nunca en
-  este repo ni en el chat). Sin llave, el módulo queda deshabilitado
-  con aviso seguro y el resto de la app funciona.
+  para el admin `josuehl2` con reautenticación y auditoría sin secretos.
+  Josué ya agregó la llave `BOVEDA_ALUMNOS_LLAVE` en el `config.php` del
+  servidor (nunca en este repo ni en el chat). Pendiente: su chequeo
+  entrando como `josuehl2` → Bóvedas de alumnos para confirmar que ya no
+  aparece el aviso de falta de llave y que pide reautenticación; la
+  verificación automática entró como `master`, que no tiene acceso.
 
 ## Documentos
 

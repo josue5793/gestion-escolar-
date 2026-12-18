@@ -423,6 +423,51 @@ function men_asegurar_esquema_($pdo) {
             KEY idx_presencia_grupo (nivel, grado, ultima_actividad)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+    /* Fase 62: control de vacaciones (tabla aditiva, una fila id=1).
+       No borra mensajes: solo impide alumno→compañero y chat alumno
+       mientras esté activo; leer y escribir al maestro sigue. */
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS mensajes_vacaciones (
+            id INT NOT NULL PRIMARY KEY,
+            activo TINYINT(1) NOT NULL DEFAULT 0,
+            apagado_manual TINYINT(1) NOT NULL DEFAULT 0,
+            desde DATE NULL,
+            hasta DATE NULL,
+            mensaje VARCHAR(255) NOT NULL DEFAULT '¡Felices vacaciones! Nos vemos el 8 de enero',
+            actualizado_por VARCHAR(50) NULL,
+            actualizado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    try {
+        $pdo->exec("INSERT IGNORE INTO mensajes_vacaciones (id, activo, apagado_manual, desde, hasta, mensaje) VALUES (1, 0, 0, '2026-12-21', '2027-01-07', '¡Felices vacaciones! Nos vemos el 8 de enero')");
+    } catch (Exception $e) { /* La fila se crea al guardar desde Control. */ }
+}
+
+/* Fase 62: estado efectivo de vacaciones. Activo manual manda;
+   apagado manual permite terminar antes; si no, mandan las fechas
+   (día completo America/Mexico_City) y se reactiva solo al día
+   siguiente de `hasta`. */
+function men_vacaciones_estado_($pdo) {
+    $def = ['activa'=>false,'activo_manual'=>false,'apagado_manual'=>false,
+        'desde'=>'2026-12-21','hasta'=>'2027-01-07',
+        'mensaje'=>'¡Felices vacaciones! Nos vemos el 8 de enero',
+        'actualizado_por'=>null,'actualizado_en'=>null];
+    try {
+        $fila = $pdo->query('SELECT * FROM mensajes_vacaciones WHERE id = 1 LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    } catch (Exception $e) { return $def; }
+    if (!$fila) return $def;
+    $hoy = (new DateTimeImmutable('now', new DateTimeZone('America/Mexico_City')))->format('Y-m-d');
+    $desde = $fila['desde'] ?: null; $hasta = $fila['hasta'] ?: null;
+    $enFechas = $desde && $hasta && $hoy >= $desde && $hasta >= $hoy;
+    return ['activa'=>(bool)$fila['activo'] || ($enFechas && !(bool)$fila['apagado_manual']),
+        'activo_manual'=>(bool)$fila['activo'],'apagado_manual'=>(bool)$fila['apagado_manual'],
+        'desde'=>$desde,'hasta'=>$hasta,'mensaje'=>(string)$fila['mensaje'],
+        'actualizado_por'=>$fila['actualizado_por'],'actualizado_en'=>$fila['actualizado_en']];
+}
+function men_vacaciones_bloquear_($pdo) {
+    $v = men_vacaciones_estado_($pdo);
+    if ($v['activa']) responder_error($v['mensaje'] . ' En vacaciones no puedes enviar mensajes a compañeros; sí puedes leer y escribir a tu maestro.', 403);
+    return $v;
 }
 
 /* Fase 35b: registra un borrado o una restauración en mensajes_audit.
@@ -1551,6 +1596,7 @@ if ($accion === 'enviar' && $metodo === 'POST') {
        le impide enviar. El maestro nunca está bloqueado (puede
        seguir enviando, incluidos los masivos). */
     if ($s['quien'] === 'alumno') {
+        if ($paraTipo === 'alumno') men_vacaciones_bloquear_($pdo);
         $bloqueo = men_esta_bloqueado_($pdo, $s['alumno_id']);
         if ($bloqueo !== false) {
             responder_error('El envío de mensajes está bloqueado por tu maestro.', 403);
@@ -1799,6 +1845,7 @@ if ($accion === 'chat_listar' && $metodo === 'GET') {
         'en_linea' => men_chat_en_linea_($pdo, $nivel, $grado, $s['alumno_id']),
         'bloqueado' => $bloqueo !== false,
         'bloqueo_detalle' => $bloqueo !== false ? (string)$bloqueo['detalle'] : null,
+        'vacaciones' => men_vacaciones_estado_($pdo),
     ]);
 }
 
@@ -1820,6 +1867,7 @@ if ($accion === 'chat_enviar' && $metodo === 'POST') {
         $grado = (string)$s['grado'];
         $deTipo = 'alumno';
         $deId = $s['alumno_id'];
+        men_vacaciones_bloquear_($pdo);
         $bloqueo = men_esta_bloqueado_($pdo, $s['alumno_id']);
         if ($bloqueo !== false) {
             responder_error('El envío de mensajes está bloqueado por tu maestro.', 403);
@@ -2478,7 +2526,38 @@ if ($accion === 'estado_bloqueo' && $metodo === 'GET') {
         'bloqueado' => $b !== false,
         'tipo' => $b ? $b['tipo'] : null,
         'detalle' => $b ? $b['detalle'] : null,
+        'vacaciones' => men_vacaciones_estado_($pdo),
     ]);
+}
+
+/* vacaciones_guardar (POST, solo maestro): programa/activa/termina
+   vacaciones. Auditado en mensajes_audit sin secretos. */
+if ($accion === 'vacaciones_guardar' && $metodo === 'POST') {
+    $datos = men_leer_json();
+    $s = men_exigir_maestro_($datos['panel'] ?? $panelGet);
+    $modo = (string)($datos['modo'] ?? 'guardar');
+    $desde = trim((string)($datos['desde'] ?? ''));
+    $hasta = trim((string)($datos['hasta'] ?? ''));
+    $mensaje = trim((string)($datos['mensaje'] ?? ''));
+    if ($mensaje === '') $mensaje = '¡Felices vacaciones! Nos vemos el 8 de enero';
+    if (men_largo_($mensaje) > 255) responder_error('El mensaje de vacaciones es demasiado largo.', 400);
+    foreach ([$desde,$hasta] as $f) {
+        if ($f !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $f)) responder_error('Fecha de vacaciones no válida.', 400);
+    }
+    if ($desde !== '' && $hasta !== '' && $hasta < $desde) responder_error('La fecha final no puede ser antes de la inicial.', 400);
+    $activo = $modo === 'activar' ? 1 : 0;
+    $apagado = $modo === 'terminar' ? 1 : 0;
+    $st = $pdo->prepare(
+        'INSERT INTO mensajes_vacaciones (id, activo, apagado_manual, desde, hasta, mensaje, actualizado_por)
+         VALUES (1,:a,:ap,:d,:h,:m,:u)
+         ON DUPLICATE KEY UPDATE activo=VALUES(activo), apagado_manual=VALUES(apagado_manual),
+           desde=VALUES(desde), hasta=VALUES(hasta), mensaje=VALUES(mensaje), actualizado_por=VALUES(actualizado_por)'
+    );
+    $st->execute([':a'=>$activo,':ap'=>$apagado,':d'=>$desde?:null,':h'=>$hasta?:null,':m'=>$mensaje,':u'=>$s['usuario']]);
+    $accionAudit = $modo === 'terminar' ? 'vacaciones_off' : 'vacaciones_on';
+    men_auditar_mensaje_($pdo, null, $accionAudit, $s['usuario'],
+        'Vacaciones ' . $modo . ' ' . ($desde ?: '—') . ' a ' . ($hasta ?: '—'));
+    responder_json(['ok'=>true,'vacaciones'=>men_vacaciones_estado_($pdo)]);
 }
 
 /* ==================== control (GET, solo maestro) ==================== */
@@ -2525,7 +2604,7 @@ if ($accion === 'control' && $metodo === 'GET') {
     $historial = [];
     foreach ($pdo->query(
         "SELECT id, mensaje_id, accion, usuario, detalle, creado_en FROM mensajes_audit
-         WHERE accion IN ('bloquear', 'desbloquear', 'moderar', 'advertir')
+         WHERE accion IN ('bloquear', 'desbloquear', 'moderar', 'advertir', 'vacaciones_on', 'vacaciones_off')
          ORDER BY creado_en DESC, id DESC LIMIT 20"
     )->fetchAll(PDO::FETCH_ASSOC) as $h) {
         $historial[] = [
@@ -2543,6 +2622,7 @@ if ($accion === 'control' && $metodo === 'GET') {
         'grupos' => $grupos,
         'alumnos' => $alumnos,
         'historial' => $historial,
+        'vacaciones' => men_vacaciones_estado_($pdo),
     ]);
 }
 

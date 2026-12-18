@@ -4,7 +4,26 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión actual: **v3.2.79** (en vivo).
+Versión actual: **v3.2.83** (en vivo, recursos `?v=83`).
+
+## Estado reciente
+
+- **Fase 62 — v3.2.82 publicada y verificada en vivo** (17 dic 2026):
+  control de vacaciones programado 21 dic 2026–7 ene 2027 con bloqueo en
+  servidor de mensajes alumno→compañero y chat grupal (sí leer viejos, sí
+  escribir al maestro, reactivación automática el 8 ene) y horario
+  ilustrativo semanal de Informática/Computación/Cultura Digital en el
+  dashboard del alumno.
+- **Fase 63 — v3.2.83 publicada** (17 dic 2026): Bóveda de alumnos solo
+  para Secundaria/Bachillerato, sin PIN extra, códigos de Google,
+  contraseñas y notas cifrados AES-256-GCM; solo el admin `josuehl2` con
+  reautenticación puede verla y todo acceso queda auditado sin secretos.
+  Josué ya agregó la llave en el `config.php` del servidor (nunca en este
+  repo); queda pendiente su chequeo entrando como `josuehl2` →
+  Bóvedas de alumnos para confirmar la activación.
+- Issues abiertos: [#1 Expediente del alumno](https://github.com/josue5793/gestion-escolar-/issues/1)
+  y [#2 Analizar y optimizar el dashboard del profesor](https://github.com/josue5793/gestion-escolar-/issues/2).
+- Documentación por fase en [`docs/`](docs/README.md).
 
 ## Qué hace
 
@@ -37,6 +56,9 @@ Versión actual: **v3.2.79** (en vivo).
 - Mi calendario, asistencia, compañeros de clase, Mi nube (archivos en
   Google Drive), mensajes, chat grupal y tareas.
 - Tarjeta «Mis tareas de Classroom» para Secundaria/Bachillerato.
+- Horario ilustrativo de Informática/Computación/Cultura Digital y, para
+  Secundaria/Bachillerato, **Mi bóveda** sin PIN extra con aviso claro de
+  que el maestro admin puede verla para ayudar a recuperar cuentas.
 - Foto de perfil opcional, visible solo para compañeros y profesores.
 
 ## Estructura
@@ -51,6 +73,10 @@ api/                 Endpoints PHP por módulo (alumnos, asistencia,
                      secuencias, Classroom, cuentas, calendario…)
 js/                  JavaScript por vista (app-*.js)
 uploads/perfiles/    Fotos de perfil (protegido con .htaccess)
+docs/                Documentación y planeación por fase
+privacidad.html      Página pública de privacidad (OAuth Google)
+terminos.html        Página pública de términos (OAuth Google)
+app/version.json     Versión de la app Android (el APK no va en este snapshot)
 ```
 
 ## Instalación
@@ -62,6 +88,8 @@ uploads/perfiles/    Fotos de perfil (protegido con .htaccess)
    - Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y
      `GOOGLE_REFRESH_TOKEN` (Classroom, Drive y Docs).
    - `GEMINI_API_KEY` para moderación y planes.
+   - `BOVEDA_ALUMNOS_LLAVE`: base64 de 32 bytes aleatorios, generada una
+     vez; guardarla también en la Bóveda personal de Josué.
 4. Crea la base de datos vacía; las tablas se aseguran desde el código al
    usarse (migraciones aditivas, sin borrar datos existentes).
 5. Entra con el usuario maestro inicial y configura escuela, grupos y

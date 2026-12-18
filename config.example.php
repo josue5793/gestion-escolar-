@@ -33,5 +33,13 @@ define('GOOGLE_CLIENT_ID', '');
 define('GOOGLE_CLIENT_SECRET', '');
 define('GOOGLE_REFRESH_TOKEN', '');
 
+/* --- Bóveda de alumnos (Fase 63) ---
+   Llave maestra AES-256: base64 de 32 bytes aleatorios, generada UNA
+   vez en el servidor (ver README de la Fase 63). Sin esta constante
+   el módulo se deshabilita con aviso seguro. Guárdala también en la
+   Bóveda personal: sin ella, un respaldo de BD no descifra nada.
+   NUNCA pongas la llave real en este archivo de ejemplo ni en GitHub. */
+define('BOVEDA_ALUMNOS_LLAVE', '');
+
 /* --- Gemini (moderación y planes) --- */
 define('GEMINI_API_KEY', '');

@@ -277,9 +277,12 @@
    v3.2.80), aprobado por Josué 12 dic 2026. Sin internet, la toma
    se guarda en cola en el equipo y se sincroniza al volver la
    señal; la última lista queda en caché para capturar sin señal.
-   En conflicto gana la captura más reciente y se avisa en pantalla. */
+   En conflicto gana la captura más reciente y se avisa en pantalla.
+   Fase 61: Misión y Visión del CEV en la ventana de login
+   (recursos en 82, versión completa v3.2.82), textos tomados de
+   la foto de los carteles de la escuela que envió Josué. */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 80;
+$VERSION_RECURSOS = 83;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -292,7 +295,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=80">
+  <link rel="stylesheet" href="styles.css?v=83">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -363,6 +366,16 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <div id="login-estado" class="estado-msg"></div>
     </div>
   </div>
+  <section class="login-mision-vision" aria-label="Misión y Visión del Centro Escolar Veracruz">
+    <article class="login-mv-tarjeta">
+      <h2><span class="login-mv-insignia">Misión</span></h2>
+      <p>Formar alumnos competentes para la vida en lo intelectual, lo afectivo y social; coherentes con su entorno en el ejercicio de una libertad responsable y activa para construir un mejor mañana.</p>
+    </article>
+    <article class="login-mv-tarjeta">
+      <h2><span class="login-mv-insignia">Visión</span></h2>
+      <p>Una institución con una comunidad comprometida con la excelencia e impulsora del aprendizaje permanente, reconocida por sus logros académicos, la calidad humana y preparación de su personal; influyente y participativa en las demandas sociales del país y del mundo.</p>
+    </article>
+  </section>
 </div>
 
 <!-- Pantalla de registro del alumno (Fase 21). Correo, contraseña
@@ -441,6 +454,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <button type="button" class="alu-nav-btn" id="alu-nav-chat-grupal" onclick="aluIrSeccion_('chat-grupal')"><i class="bi bi-chat-dots-fill"></i> Chat grupal</button>
           <!-- Fase 39: zona de tareas (octava sección del alumno). -->
           <button type="button" class="alu-nav-btn" id="alu-nav-tareas" onclick="aluIrSeccion_('tareas')"><i class="bi bi-list-task"></i> Tareas</button>
+          <!-- Fase 63: bóveda del alumno, solo Secundaria/Bachillerato
+               (la visibilidad la ajusta bovAjustarVisibilidadAlumno_ y
+               el servidor valida el nivel de todos modos). -->
+          <button type="button" class="alu-nav-btn" id="alu-nav-boveda" style="display:none;" onclick="aluIrSeccion_('boveda')"><i class="bi bi-safe2-fill"></i> Mi bóveda</button>
         </nav>
         <!-- Tarjeta del usuario: su foto (o sus iniciales si no tiene)
              y su grupo; desde aquí cambia su foto. Fase 37: la foto va
@@ -504,8 +521,8 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
               <h2><i class="bi bi-patch-check-fill"></i> Estado de asistencia</h2>
               <div id="alu-resumen-contenido"><p class="desc">Cargando tu asistencia…</p></div>
             </article>
-            <article class="card alu-tarjeta-inicio">
-              <h2><i class="bi bi-clock-fill"></i> Horario del día</h2>
+            <article class="card alu-tarjeta-inicio" id="alu-tarjeta-horario">
+              <h2><i class="bi bi-clock-fill"></i> Mi horario de Informática/Computación</h2>
               <div id="alu-horario-contenido"><p class="desc">Cargando tu horario…</p></div>
             </article>
             <article class="card alu-tarjeta-inicio">
@@ -517,6 +534,11 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
               <h2><i class="bi bi-people-fill"></i> Compañeros de grupo</h2>
               <div id="alu-comp-resumen-contenido"><p class="desc">Cargando a tus compañeros…</p></div>
               <button type="button" class="btn-alumno-sec alu-tarjeta-boton" onclick="aluIrSeccion_('companeros')">Ver grupo →</button>
+            </article>
+            <article class="card alu-tarjeta-inicio" id="alu-tarjeta-boveda" style="display:none;">
+              <h2><i class="bi bi-safe2-fill"></i> Mi bóveda</h2>
+              <p class="desc">Guarda tus códigos de Google y contraseñas escolares para recuperar tu cuenta si la pierdes.</p>
+              <button type="button" class="btn-alumno-sec alu-tarjeta-boton" onclick="aluIrSeccion_('boveda')">Abrir mi bóveda →</button>
             </article>
             <article class="card alu-tarjeta-inicio alu-tarjeta-classroom" id="alu-tarjeta-classroom" style="display:none;">
               <h2><i class="bi bi-google"></i> Mis tareas de Classroom</h2>
@@ -692,6 +714,47 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <div id="tar-alu-lista"><p class="tar-vacio">Cargando tus tareas…</p></div>
           <div id="tar-alu-detalle" style="display:none;"></div>
         </section>
+        <!-- Bóveda del alumno (Fase 63): solo Secundaria/Bachillerato,
+             sin PIN extra. Aviso claro y permanente de quién puede
+             verla; aceptación antes del primer guardado. -->
+        <section class="alu-seccion" id="alu-seccion-boveda" style="display:none;">
+          <h2 class="alu-cal-titulo">Mi bóveda</h2>
+          <p class="msg-alu-bloqueo">Tu maestro Josué puede ver estos códigos para ayudarte a recuperar tu cuenta. Nadie más puede verlos. No guardes aquí contraseñas de bancos ni de tus papás: solo de tus cuentas de la escuela.</p>
+          <div class="alu-filtros" role="tablist" aria-label="Tipo de registro">
+            <button type="button" class="alu-chip alu-chip-activo" id="bov-alu-tab-codigo_google" role="tab" aria-selected="true" onclick="bovAluTipo_('codigo_google')">Códigos de Google</button>
+            <button type="button" class="alu-chip" id="bov-alu-tab-contrasena" role="tab" aria-selected="false" onclick="bovAluTipo_('contrasena')">Contraseñas</button>
+            <button type="button" class="alu-chip" id="bov-alu-tab-nota" role="tab" aria-selected="false" onclick="bovAluTipo_('nota')">Notas</button>
+          </div>
+          <p class="desc" id="bov-alu-contador"></p>
+          <div id="bov-alu-lista"><p class="desc">Cargando tu bóveda…</p></div>
+          <form class="card bov-formulario" id="bov-alu-formulario" onsubmit="event.preventDefault(); bovAluGuardar_(document.getElementById('bov-alu-guardar'));">
+            <h3 id="bov-alu-form-titulo">Agregar a Códigos de Google</h3>
+            <div class="alu-campo">
+              <label for="bov-alu-titulo">Título (ej. Google Classroom)</label>
+              <input type="text" id="bov-alu-titulo" maxlength="120" autocomplete="off">
+            </div>
+            <div class="alu-campo" id="bov-alu-usuario-fila">
+              <label for="bov-alu-usuario">Usuario o correo (opcional)</label>
+              <input type="text" id="bov-alu-usuario" maxlength="190" autocomplete="off">
+            </div>
+            <div class="alu-campo">
+              <label for="bov-alu-secreto" id="bov-alu-secreto-etiqueta">Código de respaldo</label>
+              <textarea id="bov-alu-secreto" rows="2" maxlength="5000" autocomplete="off"></textarea>
+            </div>
+            <div class="alu-campo" id="bov-alu-nota-fila">
+              <label for="bov-alu-nota">Nota (opcional)</label>
+              <input type="text" id="bov-alu-nota" maxlength="2000" autocomplete="off">
+            </div>
+            <p class="bov-acepto" id="bov-alu-acepto-fila">
+              <label><input type="checkbox" id="bov-alu-acepto"> Entiendo que mi maestro Josué puede ver lo que guarde aquí para ayudarme a recuperar mi cuenta, y que no debo guardar contraseñas de bancos ni de mi familia.</label>
+            </p>
+            <div class="msg-lectura-acciones">
+              <button type="submit" class="btn-alumno" id="bov-alu-guardar">Guardar en mi bóveda</button>
+              <button type="button" class="btn-alumno-sec" onclick="bovAluCancelar_()">Cancelar</button>
+            </div>
+            <p class="desc" id="bov-alu-estado"></p>
+          </form>
+        </section>
         </div>
       </div>
     </div>
@@ -788,6 +851,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <!-- Fase 32: promoción de ciclo (de grado y de nivel al acabar
            el ciclo o el semestre, por grupo). -->
       <a class="nav-btn" id="nav-btn-promocion" href="#promocion"><i class="bi bi-arrow-up-circle-fill"></i> Promoción</a>
+      <!-- Fase 63: bóvedas de alumnos, solo usuario josuehl2 (el
+           servidor lo exige y pide reautenticación). -->
+      <a class="nav-btn" id="nav-btn-bovedas-alumnos" href="#bovedas-alumnos" style="display:none;"><i class="bi bi-safe2-fill"></i> Bóvedas de alumnos</a>
     </div>
     <p class="nav-seccion" id="nav-sec-planeacion">Planeación y evaluación</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-planeacion">
@@ -2408,6 +2474,42 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
       <div id="pro-resultado"></div>
     </section>
 
+    <!-- ==================== VISTA BÓVEDAS DE ALUMNOS (Fase 63) ==================== -->
+    <section id="vista-bovedas-alumnos" class="vista">
+      <h2 class="zona-titulo">Bóvedas de alumnos</h2>
+      <p class="desc">Códigos de Google, contraseñas escolares y notas que los alumnos de Secundaria y Bachillerato respaldaron para recuperar sus cuentas. Solo tú, como admin, puedes verlas; cada apertura y copia queda en auditoría sin el secreto. La retención es manual: nada se borra solo.</p>
+      <div class="card" id="bov-adm-bloqueo">
+        <h3>Confirma tu contraseña</h3>
+        <p class="desc">Por seguridad, esta sección pide tu contraseña de Gestión Escolar y se bloquea a los 5 minutos sin actividad.</p>
+        <form onsubmit="event.preventDefault(); bovAdmReautenticar_(document.getElementById('bov-adm-entrar'));">
+          <div class="alu-campo">
+            <label for="bov-adm-contrasena">Contraseña</label>
+            <input type="password" id="bov-adm-contrasena" autocomplete="current-password">
+          </div>
+          <div class="msg-lectura-acciones">
+            <button type="submit" class="btn-primary" id="bov-adm-entrar">Entrar a bóvedas</button>
+          </div>
+        </form>
+        <p class="desc" id="bov-adm-estado"></p>
+      </div>
+      <div id="bov-adm-panel" style="display:none;">
+        <p class="desc"><span id="bov-adm-reloj"></span>
+          <button type="button" class="btn-alumno-sec" onclick="bovAdmBloquear_()">Bloquear ahora</button></p>
+        <div class="alu-filtros">
+          <div class="alu-campo">
+            <label for="bov-adm-grupo">Nivel y grupo</label>
+            <select id="bov-adm-grupo" onchange="bovAdmCargarAlumnos_()"></select>
+          </div>
+          <label class="bov-usado"><input type="checkbox" id="bov-adm-incluir-baja" onchange="bovAdmCargarAlumnos_()"> Incluir alumnos de baja</label>
+        </div>
+        <div id="bov-adm-alumnos"></div>
+        <div id="bov-adm-detalle"></div>
+        <h3>Auditoría reciente</h3>
+        <p class="desc">Últimos 100 accesos. Nunca incluye códigos ni contraseñas.</p>
+        <div id="bov-adm-auditoria"></div>
+      </div>
+    </section>
+
     <!-- ==================== VISTA CONFIGURACIÓN ==================== -->
     <section id="vista-configuracion" class="vista">
       <h2 class="zona-titulo">Configuración</h2>
@@ -2681,28 +2783,29 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=80"></script>
-<script src="js/app-reloj.js?v=80"></script>
-<script src="js/app-auth.js?v=80"></script>
-<script src="js/app-busqueda.js?v=80"></script>
-<script src="js/app-inicio.js?v=80"></script>
-<script src="js/app-alumnos.js?v=80"></script>
-<script src="js/app-asistencia.js?v=80"></script>
-<script src="js/app-observaciones.js?v=80"></script>
-<script src="js/app-horarios.js?v=80"></script>
-<script src="js/app-ahora.js?v=80"></script>
-<script src="js/app-calendario.js?v=80"></script>
-<script src="js/app-reporte-alumno.js?v=80"></script>
-<script src="js/app-classroom-sync.js?v=80"></script>
-<script src="js/app-calificaciones.js?v=80"></script>
-<script src="js/app-examenes.js?v=80"></script>
-<script src="js/app-planeacion.js?v=80"></script>
-<script src="js/app-configuracion.js?v=80"></script>
-<script src="js/app-administrar-alumnos.js?v=80"></script>
-<script src="js/app-alumno.js?v=80"></script>
-<script src="js/app-mensajes.js?v=80"></script>
-<script src="js/app-tareas.js?v=80"></script>
-<script src="js/app-promocion.js?v=80"></script>
-<script src="js/app-init.js?v=80"></script>
+<script src="js/app-core.js?v=83"></script>
+<script src="js/app-reloj.js?v=83"></script>
+<script src="js/app-auth.js?v=83"></script>
+<script src="js/app-busqueda.js?v=83"></script>
+<script src="js/app-inicio.js?v=83"></script>
+<script src="js/app-alumnos.js?v=83"></script>
+<script src="js/app-asistencia.js?v=83"></script>
+<script src="js/app-observaciones.js?v=83"></script>
+<script src="js/app-horarios.js?v=83"></script>
+<script src="js/app-ahora.js?v=83"></script>
+<script src="js/app-calendario.js?v=83"></script>
+<script src="js/app-reporte-alumno.js?v=83"></script>
+<script src="js/app-classroom-sync.js?v=83"></script>
+<script src="js/app-calificaciones.js?v=83"></script>
+<script src="js/app-examenes.js?v=83"></script>
+<script src="js/app-planeacion.js?v=83"></script>
+<script src="js/app-configuracion.js?v=83"></script>
+<script src="js/app-administrar-alumnos.js?v=83"></script>
+<script src="js/app-alumno.js?v=83"></script>
+<script src="js/app-mensajes.js?v=83"></script>
+<script src="js/app-tareas.js?v=83"></script>
+<script src="js/app-promocion.js?v=83"></script>
+<script src="js/app-boveda-alumnos.js?v=83"></script>
+<script src="js/app-init.js?v=83"></script>
 </body>
 </html>

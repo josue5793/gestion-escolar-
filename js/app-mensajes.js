@@ -897,9 +897,23 @@ function msgAluEstadoBloqueo_() {
     params: { panel: 'alumno' },
   }).then(function(res) {
     var bloqueado = !!(res && res.bloqueado);
-    if (aviso) aviso.hidden = !bloqueado;
+    var vac = res && res.vacaciones;
+    msgAluDatos_.vacaciones = vac || null;
+    if (aviso) {
+      aviso.hidden = !(bloqueado || (vac && vac.activa));
+      aviso.textContent = bloqueado
+        ? 'El envío de mensajes está bloqueado por tu maestro. Puedes seguir recibiendo mensajes, pero no puedes enviar.'
+        : (vac && vac.activa ? vac.mensaje + ' En vacaciones no puedes enviar mensajes a compañeros; sí puedes leer y escribir a tu maestro.' : '');
+    }
     if (texto) texto.disabled = bloqueado;
-    if (para) para.disabled = bloqueado;
+    if (para) {
+      para.disabled = bloqueado;
+      /* En vacaciones se deshabilitan solo compañeros; maestro sigue. */
+      Array.prototype.forEach.call(para.options, function(o) {
+        if (o.value.indexOf('alumno:') === 0) o.disabled = !!(vac && vac.activa);
+      });
+      if (vac && vac.activa && para.value.indexOf('alumno:') === 0) para.value = '';
+    }
     if (boton) boton.disabled = bloqueado;
   }).catch(function() { /* Sin estado si el servidor no responde. */ });
 }
@@ -978,6 +992,7 @@ function msgChatListar_(antesDe) {
       msgChatDatos_.enLinea = res.en_linea || [];
       msgChatDatos_.bloqueado = !!res.bloqueado;
       msgChatDatos_.bloqueoDetalle = res.bloqueo_detalle || null;
+      msgChatDatos_.vacaciones = res.vacaciones || null;
     }
     msgChatDatos_.antesDe = res.antes_de || 0;
     msgChatDatos_.tieneMas = !!res.tiene_mas;
@@ -1032,14 +1047,15 @@ function msgChatRender_() {
   if (lista) {
     lista.innerHTML = msgHiloHtml_(msgChatDatos_.mensajes, 0, false);
   }
+  var vacActiva = !!(msgChatDatos_.vacaciones && msgChatDatos_.vacaciones.activa);
   if (bloqueo) {
-    bloqueo.hidden = !msgChatDatos_.bloqueado;
-    if (msgChatDatos_.bloqueado) {
-      bloqueo.textContent = 'El envío de mensajes está bloqueado por tu maestro. Puedes seguir leyendo el chat.';
-    }
+    bloqueo.hidden = !(msgChatDatos_.bloqueado || vacActiva);
+    bloqueo.textContent = msgChatDatos_.bloqueado
+      ? 'El envío de mensajes está bloqueado por tu maestro. Puedes seguir leyendo el chat.'
+      : (vacActiva ? msgChatDatos_.vacaciones.mensaje + ' Puedes seguir leyendo el chat y escribir a tu maestro en Mensajes.' : '');
   }
-  if (texto) texto.disabled = msgChatDatos_.bloqueado;
-  if (enviar) enviar.disabled = msgChatDatos_.bloqueado;
+  if (texto) texto.disabled = msgChatDatos_.bloqueado || vacActiva;
+  if (enviar) enviar.disabled = msgChatDatos_.bloqueado || vacActiva;
 }
 
 /* «Ver anteriores»: carga 100 mensajes más viejos. */
@@ -2687,6 +2703,18 @@ function msgMaeRenderControl_() {
   if (!cont) return;
   var res = msgMaeDatos_.control || {};
   var html = '';
+  var vac = res.vacaciones || {};
+  html += '<div class="msg-control-bloque"><h3>Vacaciones</h3>'
+    + '<p class="desc">En vacaciones los alumnos no pueden enviar mensajes a compañeros ni al chat grupal. Sí pueden leer y escribirte; tú sí puedes enviar.</p>'
+    + '<p class="desc"><strong>' + (vac.activa ? 'Vacaciones activas.' : 'Vacaciones no activas.') + '</strong> '
+    + escaparHtml((vac.desde || '') + ' a ' + (vac.hasta || '')) + '</p>'
+    + '<label>Desde <input type="date" id="msg-vac-desde" value="' + escaparHtml(vac.desde || '2026-12-21') + '"></label> '
+    + '<label>Hasta <input type="date" id="msg-vac-hasta" value="' + escaparHtml(vac.hasta || '2027-01-07') + '"></label>'
+    + '<p><label>Mensaje <input type="text" id="msg-vac-mensaje" maxlength="255" value="' + escaparHtml(vac.mensaje || '¡Felices vacaciones! Nos vemos el 8 de enero') + '"></label></p>'
+    + '<button type="button" class="btn-alumno" onclick="msgMaeVacaciones_(\'guardar\')">Guardar fechas</button> '
+    + '<button type="button" class="btn-eliminar-usuario" onclick="msgMaeVacaciones_(\'activar\')">Activar ahora</button> '
+    + '<button type="button" class="btn-alumno-sec" onclick="msgMaeVacaciones_(\'terminar\')">Terminar vacaciones ahora</button>'
+    + '<p class="desc">Con fechas guardadas se activa solo el día inicial y se reactiva solo al día siguiente del final.</p></div>';
   /* Interruptor general: pausa el envío de TODOS los alumnos. El
      maestro sigue pudiendo enviar (incluidos los masivos). */
   html += '<div class="msg-control-bloque"><h3>Envío de mensajes</h3>'
@@ -2728,6 +2756,24 @@ function msgMaeRenderControl_() {
   });
   html += '</div>';
   cont.innerHTML = html;
+}
+
+function msgMaeVacaciones_(modo) {
+  var desde = document.getElementById('msg-vac-desde');
+  var hasta = document.getElementById('msg-vac-hasta');
+  var mensaje = document.getElementById('msg-vac-mensaje');
+  apiFetch('mensajes', {
+    method: 'POST',
+    params: { accion: 'vacaciones_guardar' },
+    body: { modo: modo, desde: desde ? desde.value : '', hasta: hasta ? hasta.value : '',
+      mensaje: mensaje ? mensaje.value : '', panel: 'maestro' },
+  }).then(function() {
+    showToast(modo === 'terminar' ? 'Vacaciones terminadas. Los alumnos pueden enviar de nuevo.'
+      : (modo === 'activar' ? 'Vacaciones activadas.' : 'Fechas de vacaciones guardadas.'), 'exito');
+    msgMaeCargarControl_();
+  }).catch(function(err) {
+    showToast('No se pudo guardar vacaciones: ' + err.message, 'error');
+  });
 }
 
 /* Interruptor general (con confirmación, porque pausa a toda la
