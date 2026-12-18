@@ -287,9 +287,11 @@
    y acceso a la derecha (recursos en 86, versión v3.2.86).
    Fase 67: límite intentos login alumno + aviso profesor (recursos 87, v3.2.87).
    Fase 68: dashboard profesor, Inicio útil issue #2 Fase 1 (recursos 88, v3.2.88).
-   Fase 69: emoticones estándar en mensajes del alumno, issue #8 (recursos 89, v3.2.89). */
+   Fase 69: emoticones estándar en mensajes del alumno, issue #8 (recursos 89, v3.2.89).
+   Fase 70: dashboard profesor issue #2 Fases 2+3 del desarrollador B
+   (commits 17d080c/18a048f), integrada sobre Fase 69 (recursos 90, v3.2.90). */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 89;
+$VERSION_RECURSOS = 90;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -302,7 +304,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=89">
+  <link rel="stylesheet" href="styles.css?v=90">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -896,32 +898,23 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     </div>
     <a class="nav-btn nav-inicio nav-activo" id="nav-btn-inicio" href="#inicio"><i class="bi bi-house-door-fill"></i> Inicio</a>
     <hr class="nav-divisor">
-    <p class="nav-seccion" id="nav-sec-hoy">Hoy</p>
+    <p class="nav-seccion" id="nav-sec-hoy">Mi clase</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-hoy">
       <a class="nav-btn" id="nav-btn-ahora" href="#ahora"><i class="bi bi-clock-fill"></i> Ahora</a>
       <a class="nav-btn" id="nav-btn-asistencia" href="#asistencia"><i class="bi bi-clipboard-check-fill"></i> Asistencia</a>
       <a class="nav-btn" id="nav-btn-observaciones" href="#observaciones"><i class="bi bi-chat-left-text-fill"></i> Observaciones</a>
       <a class="nav-btn" id="nav-btn-horarios" href="#horarios"><i class="bi bi-calendar-week-fill"></i> Horarios</a>
     </div>
-    <p class="nav-seccion" id="nav-sec-alumnos">Alumnos</p>
+    <p class="nav-seccion" id="nav-sec-alumnos">Mis alumnos</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-alumnos">
       <a class="nav-btn" id="nav-btn-alumnos" href="#alumnos"><i class="bi bi-people-fill"></i> Alumnos</a>
       <a class="nav-btn" id="nav-btn-calificaciones" href="#calificaciones"><i class="bi bi-journal-check"></i> Calificaciones</a>
       <!-- Fase 39: zona de tareas (crear tareas, ver entregas, calificar). -->
-      <a class="nav-btn" id="nav-btn-tareas" href="#tareas"><i class="bi bi-list-task"></i> Tareas</a>
-      <a class="nav-btn" id="nav-btn-reporte" href="#reporte"><i class="bi bi-file-earmark-text-fill"></i> Reportes</a>
-      <!-- Fase 22: cuentas de acceso de los alumnos (antes en
-           Configuración → «Cuentas de alumnos»). -->
-      <a class="nav-btn" id="nav-btn-administrar-alumnos" href="#administrar-alumnos"><i class="bi bi-person-badge-fill"></i> Administrar alumnos</a>
+      <a class="nav-btn" id="nav-btn-tareas" href="#tareas"><i class="bi bi-list-task"></i> Tareas <span class="nav-contador" id="nav-contador-tareas" hidden>0</span></a>
       <!-- Fase 29: bandeja de mensajes (Recibidos, Enviados,
            Supervisión y Nuevo mensaje). -->
-      <a class="nav-btn" id="nav-btn-mensajes" href="#mensajes"><i class="bi bi-envelope-fill"></i> Mensajes</a>
-      <!-- Fase 32: promoción de ciclo (de grado y de nivel al acabar
-           el ciclo o el semestre, por grupo). -->
-      <a class="nav-btn" id="nav-btn-promocion" href="#promocion"><i class="bi bi-arrow-up-circle-fill"></i> Promoción</a>
-      <!-- Fase 63: bóvedas de alumnos, solo usuario josuehl2 (el
-           servidor lo exige y pide reautenticación). -->
-      <a class="nav-btn" id="nav-btn-bovedas-alumnos" href="#bovedas-alumnos" style="display:none;"><i class="bi bi-safe2-fill"></i> Bóvedas de alumnos</a>
+      <a class="nav-btn" id="nav-btn-mensajes" href="#mensajes"><i class="bi bi-envelope-fill"></i> Mensajes <span class="nav-contador" id="nav-contador-mensajes" hidden>0</span></a>
+      <a class="nav-btn" id="nav-btn-reporte" href="#reporte"><i class="bi bi-file-earmark-text-fill"></i> Reportes</a>
     </div>
     <p class="nav-seccion" id="nav-sec-planeacion">Planeación y evaluación</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-planeacion">
@@ -931,6 +924,16 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     </div>
     <p class="nav-seccion" id="nav-sec-sistema">Sistema</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-sistema">
+      <!-- Issue #2 Fase 3: lo administrativo baja a Sistema, menos prominente (sin cambiar permisos). -->
+      <!-- Fase 22: cuentas de acceso de los alumnos (antes en
+           Configuración → «Cuentas de alumnos»). -->
+      <a class="nav-btn" id="nav-btn-administrar-alumnos" href="#administrar-alumnos"><i class="bi bi-person-badge-fill"></i> Administrar alumnos</a>
+      <!-- Fase 32: promoción de ciclo (de grado y de nivel al acabar
+           el ciclo o el semestre, por grupo). -->
+      <a class="nav-btn" id="nav-btn-promocion" href="#promocion"><i class="bi bi-arrow-up-circle-fill"></i> Promoción</a>
+      <!-- Fase 63: bóvedas de alumnos, solo usuario josuehl2 (el
+           servidor lo exige y pide reautenticación). -->
+      <a class="nav-btn" id="nav-btn-bovedas-alumnos" href="#bovedas-alumnos" style="display:none;"><i class="bi bi-safe2-fill"></i> Bóvedas de alumnos</a>
       <a class="nav-btn" id="nav-btn-configuracion" href="#configuracion"><i class="bi bi-gear-fill"></i> Configuración</a>
     </div>
   </nav>
@@ -977,6 +980,15 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         <!-- Etapa del ciclo (la llena inicioCargarEtapa_ en app-inicio.js;
              reutiliza la clase .rel-etapa de la Fase 8). -->
         <div class="card rel-etapa dash-ciclo-card" id="rel-etapa-inicio"><p class="desc">Cargando etapa…</p></div>
+      </div>
+
+      <!-- Issue #2 Fase 3: Pendientes de hoy. Conteos reales de
+           api/inicio.php (pendientes) y avisos del calendario; cada
+           renglón lleva a su acción en 1 clic. Lo llena
+           inicioMostrarPendientes_ en js/app-inicio.js. -->
+      <h2 class="zona-titulo">Pendientes de hoy</h2>
+      <div class="card dash-pendientes" id="dash-pendientes">
+        <p class="desc">Cargando pendientes…</p>
       </div>
 
       <!-- Fila 2 (Fase 68, issue #2 Fase 1): acciones rápidas de uso diario.
@@ -1049,7 +1061,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     <!-- ==================== VISTA ALUMNOS ==================== -->
     <section id="vista-alumnos" class="vista">
       <h2 class="zona-titulo">Alumnos</h2>
-      <p class="desc desc-larga" tabindex="0" title="Toca para ver la descripción completa">Lista de alumnos del roster, con filtros por nivel y grado y un buscador por nombre o apellidos (resultados aproximados al teclear, sin importar acentos). Puedes agregar un alumno nuevo, editar su nombre y apellidos (su historia —calificaciones, asistencia y observaciones— se corrige con él), cambiar a uno de grupo (su historia se mueve con él) o darlo de baja (deja de aparecer en las listas, pero su historia se conserva y se puede reactivar).</p>
+      <details class="colapsable"><summary>¿Cómo funciona esta lista?</summary><p class="desc">Lista de alumnos del roster, con filtros por nivel y grado y un buscador por nombre o apellidos (resultados aproximados al teclear, sin importar acentos). Puedes agregar un alumno nuevo, editar su nombre y apellidos (su historia —calificaciones, asistencia y observaciones— se corrige con él), cambiar a uno de grupo (su historia se mueve con él) o darlo de baja (deja de aparecer en las listas, pero su historia se conserva y se puede reactivar).</p></details>
       <div class="alu-filtros">
         <div class="alu-campo alu-busqueda">
           <label for="alu-buscar">Buscar alumno</label>
@@ -1781,10 +1793,10 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
             <option value="">Elige el nivel</option>
           </select>
         </div>
-        <button type="button" class="btn-accent" onclick="calEsqAgregarFila()">Agregar rasgo</button>
+        <button type="button" class="btn-accent" id="cal-e-agregar" onclick="calEsqAgregarFila()" disabled>Agregar rasgo</button>
       </div>
       <div id="cal-e-lista"></div>
-      <button type="button" class="btn-primary" id="cal-e-guardar" onclick="calEsqGuardar(this)">Guardar esquema</button>
+      <button type="button" class="btn-primary" id="cal-e-guardar" onclick="calEsqGuardar(this)" disabled>Guardar esquema</button>
       <div id="cal-e-estado" class="estado-msg"></div>
       </div>
 
@@ -2866,29 +2878,29 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=89"></script>
-<script src="js/app-reloj.js?v=89"></script>
-<script src="js/app-auth.js?v=89"></script>
-<script src="js/app-busqueda.js?v=89"></script>
-<script src="js/app-inicio.js?v=89"></script>
-<script src="js/app-alumnos.js?v=89"></script>
-<script src="js/app-asistencia.js?v=89"></script>
-<script src="js/app-observaciones.js?v=89"></script>
-<script src="js/app-horarios.js?v=89"></script>
-<script src="js/app-ahora.js?v=89"></script>
-<script src="js/app-calendario.js?v=89"></script>
-<script src="js/app-reporte-alumno.js?v=89"></script>
-<script src="js/app-classroom-sync.js?v=89"></script>
-<script src="js/app-calificaciones.js?v=89"></script>
-<script src="js/app-examenes.js?v=89"></script>
-<script src="js/app-planeacion.js?v=89"></script>
-<script src="js/app-configuracion.js?v=89"></script>
-<script src="js/app-administrar-alumnos.js?v=89"></script>
-<script src="js/app-alumno.js?v=89"></script>
-<script src="js/app-mensajes.js?v=89"></script>
-<script src="js/app-tareas.js?v=89"></script>
-<script src="js/app-promocion.js?v=89"></script>
-<script src="js/app-boveda-alumnos.js?v=89"></script>
-<script src="js/app-init.js?v=89"></script>
+<script src="js/app-core.js?v=90"></script>
+<script src="js/app-reloj.js?v=90"></script>
+<script src="js/app-auth.js?v=90"></script>
+<script src="js/app-busqueda.js?v=90"></script>
+<script src="js/app-inicio.js?v=90"></script>
+<script src="js/app-alumnos.js?v=90"></script>
+<script src="js/app-asistencia.js?v=90"></script>
+<script src="js/app-observaciones.js?v=90"></script>
+<script src="js/app-horarios.js?v=90"></script>
+<script src="js/app-ahora.js?v=90"></script>
+<script src="js/app-calendario.js?v=90"></script>
+<script src="js/app-reporte-alumno.js?v=90"></script>
+<script src="js/app-classroom-sync.js?v=90"></script>
+<script src="js/app-calificaciones.js?v=90"></script>
+<script src="js/app-examenes.js?v=90"></script>
+<script src="js/app-planeacion.js?v=90"></script>
+<script src="js/app-configuracion.js?v=90"></script>
+<script src="js/app-administrar-alumnos.js?v=90"></script>
+<script src="js/app-alumno.js?v=90"></script>
+<script src="js/app-mensajes.js?v=90"></script>
+<script src="js/app-tareas.js?v=90"></script>
+<script src="js/app-promocion.js?v=90"></script>
+<script src="js/app-boveda-alumnos.js?v=90"></script>
+<script src="js/app-init.js?v=90"></script>
 </body>
 </html>

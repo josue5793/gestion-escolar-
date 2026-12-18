@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     responder_error('Método no permitido.', 405);
 }
 
-exigir_login();
+$sesion = exigir_login();
 
 $DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 $DIAS_CLASE = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -142,6 +142,67 @@ if ($activa !== null) {
     $clase_texto = 'Sin horarios registrados. Agrégalos en la vista Horarios.';
 }
 
+/* Issue #2 Fase 3 — Pendientes de hoy: conteos reales para Inicio.
+   Solo conteos y grupos (sin contenidos de mensajes ni datos
+   personales). Cada conteo va en su try/catch: si una tabla aún no
+   existe, ese pendiente llega null («Sin datos» en pantalla) y los
+   demás siguen. Asistencia sin tomar = grupos de hoy cuya clase ya
+   empezó (inicio <= ahora) y que aún no tienen ninguna fila de
+   asistencia de hoy; las clases que aún no tocan no son pendiente. */
+$pendientes = [
+    'asistencia_grupos' => [],
+    'tareas_por_calificar' => null,
+    'mensajes_sin_leer' => null,
+];
+try {
+    $stmtAsis = $pdo->prepare(
+        'SELECT COUNT(*) FROM asistencia
+         WHERE fecha = :f AND nivel = :n AND grado = :g'
+    );
+    $vistos = [];
+    foreach ($de_hoy as $h) {
+        $ini = minutos_de_hora($h['inicio']);
+        if ($ini === null || $ini > $minutos) continue;
+        $clave = $h['nivel'] . '|' . $h['grupo'];
+        if (isset($vistos[$clave])) continue;
+        $vistos[$clave] = true;
+        $stmtAsis->execute([
+            ':f' => date('Y-m-d', $ahora),
+            ':n' => $h['nivel'],
+            ':g' => $h['grupo'],
+        ]);
+        if ((int)$stmtAsis->fetchColumn() === 0) {
+            $pendientes['asistencia_grupos'][] = [
+                'nivel' => $h['nivel'],
+                'grupo' => $h['grupo'],
+                'inicio' => substr($h['inicio'], 0, 5),
+                'fin' => substr($h['fin'], 0, 5),
+            ];
+        }
+    }
+} catch (Exception $e) {
+    $pendientes['asistencia_grupos'] = null;
+}
+try {
+    $pendientes['tareas_por_calificar'] = (int)$pdo->query(
+        "SELECT COUNT(*) FROM tareas_entregas WHERE estado = 'entregada'"
+    )->fetchColumn();
+} catch (Exception $e) { /* Sin tabla de tareas: null. */ }
+try {
+    $stmtYo = $pdo->prepare('SELECT id FROM usuarios WHERE usuario = :u LIMIT 1');
+    $stmtYo->execute([':u' => $sesion['usuario']]);
+    $yoId = (int)($stmtYo->fetchColumn() ?: 0);
+    if ($yoId > 0) {
+        $stmtMsg = $pdo->prepare(
+            'SELECT COUNT(*) FROM mensajes
+             WHERE para_tipo = :t AND para_id = :id
+             AND leido = 0 AND eliminado_por IS NULL'
+        );
+        $stmtMsg->execute([':t' => 'maestro', ':id' => $yoId]);
+        $pendientes['mensajes_sin_leer'] = (int)$stmtMsg->fetchColumn();
+    }
+} catch (Exception $e) { /* Sin tabla de mensajes: null. */ }
+
 $fecha = $DIAS[(int)date('w', $ahora)] . ', ' . (int)date('j', $ahora)
     . ' de ' . $MESES[(int)date('n', $ahora) - 1] . ' de ' . date('Y', $ahora);
 
@@ -157,4 +218,5 @@ responder_json([
     'proxima_dia' => $proxima_dia,
     'clases_hoy' => $de_hoy,
     'clase_texto' => $clase_texto,
+    'pendientes' => $pendientes,
 ]);

@@ -21,6 +21,7 @@
 
 - **v3.2.84 — Fase 64 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), vista previa sin correo/usuario, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos. Issues #5 y #6 cerrados.
 
+- **v3.2.90 — Fase 70 publicada** (17 dic 2026): dashboard del profesor issue #2 Fases 2+3 (desarrollador B, commits `17d080c`/`18a048f`) integradas a mano sobre Fase 69: correcciones de confianza, «Pendientes de hoy», menú reagrupado con contadores y asistencia precargada.
 - **v3.2.89 — Fase 69 publicada** (17 dic 2026): emoticones estándar en mensajes del alumno, issue #8; texto Unicode, sin imágenes/stickers ni cambios de moderación.
 - **v3.2.88 — Fase 68 publicada** (17 dic 2026): dashboard del profesor issue #2 Fase 1 (desarrollador B, commit `e4d37b2`): Inicio útil con asistencia en 1 clic y barra fija de guardado.
 - **v3.2.87 — Fase 67 publicada** (17 dic 2026): límite intentos login alumno + aviso profesor al tercer fallo (#4 cerrado).
@@ -35,6 +36,8 @@
   política de vacaciones, horario ilustrativo y pruebas.
 - [Fase 62 — Vacaciones y horario ilustrativo](fase-62-vacaciones-horario.md)
   — qué se construyó, archivos, pruebas y publicación.
+- [Cierre del 17 dic 2026](cierre-2026-12-17.md)
+- [Fase 70 — Dashboard del profesor, issue #2 Fases 2+3](fase-70-dashboard-fases-2-3.md)
 - [Fase 69 — Emoticones en mensajes del alumno, issue #8](fase-69-emoticones.md)
 - [Fase 68 — Dashboard del profesor, issue #2 Fase 1](fase-68-dashboard-profesor.md)
 - [Propuesta issue #2 — Dashboard del profesor](propuesta-issue-2-dashboard-profesor.md)
@@ -54,8 +57,8 @@
   mensajes, horario, documentos, línea de tiempo, PDF). La bóveda solo
   mostraría conteos, nunca secretos. Primero planeación y diseño.
 - [#2 Analizar y optimizar el dashboard del profesor](https://github.com/josue5793/gestion-escolar-/issues/2)
-  — Fase 1 publicada como Fase 68 v3.2.88; quedan las fases 2-5 de
-  la propuesta.
+  — Fases 1-3 publicadas como Fases 68 y 70 (v3.2.88 y v3.2.90);
+  quedan las fases 4-5 de la propuesta.
 
 ## Reglas de esta carpeta
 

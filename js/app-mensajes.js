@@ -1383,7 +1383,7 @@ function msgMaeCambiarPestana_(p) {
   if (resumen) resumen.hidden = p !== 'por_alumno';
   if (control) control.hidden = p !== 'control';
   if (chats) chats.hidden = p !== 'chats';
-  if (lista) lista.hidden = p === 'por_alumno' || p === 'control' || p === 'chats';
+  if (lista) lista.hidden = p === 'por_alumno' || p === 'control' || p === 'chats' || p === 'nuevo';
   /* Fase 41: el sondeo de chats en vivo solo corre en su pestaña. */
   if (p !== 'chats') msgMaeChatsPararSondeo_();
   /* Fase 34: al cambiar de pestaña se olvida el hilo abierto. */

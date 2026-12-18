@@ -1,9 +1,12 @@
 # Propuesta issue #2 — Dashboard del profesor
 
 **Estado:** propuesta del desarrollador B (rama
-`feature/issue-2-dashboard-profesor`, commit `e4d37b2`). La **Fase 1**
-quedó integrada y **publicada como Fase 68 v3.2.88** (17 dic 2026);
-las fases 2-5 siguen sin construir.
+`feature/issue-2-dashboard-profesor`). La **Fase 1** quedó integrada y
+**publicada como Fase 68 v3.2.88** (17 dic 2026). Las **Fases 2+3**
+(commits `17d080c`/`18a048f`) quedaron integradas a mano sobre Fase 69
+como **Fase 70 v3.2.90 publicada** (17 dic 2026); quedan las fases 4-5. Decisiones de conteo: «asistencia sin tomar» solo cuenta clases ya
+empezadas; «mensajes sin leer» son los de Recibidos del profesor, no los
+de Supervisión (siguen en la campana).
 **Base:** código en `main` v3.2.86, prueba en vivo de solo lectura del
 17 de diciembre de 2026 y dirección aprobada por Josué ese día con maqueta.
 **Maqueta acompañante:** `docs/propuesta-issue-2-maqueta.html`

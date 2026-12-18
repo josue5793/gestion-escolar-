@@ -4,10 +4,9 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión en vivo: **v3.2.89** (recursos `?v=89`), Fase 69 publicada.
-Fase 68 v3.2.88 (dashboard del profesor issue #2 Fase 1) y Fase 69
-v3.2.89 (emoticones en mensajes del alumno, issue #8) publicadas en
-producción el 17 dic 2026.
+Versión en vivo: **v3.2.90** (recursos `?v=90`), Fase 70 publicada.
+Dashboard del profesor issue #2 Fases 2+3 integrado y publicado el
+17 dic 2026.
 
 ## Estado reciente
 
@@ -30,7 +29,8 @@ producción el 17 dic 2026.
 - **Fase 67 — v3.2.87 publicada** (17 dic 2026): límite intentos login alumno y aviso al profesor al tercer fallo (#4).
 - **Fase 68 — v3.2.88 publicada** (17 dic 2026): dashboard del profesor, issue #2 Fase 1 del desarrollador B (rama `feature/issue-2-dashboard-profesor`, commit `e4d37b2`): botón «Tomar asistencia» en la clase actual con grupo/fecha precargados, acciones rápidas diarias antes del resumen y barra fija de guardado en Asistencia con marcados/faltantes.
 - **Fase 69 — v3.2.89 publicada** (17 dic 2026): selector de 64 emoticones estándar en mensaje individual y chat grupal del alumno (#8); se insertan como texto en el cursor, sin imágenes/stickers y sin tocar moderación.
-- Issues abiertos: #1 Expediente, #2 dashboard profesor (Fase 1 publicada; quedan fases 2-5), #3 repo reconstruible y #7 API Android. #8 cerrado con Fase 69; #4 cerrado con Fase 67; #5/#6 cerrados con Fase 64.
+- **Fase 70 — v3.2.90 publicada** (17 dic 2026): dashboard del profesor, issue #2 Fases 2+3 del desarrollador B (commits `17d080c`/`18a048f`) integradas a mano sobre Fase 69: correcciones de confianza (esquemas, contador Alumnos, «Nuevo mensaje», descripción colapsable), «Pendientes de hoy» con conteos reales, menú reagrupado con contadores y asistencia precargada al entrar.
+- Issues abiertos: #1 Expediente, #2 dashboard profesor (Fases 1-3 publicadas; quedan fases 4-5), #3 repo reconstruible (falta verificación en espejo) y #7 API Android. #8 cerrado con Fase 69; #4 cerrado con Fase 67; #5/#6 cerrados con Fase 64.
 - Documentación por fase en [`docs/`](docs/README.md).
 
 ## Qué hace

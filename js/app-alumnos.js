@@ -76,6 +76,30 @@ var aluReactivarId_ = null;
 /* Valor especial de los select de grado: «escribir el grado a mano». */
 var ALU_OTRO_GRADO_ = '__otro__';
 
+/* Issue #2 Fase 2: base del contador superior (total con filtros y
+   dados de baja) para recalcularlo con la búsqueda activa. */
+var aluTotalBase_ = null;
+
+function aluActualizarContador_() {
+  var total = document.getElementById('alu-total');
+  if (!total || !aluTotalBase_) return;
+  var q = aluBusquedaTexto_();
+  var txt;
+  if (q) {
+    var n = aluFiltrados_().length;
+    txt = n + ' resultado(s) para «' + q + '» · de '
+      + aluTotalBase_.total + ' alumno(s) con los filtros';
+  } else {
+    txt = aluTotalBase_.total + ' alumno(s)';
+  }
+  if (aluTotalBase_.baja > 0) {
+    txt += aluTotalBase_.mostrarBaja
+      ? ' · ' + aluTotalBase_.baja + ' de baja'
+      : ' · ' + aluTotalBase_.baja + ' de baja (ocultos)';
+  }
+  total.textContent = txt;
+}
+
 function cargarAlumnos() {
   var cont = document.getElementById('alu-lista');
   var total = document.getElementById('alu-total');
@@ -114,14 +138,14 @@ function cargarAlumnos() {
         llenarSelect_('alu-n-nivel', res.filtros.niveles, 'Elige el nivel', { preservar: true });
         llenarSelect_('alu-c-nivel', res.filtros.niveles, 'Elige el nivel', { preservar: true });
       }
-      if (total) {
-        var txt = res.total + ' alumno(s)';
-        /* Avisar cuántos dados de baja hay con estos filtros, aunque
-           estén ocultos (Fase 17). */
-        var nBaja = Number(res.total_baja || 0);
-        if (nBaja > 0) txt += mostrarBaja ? ' · ' + nBaja + ' de baja' : ' · ' + nBaja + ' de baja (ocultos)';
-        total.textContent = txt;
-      }
+      /* Issue #2 Fase 2: guardar la base para que el contador
+         superior refleje también la búsqueda (aluRenderLista_). */
+      aluTotalBase_ = {
+        total: Number(res.total || 0),
+        baja: Number(res.total_baja || 0),
+        mostrarBaja: mostrarBaja
+      };
+      aluActualizarContador_();
       if (!cont) return;
       aluAlumnos_ = res.alumnos || [];
       aluRenderLista_();
@@ -197,6 +221,7 @@ function aluRenderLista_() {
   if (!cont) return;
   var filtrados = aluFiltrados_();
   var n = filtrados.length;
+  aluActualizarContador_();
   if (!n) {
     var q = aluBusquedaTexto_();
     cont.innerHTML = q

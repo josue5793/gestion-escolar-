@@ -448,6 +448,19 @@ function calLoteGuardar(boton) {
 /* ---------------- Esquemas ---------------- */
 var calEsqFiltrosCargados_ = false;
 
+/* Issue #2 Fase 2: «Guardar esquema» y «Agregar rasgo» solo se
+   activan con nivel elegido (y guardar, solo para master): ningún
+   botón promete una acción que va a fallar por falta de nivel. */
+function calEsqActualizarBotones_() {
+  var selNivel = document.getElementById('cal-e-nivel');
+  var nivel = selNivel ? selNivel.value : '';
+  var esMaster = (typeof sesionEsMaster_ === 'function') ? sesionEsMaster_() : false;
+  var btnGuardar = document.getElementById('cal-e-guardar');
+  if (btnGuardar) btnGuardar.disabled = !esMaster || !nivel;
+  var btnAgregar = document.getElementById('cal-e-agregar');
+  if (btnAgregar) btnAgregar.disabled = !nivel;
+}
+
 function calEsqCargar_() {
   var selNivel = document.getElementById('cal-e-nivel');
   var esMaster = (typeof sesionEsMaster_ === 'function') ? sesionEsMaster_() : false;
@@ -457,8 +470,7 @@ function calEsqCargar_() {
       ? ''
       : '<p class="desc">Solo el usuario master puede cambiar los esquemas. Puedes verlos, pero el botón de guardar está desactivado.</p>';
   }
-  var btnGuardar = document.getElementById('cal-e-guardar');
-  if (btnGuardar) btnGuardar.disabled = !esMaster;
+  calEsqActualizarBotones_();
   if (!calEsqFiltrosCargados_) {
     apiFetch('calificaciones', { params: { accion: 'esquemas' } })
       .then(function(res) {
@@ -476,6 +488,7 @@ function calEsqCargarNivel() {
   var cont = document.getElementById('cal-e-lista');
   var nivel = selNivel ? selNivel.value : '';
   if (cont) cont.innerHTML = '';
+  calEsqActualizarBotones_();
   if (!nivel) return;
   apiFetch('calificaciones', { params: { accion: 'esquemas', nivel: nivel } })
     .then(function(res) {

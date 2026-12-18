@@ -108,7 +108,14 @@ var tarMaeDatos_ = {
 
 /* Cargador de la vista «Tareas» (desde mostrarVista, js/app-core.js). */
 function cargarTareas() {
-  tarMaeMostrarTab_('tareas');
+  /* Issue #2 Fase 3: desde «Pendientes de hoy» se entra directo a
+     «Por calificar» (sessionStorage f2_tar_tab, una sola vez). */
+  var tabPedida = null;
+  try {
+    tabPedida = sessionStorage.getItem('f2_tar_tab');
+    if (tabPedida) sessionStorage.removeItem('f2_tar_tab');
+  } catch (e) { tabPedida = null; }
+  tarMaeMostrarTab_(tabPedida === 'por-calificar' ? 'por-calificar' : 'tareas');
   if (!tarMaeDatos_.filtrosCargados) {
     tarMaeCargarFiltros_();
   }

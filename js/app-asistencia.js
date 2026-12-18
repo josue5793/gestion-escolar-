@@ -32,6 +32,7 @@ var asisTabActual_ = 'tomar';
 var asisAlumnos_ = [];          /* Alumnos de la lista cargada (Tomar). */
 var asisFiltrosCargados_ = false;
 var asisPreSeleccionHecha_ = false;
+var asisPreAlEntrar_ = false; /* Issue #2 Fase 3: precargar clase actual al entrar a la vista. */
 
 /* "yyyy-MM-dd" → "dd/mm/yyyy" (como ausFechaCorta_ en Apps Script). */
 function asisFechaCorta_(f) {
@@ -50,6 +51,10 @@ function asisHoyISO_() {
 
 /* ---------------- Entrada a la vista ---------------- */
 function cargarAsistencia() {
+  /* Issue #2 Fase 3: al ENTRAR a la vista se precarga la clase
+     actual (el selector queda como cambio, no como requisito).
+     Cambiar de pestaña interna no reinicia la selección. */
+  asisPreAlEntrar_ = true;
   asisMostrarTab(asisTabActual_);
 }
 
@@ -113,8 +118,9 @@ function asisInitTomar_() {
          siempre, aunque Asistencia ya se haya visitado. */
       var prePedida = false;
       try { prePedida = !!sessionStorage.getItem('f2_asis_pre'); } catch (e) { prePedida = false; }
-      if (prePedida || !asisPreSeleccionHecha_) {
+      if (prePedida || asisPreAlEntrar_ || !asisPreSeleccionHecha_) {
         asisPreSeleccionHecha_ = true;
+        asisPreAlEntrar_ = false;
         asisPreseleccionarClaseActiva_();
       }
     })
@@ -237,6 +243,10 @@ function asisPreseleccionarClaseActiva_() {
     .then(function(res) {
       var c = res.clase_activa;
       if (!c) return;
+      /* Issue #2 Fase 3: la precarga de la clase actual es de HOY,
+         aunque antes se hubiera consultado otra fecha. */
+      var selFecha = document.getElementById('asis-fecha');
+      if (selFecha) selFecha.value = asisHoyISO_();
       asisAplicarPreSeleccion_(c.nivel, c.grupo);
     })
     .catch(function() { /* Sin clase activa no pasa nada; se elige a mano. */ });
