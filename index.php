@@ -884,32 +884,23 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     </div>
     <a class="nav-btn nav-inicio nav-activo" id="nav-btn-inicio" href="#inicio"><i class="bi bi-house-door-fill"></i> Inicio</a>
     <hr class="nav-divisor">
-    <p class="nav-seccion" id="nav-sec-hoy">Hoy</p>
+    <p class="nav-seccion" id="nav-sec-hoy">Mi clase</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-hoy">
       <a class="nav-btn" id="nav-btn-ahora" href="#ahora"><i class="bi bi-clock-fill"></i> Ahora</a>
       <a class="nav-btn" id="nav-btn-asistencia" href="#asistencia"><i class="bi bi-clipboard-check-fill"></i> Asistencia</a>
       <a class="nav-btn" id="nav-btn-observaciones" href="#observaciones"><i class="bi bi-chat-left-text-fill"></i> Observaciones</a>
       <a class="nav-btn" id="nav-btn-horarios" href="#horarios"><i class="bi bi-calendar-week-fill"></i> Horarios</a>
     </div>
-    <p class="nav-seccion" id="nav-sec-alumnos">Alumnos</p>
+    <p class="nav-seccion" id="nav-sec-alumnos">Mis alumnos</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-alumnos">
       <a class="nav-btn" id="nav-btn-alumnos" href="#alumnos"><i class="bi bi-people-fill"></i> Alumnos</a>
       <a class="nav-btn" id="nav-btn-calificaciones" href="#calificaciones"><i class="bi bi-journal-check"></i> Calificaciones</a>
       <!-- Fase 39: zona de tareas (crear tareas, ver entregas, calificar). -->
-      <a class="nav-btn" id="nav-btn-tareas" href="#tareas"><i class="bi bi-list-task"></i> Tareas</a>
-      <a class="nav-btn" id="nav-btn-reporte" href="#reporte"><i class="bi bi-file-earmark-text-fill"></i> Reportes</a>
-      <!-- Fase 22: cuentas de acceso de los alumnos (antes en
-           Configuración → «Cuentas de alumnos»). -->
-      <a class="nav-btn" id="nav-btn-administrar-alumnos" href="#administrar-alumnos"><i class="bi bi-person-badge-fill"></i> Administrar alumnos</a>
+      <a class="nav-btn" id="nav-btn-tareas" href="#tareas"><i class="bi bi-list-task"></i> Tareas <span class="nav-contador" id="nav-contador-tareas" hidden>0</span></a>
       <!-- Fase 29: bandeja de mensajes (Recibidos, Enviados,
            Supervisión y Nuevo mensaje). -->
-      <a class="nav-btn" id="nav-btn-mensajes" href="#mensajes"><i class="bi bi-envelope-fill"></i> Mensajes</a>
-      <!-- Fase 32: promoción de ciclo (de grado y de nivel al acabar
-           el ciclo o el semestre, por grupo). -->
-      <a class="nav-btn" id="nav-btn-promocion" href="#promocion"><i class="bi bi-arrow-up-circle-fill"></i> Promoción</a>
-      <!-- Fase 63: bóvedas de alumnos, solo usuario josuehl2 (el
-           servidor lo exige y pide reautenticación). -->
-      <a class="nav-btn" id="nav-btn-bovedas-alumnos" href="#bovedas-alumnos" style="display:none;"><i class="bi bi-safe2-fill"></i> Bóvedas de alumnos</a>
+      <a class="nav-btn" id="nav-btn-mensajes" href="#mensajes"><i class="bi bi-envelope-fill"></i> Mensajes <span class="nav-contador" id="nav-contador-mensajes" hidden>0</span></a>
+      <a class="nav-btn" id="nav-btn-reporte" href="#reporte"><i class="bi bi-file-earmark-text-fill"></i> Reportes</a>
     </div>
     <p class="nav-seccion" id="nav-sec-planeacion">Planeación y evaluación</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-planeacion">
@@ -919,6 +910,16 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
     </div>
     <p class="nav-seccion" id="nav-sec-sistema">Sistema</p>
     <div class="nav-grupo" role="group" aria-labelledby="nav-sec-sistema">
+      <!-- Issue #2 Fase 3: lo administrativo baja a Sistema, menos prominente (sin cambiar permisos). -->
+      <!-- Fase 22: cuentas de acceso de los alumnos (antes en
+           Configuración → «Cuentas de alumnos»). -->
+      <a class="nav-btn" id="nav-btn-administrar-alumnos" href="#administrar-alumnos"><i class="bi bi-person-badge-fill"></i> Administrar alumnos</a>
+      <!-- Fase 32: promoción de ciclo (de grado y de nivel al acabar
+           el ciclo o el semestre, por grupo). -->
+      <a class="nav-btn" id="nav-btn-promocion" href="#promocion"><i class="bi bi-arrow-up-circle-fill"></i> Promoción</a>
+      <!-- Fase 63: bóvedas de alumnos, solo usuario josuehl2 (el
+           servidor lo exige y pide reautenticación). -->
+      <a class="nav-btn" id="nav-btn-bovedas-alumnos" href="#bovedas-alumnos" style="display:none;"><i class="bi bi-safe2-fill"></i> Bóvedas de alumnos</a>
       <a class="nav-btn" id="nav-btn-configuracion" href="#configuracion"><i class="bi bi-gear-fill"></i> Configuración</a>
     </div>
   </nav>
@@ -965,6 +966,15 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         <!-- Etapa del ciclo (la llena inicioCargarEtapa_ en app-inicio.js;
              reutiliza la clase .rel-etapa de la Fase 8). -->
         <div class="card rel-etapa dash-ciclo-card" id="rel-etapa-inicio"><p class="desc">Cargando etapa…</p></div>
+      </div>
+
+      <!-- Issue #2 Fase 3: Pendientes de hoy. Conteos reales de
+           api/inicio.php (pendientes) y avisos del calendario; cada
+           renglón lleva a su acción en 1 clic. Lo llena
+           inicioMostrarPendientes_ en js/app-inicio.js. -->
+      <h2 class="zona-titulo">Pendientes de hoy</h2>
+      <div class="card dash-pendientes" id="dash-pendientes">
+        <p class="desc">Cargando pendientes…</p>
       </div>
 
       <!-- Fila 2 (issue #2 Fase 1): acciones rápidas de uso diario.

@@ -57,6 +57,122 @@ function inicioTomarAsistencia_() {
   location.hash = '#asistencia';
 }
 
+/* Issue #2 Fase 3 — Pendientes de hoy y contadores del menú.
+   Conteos reales de api/inicio.php (pendientes); avisos = próximo
+   evento del calendario (acción `proximos` ya existente). Solo
+   conteos y accesos: sin contenidos de mensajes ni datos personales.
+   Cada renglón lleva a su acción en 1 clic. */
+function inicioContadorMenu_(id, n) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (n == null || !(n > 0)) { el.hidden = true; el.textContent = '0'; return; }
+  el.hidden = false;
+  el.textContent = n > 99 ? '99+' : String(n);
+}
+
+/* Asistencia de un grupo pendiente: misma precarga que el botón de
+   la clase actual (sessionStorage f2_asis_pre). */
+function inicioPendienteAsistencia_(nivel, grupo) {
+  try {
+    sessionStorage.setItem('f2_asis_pre', JSON.stringify({
+      nivel: nivel, grupo: grupo, fecha: inicioHoyISO_()
+    }));
+  } catch (e) { /* Sin sessionStorage, Asistencia preselecciona sola. */ }
+  location.hash = '#asistencia';
+}
+
+/* Tareas directo a «Por calificar» (lo lee cargarTareas). */
+function inicioPendienteTareas_() {
+  try { sessionStorage.setItem('f2_tar_tab', 'por-calificar'); } catch (e) {}
+  location.hash = '#tareas';
+}
+
+/* Mensajes directo a Recibidos, donde están los sin leer. */
+function inicioPendienteMensajes_() {
+  if (typeof msgMaeDatos_ !== 'undefined') msgMaeDatos_.pestana = 'recibidos';
+  location.hash = '#mensajes';
+}
+
+function inicioFilaPendiente_(icono, titulo, detalle, onclick) {
+  return '<button type="button" class="dash-pendiente-fila" onclick="' + onclick + '">'
+    + '<span class="dash-pendiente-punto" aria-hidden="true"></span>'
+    + '<i class="bi ' + icono + '" aria-hidden="true"></i>'
+    + '<span class="dash-pendiente-texto"><strong>' + escaparHtml(titulo) + '</strong>'
+    + '<span class="desc">' + escaparHtml(detalle) + '</span></span>'
+    + '<i class="bi bi-arrow-right" aria-hidden="true"></i></button>';
+}
+
+function inicioMostrarPendientes_(pendientes) {
+  var el = document.getElementById('dash-pendientes');
+  var p = pendientes || {};
+  inicioContadorMenu_('nav-contador-tareas', p.tareas_por_calificar);
+  inicioContadorMenu_('nav-contador-mensajes', p.mensajes_sin_leer);
+  if (!el) return;
+  var html = '';
+  var hayPendiente = false;
+
+  /* Asistencia sin tomar: un renglón por grupo ya iniciado hoy. */
+  if (p.asistencia_grupos == null) {
+    html += '<p class="desc">Asistencia de hoy: sin datos.</p>';
+  } else if (p.asistencia_grupos.length) {
+    hayPendiente = true;
+    p.asistencia_grupos.forEach(function(g) {
+      html += inicioFilaPendiente_('bi-clipboard-check',
+        'Asistencia sin tomar · ' + g.nivel + ' ' + g.grupo,
+        'Clase de ' + g.inicio + '–' + g.fin + ' · tocar para tomarla',
+        "inicioPendienteAsistencia_('" + String(g.nivel).replace(/'/g, "\\'")
+          + "','" + String(g.grupo).replace(/'/g, "\\'") + "')");
+    });
+  }
+
+  if (p.tareas_por_calificar == null) {
+    html += '<p class="desc">Tareas por calificar: sin datos.</p>';
+  } else if (p.tareas_por_calificar > 0) {
+    hayPendiente = true;
+    html += inicioFilaPendiente_('bi-list-task', 'Tareas por calificar',
+      p.tareas_por_calificar + (p.tareas_por_calificar === 1 ? ' entrega' : ' entregas')
+        + ' · tocar para calificar',
+      'inicioPendienteTareas_()');
+  }
+
+  if (p.mensajes_sin_leer == null) {
+    html += '<p class="desc">Mensajes sin leer: sin datos.</p>';
+  } else if (p.mensajes_sin_leer > 0) {
+    hayPendiente = true;
+    html += inicioFilaPendiente_('bi-envelope-fill', 'Mensajes sin leer',
+      p.mensajes_sin_leer + (p.mensajes_sin_leer === 1 ? ' mensaje' : ' mensajes')
+        + ' · tocar para leerlos',
+      'inicioPendienteMensajes_()');
+  }
+
+  if (!hayPendiente && p.asistencia_grupos != null
+      && p.tareas_por_calificar != null && p.mensajes_sin_leer != null) {
+    html = '<p class="dash-pendientes-ok"><i class="bi bi-check-circle-fill"></i> '
+      + 'Todo al día: sin asistencia, tareas ni mensajes pendientes.</p>' + html;
+  }
+  /* Avisos: próximo evento del calendario, en su propio renglón. */
+  html += '<div id="dash-pendientes-avisos"><p class="desc">Cargando avisos…</p></div>';
+  el.innerHTML = html;
+
+  apiFetch('calendario', { params: { accion: 'proximos', limite: 1 } })
+    .then(function(res) {
+      var av = document.getElementById('dash-pendientes-avisos');
+      if (!av) return;
+      var evs = res.proximos || [];
+      if (!evs.length) {
+        av.innerHTML = '<p class="desc">Avisos: sin eventos próximos en el calendario.</p>';
+        return;
+      }
+      av.innerHTML = inicioFilaPendiente_('bi-bell-fill', 'Avisos',
+        inicioFechaCorta_(evs[0].inicio) + ' · ' + (evs[0].titulo || ''),
+        "location.hash='#calendario'");
+    })
+    .catch(function() {
+      var av = document.getElementById('dash-pendientes-avisos');
+      if (av) av.innerHTML = '<p class="desc">Avisos: sin datos.</p>';
+    });
+}
+
 /* Fecha de hoy en ISO (aaaa-mm-dd), como asisHoyISO_() en
    app-asistencia.js, para pedir el reporte diario de hoy. */
 function inicioHoyISO_() {
@@ -247,6 +363,7 @@ function cargarInicio() {
       }
       inicioMostrarAgenda_(res);
       inicioMostrarBotonAsistencia_(res.clase_activa);
+      inicioMostrarPendientes_(res.pendientes);
 
       /* Estado del sistema (MySQL). */
       var chipA = document.getElementById('estado-alumnos');
@@ -284,6 +401,8 @@ function cargarInicio() {
       var agenda = document.getElementById('dash-agenda');
       if (agenda) agenda.innerHTML = '<li class="desc">No se pudo cargar la agenda de hoy.</li>';
       inicioMostrarBotonAsistencia_(null);
+      var pend = document.getElementById('dash-pendientes');
+      if (pend) pend.innerHTML = '<p class="desc">Pendientes de hoy: sin datos.</p>';
     });
 }
 

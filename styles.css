@@ -3968,3 +3968,14 @@ button.asis-barra-boton{width:auto;min-height:48px;padding:12px 22px;margin:0 0 
   .asis-barra-guardar{bottom:8px}
   button.asis-barra-boton{width:100%;margin-left:0}
 }
+
+/* Issue #2 Fase 3: Pendientes de hoy y contadores del menú.
+   Colores CEV existentes; filas grandes para celular en clase. */
+.dash-pendientes{padding:8px 14px}
+button.dash-pendiente-fila{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 4px;margin:0;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+button.dash-pendiente-fila:last-child{border-bottom:0}
+.dash-pendiente-punto{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.dash-pendiente-texto{flex:1;display:flex;flex-direction:column;gap:2px}
+.dash-pendientes-ok{margin:8px 0;font-weight:700;color:var(--accent-dark)}
+.nav-contador{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;line-height:1.5}
+.menu-navegacion a.nav-btn{display:flex;align-items:center}

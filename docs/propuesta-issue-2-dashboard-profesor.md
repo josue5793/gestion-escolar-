@@ -4,7 +4,10 @@
 La **Fase 1** se construyó en esta rama y Josué la llevó a
 producción. La **Fase 2** (correcciones de confianza, rápidos 4-6)
 quedó construida en esta misma rama el 17 de diciembre de 2026
-esperando su revisión y publicación; las fases 3-5 siguen sin
+esperando su revisión y publicación. La **Fase 3** (Pendientes de
+hoy, menú reagrupado con contadores y asistencia precargada al
+entrar) quedó construida en esta misma rama el 17 de diciembre de
+2026 esperando su revisión y publicación; las fases 4-5 siguen sin
 construir. Nota: «Pendientes de hoy» es la Fase 3 de esta propuesta,
 no la Fase 2. En Horarios, Editar/Eliminar y el CRUD ya se ocultaban
 a usuarios no master en el código (en la prueba en vivo se vieron
