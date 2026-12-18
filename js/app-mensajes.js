@@ -139,6 +139,113 @@
 
 /* ---------------- Utilidades compartidas ---------------- */
 var MSG_MAX_TEXTO = 2000;
+
+/* Fase 69 (issue #8): selector de emoticones estándar del alumno.
+   Son caracteres Unicode dentro del mismo texto del mensaje: no hay
+   imágenes, stickers, adjuntos ni endpoints nuevos. Por eso el
+   destinatario, el docente y Supervisión los ven igual y la
+   moderación existente revisa el mensaje completo sin cambios. */
+var MSG_EMOTICONES_ = [
+  ['Caritas', [
+    ['😀','sonrisa'],['😁','sonrisa amplia'],['😂','risa'],['🤣','carcajada'],
+    ['😊','contento'],['😍','encantado'],['😘','beso'],['😎','con lentes de sol'],
+    ['🤔','pensando'],['😐','neutral'],['😴','con sueño'],['😢','triste'],
+    ['😭','llorando'],['😱','sorprendido'],['🥳','celebrando'],['🤗','abrazo']
+  ]],
+  ['Gestos y corazón', [
+    ['👍','bien'],['👏','aplausos'],['🙌','manos arriba'],['🙏','por favor o gracias'],
+    ['💪','fuerza'],['👋','hola'],['✌️','paz'],['🤝','acuerdo'],
+    ['❤️','corazón'],['💙','corazón azul'],['💚','corazón verde'],['⭐','estrella'],
+    ['✨','brillos'],['🎉','fiesta'],['🎈','globo'],['🏆','trofeo']
+  ]],
+  ['Escuela', [
+    ['📚','libros'],['📖','libro abierto'],['✏️','lápiz'],['📝','nota'],
+    ['🎒','mochila'],['💻','computadora'],['🔬','ciencia'],['🎨','arte'],
+    ['🎵','música'],['⚽','futbol'],['🏀','basquetbol'],['🧠','idea'],
+    ['💡','idea brillante'],['✅','correcto'],['📌','importante'],['⏰','hora']
+  ]],
+  ['Naturaleza y más', [
+    ['☀️','sol'],['🌈','arcoíris'],['🌸','flor'],['🌳','árbol'],
+    ['🐶','perro'],['🐱','gato'],['🦋','mariposa'],['🍎','manzana'],
+    ['🍕','pizza'],['🎂','pastel'],['🚀','cohete'],['🌎','mundo'],
+    ['🔥','fuego'],['💯','cien'],['👀','mirando'],['🫶','corazón con manos']
+  ]]
+];
+var msgEmojiEscuchas_ = false;
+
+function msgEmojiPanelId_(textoId) {
+  return textoId === 'msg-chat-texto' ? 'msg-chat-emoji-panel' : 'msg-alu-emoji-panel';
+}
+function msgEmojiBotonId_(textoId) {
+  return textoId === 'msg-chat-texto' ? 'msg-chat-emoji-boton' : 'msg-alu-emoji-boton';
+}
+function msgEmojiCerrarTodos_(exceptoId) {
+  ['msg-alu-texto', 'msg-chat-texto'].forEach(function(textoId) {
+    if (textoId === exceptoId) return;
+    var panel = document.getElementById(msgEmojiPanelId_(textoId));
+    var boton = document.getElementById(msgEmojiBotonId_(textoId));
+    if (panel) panel.hidden = true;
+    if (boton) boton.setAttribute('aria-expanded', 'false');
+  });
+}
+function msgEmojiPintar_(textoId, panel) {
+  if (!panel || panel.getAttribute('data-listo') === '1') return;
+  var html = '';
+  MSG_EMOTICONES_.forEach(function(grupo) {
+    html += '<p class="msg-emoji-grupo">' + escaparHtml(grupo[0]) + '</p><div class="msg-emoji-rejilla">';
+    grupo[1].forEach(function(item) {
+      html += '<button type="button" class="msg-emoji-opcion" title="' + escaparHtml(item[1])
+        + '" aria-label="Insertar emoticono: ' + escaparHtml(item[1]) + '" onclick="msgEmojiInsertar_(\''
+        + textoId + '\', \'' + item[0] + '\')">' + item[0] + '</button>';
+    });
+    html += '</div>';
+  });
+  panel.innerHTML = html;
+  panel.setAttribute('data-listo', '1');
+}
+function msgEmojiAlternar_(textoId, boton) {
+  var texto = document.getElementById(textoId);
+  var panel = document.getElementById(msgEmojiPanelId_(textoId));
+  if (!texto || !panel || texto.disabled) return;
+  var abrir = panel.hidden;
+  msgEmojiCerrarTodos_(textoId);
+  if (abrir) msgEmojiPintar_(textoId, panel);
+  panel.hidden = !abrir;
+  if (boton) boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (!msgEmojiEscuchas_) {
+    msgEmojiEscuchas_ = true;
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest || !e.target.closest('.msg-emoji-barra, .msg-emoji-panel')) {
+        msgEmojiCerrarTodos_('');
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') msgEmojiCerrarTodos_('');
+    });
+  }
+}
+function msgEmojiInsertar_(textoId, emoticono) {
+  var texto = document.getElementById(textoId);
+  if (!texto || texto.disabled) return;
+  var inicio = typeof texto.selectionStart === 'number' ? texto.selectionStart : texto.value.length;
+  var fin = typeof texto.selectionEnd === 'number' ? texto.selectionEnd : inicio;
+  var nuevo = texto.value.slice(0, inicio) + emoticono + texto.value.slice(fin);
+  if (nuevo.length > MSG_MAX_TEXTO) {
+    showToast('Ya no cabe otro emoticono: el mensaje llegó al máximo de ' + MSG_MAX_TEXTO + ' caracteres.', 'error');
+    return;
+  }
+  texto.value = nuevo;
+  var cursor = inicio + emoticono.length;
+  texto.focus();
+  if (texto.setSelectionRange) texto.setSelectionRange(cursor, cursor);
+  if (textoId === 'msg-chat-texto') msgChatContarTexto_();
+  else msgAluContarTexto_();
+}
+function msgEmojiSincronizar_(textoId, deshabilitado) {
+  var boton = document.getElementById(msgEmojiBotonId_(textoId));
+  if (boton) boton.disabled = !!deshabilitado;
+  if (deshabilitado) msgEmojiCerrarTodos_('');
+}
 var MSG_MESES_ = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /* «2026-12-09 16:30:00» → «9 dic 2026, 16:30». */
@@ -672,6 +779,7 @@ function msgAluAbrirRedactar_(paraTipo, paraId, paraNombre) {
   msgAluPintarAdjunto_();
   var texto = document.getElementById('msg-alu-texto');
   if (texto) texto.value = '';
+  msgEmojiCerrarTodos_('');
   msgAluContarTexto_();
   msgAluLlenarPara_(paraTipo && paraId ? paraTipo + ':' + paraId : null, paraNombre);
   var picker = document.getElementById('msg-alu-adjuntos-lista');
@@ -907,6 +1015,7 @@ function msgAluEstadoBloqueo_() {
         : (vac && vac.activa ? vac.mensaje + ' En vacaciones no puedes enviar mensajes a compañeros; sí puedes leer y escribir a tu maestro.' : '');
     }
     if (texto) texto.disabled = bloqueado;
+    msgEmojiSincronizar_('msg-alu-texto', bloqueado);
     if (para) {
       para.disabled = bloqueado;
       /* En vacaciones se deshabilitan solo compañeros; maestro sigue. */
@@ -960,6 +1069,7 @@ function msgChatSalir_() {
     clearInterval(msgChatDatos_.temporizador);
     msgChatDatos_.temporizador = null;
   }
+  msgEmojiCerrarTodos_('');
   if (!msgChatDatos_.abierto) return;
   msgChatDatos_.abierto = false;
   aluFetch_('chat_salir', {
@@ -1056,6 +1166,7 @@ function msgChatRender_() {
       : (vacActiva ? msgChatDatos_.vacaciones.mensaje + ' Puedes seguir leyendo el chat y escribir a tu maestro en Mensajes.' : '');
   }
   if (texto) texto.disabled = msgChatDatos_.bloqueado || vacActiva;
+  msgEmojiSincronizar_('msg-chat-texto', msgChatDatos_.bloqueado || vacActiva);
   if (enviar) enviar.disabled = msgChatDatos_.bloqueado || vacActiva;
 }
 

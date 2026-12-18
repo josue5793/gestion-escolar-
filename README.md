@@ -4,7 +4,10 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión en vivo: **v3.2.87** (recursos `?v=87`), Fase 67 publicada.
+Versión en vivo: **v3.2.89** (recursos `?v=89`), Fase 69 publicada.
+Fase 68 v3.2.88 (dashboard del profesor issue #2 Fase 1) y Fase 69
+v3.2.89 (emoticones en mensajes del alumno, issue #8) publicadas en
+producción el 17 dic 2026.
 
 ## Estado reciente
 
@@ -25,7 +28,9 @@ Versión en vivo: **v3.2.87** (recursos `?v=87`), Fase 67 publicada.
 - **Fase 65 — v3.2.85 publicada** (17 dic 2026): bloque institucional discreto en login con eslogan, niveles Guardería a Bachillerato, dirección, teléfono y enlace Facebook CEV; sin correo personal. Misión/Visión se mantiene.
 - **Fase 66 — v3.2.86 publicada** (17 dic 2026): login como página de escuela, información institucional a la izquierda y acceso a la derecha en escritorio; móvil apilado con información breve arriba, login después y Misión/Visión al final. Eslogan corregido: «Por que tus hijos merecen lo mejor».
 - **Fase 67 — v3.2.87 publicada** (17 dic 2026): límite intentos login alumno y aviso al profesor al tercer fallo (#4).
-- Issues abiertos: #1 Expediente, #2 dashboard profesor, #3 repo reconstruible y #7 API Android. #4 cerrado con Fase 67; #5/#6 cerrados con Fase 64.
+- **Fase 68 — v3.2.88 publicada** (17 dic 2026): dashboard del profesor, issue #2 Fase 1 del desarrollador B (rama `feature/issue-2-dashboard-profesor`, commit `e4d37b2`): botón «Tomar asistencia» en la clase actual con grupo/fecha precargados, acciones rápidas diarias antes del resumen y barra fija de guardado en Asistencia con marcados/faltantes.
+- **Fase 69 — v3.2.89 publicada** (17 dic 2026): selector de 64 emoticones estándar en mensaje individual y chat grupal del alumno (#8); se insertan como texto en el cursor, sin imágenes/stickers y sin tocar moderación.
+- Issues abiertos: #1 Expediente, #2 dashboard profesor (Fase 1 publicada; quedan fases 2-5), #3 repo reconstruible y #7 API Android. #8 cerrado con Fase 69; #4 cerrado con Fase 67; #5/#6 cerrados con Fase 64.
 - Documentación por fase en [`docs/`](docs/README.md).
 
 ## Qué hace

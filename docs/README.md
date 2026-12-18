@@ -21,6 +21,8 @@
 
 - **v3.2.84 — Fase 64 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), vista previa sin correo/usuario, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos. Issues #5 y #6 cerrados.
 
+- **v3.2.89 — Fase 69 publicada** (17 dic 2026): emoticones estándar en mensajes del alumno, issue #8; texto Unicode, sin imágenes/stickers ni cambios de moderación.
+- **v3.2.88 — Fase 68 publicada** (17 dic 2026): dashboard del profesor issue #2 Fase 1 (desarrollador B, commit `e4d37b2`): Inicio útil con asistencia en 1 clic y barra fija de guardado.
 - **v3.2.87 — Fase 67 publicada** (17 dic 2026): límite intentos login alumno + aviso profesor al tercer fallo (#4 cerrado).
 - **v3.2.86 — Fase 66 publicada** (17 dic 2026): rediseño del login como página de escuela (información izquierda, acceso derecha; móvil apilado), con eslogan corregido «Por que tus hijos merecen lo mejor».
 
@@ -33,6 +35,9 @@
   política de vacaciones, horario ilustrativo y pruebas.
 - [Fase 62 — Vacaciones y horario ilustrativo](fase-62-vacaciones-horario.md)
   — qué se construyó, archivos, pruebas y publicación.
+- [Fase 69 — Emoticones en mensajes del alumno, issue #8](fase-69-emoticones.md)
+- [Fase 68 — Dashboard del profesor, issue #2 Fase 1](fase-68-dashboard-profesor.md)
+- [Propuesta issue #2 — Dashboard del profesor](propuesta-issue-2-dashboard-profesor.md)
 - [Fase 67 — Límite intentos login alumno](fase-67-login-intentos.md)
 - [Fase 66 — Login página de escuela](fase-66-login-escuela.md)
 - [Fase 65 — Login institucional Facebook CEV](fase-65-login-facebook.md)
@@ -49,8 +54,8 @@
   mensajes, horario, documentos, línea de tiempo, PDF). La bóveda solo
   mostraría conteos, nunca secretos. Primero planeación y diseño.
 - [#2 Analizar y optimizar el dashboard del profesor](https://github.com/josue5793/gestion-escolar-/issues/2)
-  — auditoría por zonas de la interfaz, lista priorizada de mejoras y
-  propuesta visual antes de construir.
+  — Fase 1 publicada como Fase 68 v3.2.88; quedan las fases 2-5 de
+  la propuesta.
 
 ## Reglas de esta carpeta
 

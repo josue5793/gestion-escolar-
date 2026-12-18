@@ -3954,3 +3954,37 @@ a:focus-visible,
  .login-institucional{text-align:center;padding:16px}
  .login-institucional-datos{justify-content:center}
 }
+
+/* Fase 68 (issue #2 Fase 1): Inicio útil y barra fija de Asistencia.
+   Colores CEV existentes; acción principal grande para celular. */
+.dash-clase-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+button.dash-tomar-asistencia{width:auto;min-height:48px;padding:12px 20px;font-size:16px;margin-top:0}
+.asis-barra-guardar{position:sticky;bottom:12px;z-index:60;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg)}
+.asis-barra-resumen{font-weight:700;color:var(--ink)}
+button.asis-barra-boton{width:auto;min-height:48px;padding:12px 22px;margin:0 0 0 auto}
+@media (max-width:640px){
+  .dash-clase-acciones{align-items:stretch;flex-direction:column;gap:8px}
+  button.dash-tomar-asistencia{width:100%}
+  .asis-barra-guardar{bottom:8px}
+  button.asis-barra-boton{width:100%;margin-left:0}
+}
+
+
+/* Fase 69 (issue #8): selector de emoticones del alumno.
+   Panel en flujo (no flotante) para celular y PC; botones táctiles. */
+.msg-emoji-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+button.msg-emoji-boton{width:auto;min-height:44px;padding:9px 16px;margin:0;font-size:15px}
+.msg-emoji-barra .desc{margin:0}
+.msg-emoji-contador{margin-left:auto!important;font-variant-numeric:tabular-nums}
+.msg-emoji-panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--card);max-height:min(52vh,430px);overflow-y:auto;overscroll-behavior:contain}
+.msg-emoji-grupo{margin:12px 0 6px;font-weight:800;color:var(--ink)}
+.msg-emoji-grupo:first-child{margin-top:0}
+.msg-emoji-rejilla{display:grid;grid-template-columns:repeat(8,minmax(44px,1fr));gap:6px}
+button.msg-emoji-opcion{width:100%;min-width:44px;min-height:44px;margin:0;padding:6px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:24px;line-height:1;cursor:pointer}
+button.msg-emoji-opcion:hover,button.msg-emoji-opcion:focus-visible{background:#EEF4FF;border-color:#B9CCF2;outline:none}
+button.msg-emoji-boton:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:640px){
+  .msg-emoji-rejilla{grid-template-columns:repeat(6,minmax(44px,1fr))}
+  .msg-emoji-panel{max-height:46vh;padding:10px}
+  button.msg-emoji-opcion{font-size:23px}
+}

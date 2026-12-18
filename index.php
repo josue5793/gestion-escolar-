@@ -285,9 +285,11 @@
    (recursos en 85, versión completa v3.2.85), sin correo personal.
    Fase 66: login como página de escuela, información a la izquierda
    y acceso a la derecha (recursos en 86, versión v3.2.86).
-   Fase 67: límite intentos login alumno + aviso profesor (recursos 87, v3.2.87). */
+   Fase 67: límite intentos login alumno + aviso profesor (recursos 87, v3.2.87).
+   Fase 68: dashboard profesor, Inicio útil issue #2 Fase 1 (recursos 88, v3.2.88).
+   Fase 69: emoticones estándar en mensajes del alumno, issue #8 (recursos 89, v3.2.89). */
 $VERSION_SITIO = 'v3.2';
-$VERSION_RECURSOS = 87;
+$VERSION_RECURSOS = 89;
 $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 ?>
 <!DOCTYPE html>
@@ -300,7 +302,7 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="styles.css?v=87">
+  <link rel="stylesheet" href="styles.css?v=89">
 </head>
 <body>
 <!-- Pantalla de login (control de acceso). Se muestra antes que la app;
@@ -678,7 +680,12 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
                 <div class="alu-campo">
                   <label for="msg-alu-texto">Mensaje</label>
                   <textarea id="msg-alu-texto" rows="5" maxlength="2000" placeholder="Escribe tu mensaje…" oninput="msgAluContarTexto_()"></textarea>
-                  <p class="desc" id="msg-alu-contador">0 / 2000</p>
+                  <div class="msg-emoji-barra">
+                    <button type="button" class="btn-alumno-sec msg-emoji-boton" id="msg-alu-emoji-boton" onclick="msgEmojiAlternar_('msg-alu-texto', this)" aria-expanded="false" aria-controls="msg-alu-emoji-panel">😊 Emoticones</button>
+                    <span class="desc">Se envían como texto, sin imágenes.</span>
+                    <span class="desc msg-emoji-contador" id="msg-alu-contador">0 / 2000</span>
+                  </div>
+                  <div class="msg-emoji-panel" id="msg-alu-emoji-panel" role="group" aria-label="Emoticones para tu mensaje" hidden></div>
                 </div>
                 <div class="msg-adjuntar">
                   <button type="button" class="btn-alumno-sec" onclick="msgAluElegirAdjunto_()"><i class="bi bi-paperclip"></i> Adjuntar de Mi nube</button>
@@ -715,7 +722,12 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <div class="alu-campo">
             <label for="msg-chat-texto">Mensaje</label>
             <textarea id="msg-chat-texto" rows="3" maxlength="2000" placeholder="Escribe tu mensaje… 😊" oninput="msgChatContarTexto_()"></textarea>
-            <p class="desc" id="msg-chat-contador">0 / 2000</p>
+            <div class="msg-emoji-barra">
+              <button type="button" class="btn-alumno-sec msg-emoji-boton" id="msg-chat-emoji-boton" onclick="msgEmojiAlternar_('msg-chat-texto', this)" aria-expanded="false" aria-controls="msg-chat-emoji-panel">😊 Emoticones</button>
+              <span class="desc">Se envían como texto, sin imágenes.</span>
+              <span class="desc msg-emoji-contador" id="msg-chat-contador">0 / 2000</span>
+            </div>
+            <div class="msg-emoji-panel" id="msg-chat-emoji-panel" role="group" aria-label="Emoticones para el chat grupal" hidden></div>
           </div>
           <div class="msg-lectura-acciones">
             <button type="button" class="btn-alumno" id="msg-chat-enviar" onclick="msgChatEnviar_()">Enviar</button>
@@ -953,7 +965,13 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <div class="rel-inicio-clase-wrap">
             <div class="rel-inicio-clase" id="rel-clase-inicio">Cargando horarios…</div>
             <ul class="dash-agenda" id="dash-agenda"><li class="desc">Cargando agenda…</li></ul>
-            <a class="dash-accion" href="#ahora">Ver en Ahora <i class="bi bi-arrow-right"></i></a>
+            <!-- Fase 68 (issue #2 Fase 1): acción principal de la clase actual.
+                 Lo muestra inicioMostrarBotonAsistencia_ (app-inicio.js)
+                 solo cuando hay clase activa; precarga grupo y fecha. -->
+            <div class="dash-clase-acciones">
+              <button type="button" class="btn-primary dash-tomar-asistencia" id="inicio-tomar-asistencia" style="display:none" onclick="inicioTomarAsistencia_()"><i class="bi bi-clipboard-check"></i> Tomar asistencia</button>
+              <a class="dash-accion" href="#ahora">Ver en Ahora <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
         <!-- Etapa del ciclo (la llena inicioCargarEtapa_ en app-inicio.js;
@@ -961,7 +979,40 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
         <div class="card rel-etapa dash-ciclo-card" id="rel-etapa-inicio"><p class="desc">Cargando etapa…</p></div>
       </div>
 
-      <!-- Fila 2: KPIs con datos vivos (los llena inicioCargarKpis_).
+      <!-- Fila 2 (Fase 68, issue #2 Fase 1): acciones rápidas de uso diario.
+           Asistencia, Tareas, Calificaciones y Mensajes; el resumen
+           general baja al final de Inicio. -->
+      <h2 class="zona-titulo">Acciones rápidas</h2>
+      <div class="dashboard-grid dash-acciones">
+        <a class="card dash-accion-rapida" href="#asistencia">
+          <div class="card-icon-wrapper"><i class="bi bi-clipboard-check"></i></div>
+          <h3>Asistencia</h3>
+          <p class="desc">Tomar asistencia, ausentismo y reporte diario</p>
+          <span class="dash-accion">Ir a Asistencia <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#tareas">
+          <div class="card-icon-wrapper"><i class="bi bi-list-task"></i></div>
+          <h3>Tareas</h3>
+          <p class="desc">Crear tareas y calificar entregas</p>
+          <span class="dash-accion">Ir a Tareas <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#calificaciones">
+          <div class="card-icon-wrapper"><i class="bi bi-journal-check"></i></div>
+          <h3>Calificaciones</h3>
+          <p class="desc">Capturar y consultar calificaciones</p>
+          <span class="dash-accion">Ir a Calificaciones <i class="bi bi-arrow-right"></i></span>
+        </a>
+        <a class="card dash-accion-rapida" href="#mensajes">
+          <div class="card-icon-wrapper"><i class="bi bi-envelope-fill"></i></div>
+          <h3>Mensajes</h3>
+          <p class="desc">Chats de grupos y alumnos</p>
+          <span class="dash-accion">Ir a Mensajes <i class="bi bi-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <h2 class="zona-titulo">Resumen del día</h2>
+      <!-- Fila 3 (Fase 68, issue #2 Fase 1): resumen general con KPIs de datos vivos
+           (los llena inicioCargarKpis_), después de lo accionable.
            Cada tarjeta enlaza a su vista. -->
       <div class="dashboard-grid dash-kpis">
         <a class="card dash-kpi" href="#asistencia" id="kpi-asistencia">
@@ -983,35 +1034,6 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <p class="card-eyebrow">Planeaciones</p>
           <div class="dash-kpi-valor">…</div>
           <p class="desc dash-kpi-sub">Cargando…</p>
-        </a>
-      </div>
-
-      <!-- Fila 3: acciones rápidas (una línea cada una). -->
-      <h2 class="zona-titulo">Acciones rápidas</h2>
-      <div class="dashboard-grid dash-acciones">
-        <a class="card dash-accion-rapida" href="#asistencia">
-          <div class="card-icon-wrapper"><i class="bi bi-clipboard-check"></i></div>
-          <h3>Pasar Asistencia</h3>
-          <p class="desc">Registra asistencia del grupo de hoy</p>
-          <span class="dash-accion">Ir a Asistencia <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#observaciones">
-          <div class="card-icon-wrapper"><i class="bi bi-chat-left-text"></i></div>
-          <h3>Registrar Observación</h3>
-          <p class="desc">Conducta o desempeño por alumno</p>
-          <span class="dash-accion">Ir a Observaciones <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#horarios">
-          <div class="card-icon-wrapper"><i class="bi bi-calendar-week"></i></div>
-          <h3>Ver Horarios</h3>
-          <p class="desc">Parrilla semanal de clases</p>
-          <span class="dash-accion">Ir a Horarios <i class="bi bi-arrow-right"></i></span>
-        </a>
-        <a class="card dash-accion-rapida" href="#reporte">
-          <div class="card-icon-wrapper"><i class="bi bi-file-earmark-text"></i></div>
-          <h3>Reporte de Alumnos</h3>
-          <p class="desc">Resumen de calificaciones</p>
-          <span class="dash-accion">Ir a Reportes <i class="bi bi-arrow-right"></i></span>
         </a>
       </div>
 
@@ -1169,7 +1191,12 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
           <button type="button" class="btn-accent btn-auto" onclick="asisMarcarTodos('Ausente')">Todos ausentes</button>
         </div>
         <div id="asis-lista"><p class="desc">Elige el nivel, el grado, el periodo y la fecha para cargar la lista.</p></div>
-        <button type="button" class="btn-primary" onclick="asisGuardar(this)">Guardar asistencia</button>
+        <!-- Fase 68 (issue #2 Fase 1): barra fija con marcados/faltantes y Guardar
+           siempre visible (lo actualiza asisActualizarResumen_). -->
+      <div class="asis-barra-guardar" id="asis-barra-guardar" style="display:none">
+        <span class="asis-barra-resumen" id="asis-barra-resumen" aria-live="polite"></span>
+        <button type="button" class="btn-primary asis-barra-boton" onclick="asisGuardar(this)">Guardar asistencia</button>
+      </div>
         <div id="asis-estado" class="estado-msg"></div>
       </div>
 
@@ -2839,29 +2866,29 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
 
 <!-- Lógica del frente (orden: núcleo, reloj, auth, inicio, alumnos,
      asistencia, observaciones, horarios, ahora, calendario, reporte, calificaciones, exámenes, planeación, configuración, init). -->
-<script src="js/app-core.js?v=87"></script>
-<script src="js/app-reloj.js?v=87"></script>
-<script src="js/app-auth.js?v=87"></script>
-<script src="js/app-busqueda.js?v=87"></script>
-<script src="js/app-inicio.js?v=87"></script>
-<script src="js/app-alumnos.js?v=87"></script>
-<script src="js/app-asistencia.js?v=87"></script>
-<script src="js/app-observaciones.js?v=87"></script>
-<script src="js/app-horarios.js?v=87"></script>
-<script src="js/app-ahora.js?v=87"></script>
-<script src="js/app-calendario.js?v=87"></script>
-<script src="js/app-reporte-alumno.js?v=87"></script>
-<script src="js/app-classroom-sync.js?v=87"></script>
-<script src="js/app-calificaciones.js?v=87"></script>
-<script src="js/app-examenes.js?v=87"></script>
-<script src="js/app-planeacion.js?v=87"></script>
-<script src="js/app-configuracion.js?v=87"></script>
-<script src="js/app-administrar-alumnos.js?v=87"></script>
-<script src="js/app-alumno.js?v=87"></script>
-<script src="js/app-mensajes.js?v=87"></script>
-<script src="js/app-tareas.js?v=87"></script>
-<script src="js/app-promocion.js?v=87"></script>
-<script src="js/app-boveda-alumnos.js?v=87"></script>
-<script src="js/app-init.js?v=87"></script>
+<script src="js/app-core.js?v=89"></script>
+<script src="js/app-reloj.js?v=89"></script>
+<script src="js/app-auth.js?v=89"></script>
+<script src="js/app-busqueda.js?v=89"></script>
+<script src="js/app-inicio.js?v=89"></script>
+<script src="js/app-alumnos.js?v=89"></script>
+<script src="js/app-asistencia.js?v=89"></script>
+<script src="js/app-observaciones.js?v=89"></script>
+<script src="js/app-horarios.js?v=89"></script>
+<script src="js/app-ahora.js?v=89"></script>
+<script src="js/app-calendario.js?v=89"></script>
+<script src="js/app-reporte-alumno.js?v=89"></script>
+<script src="js/app-classroom-sync.js?v=89"></script>
+<script src="js/app-calificaciones.js?v=89"></script>
+<script src="js/app-examenes.js?v=89"></script>
+<script src="js/app-planeacion.js?v=89"></script>
+<script src="js/app-configuracion.js?v=89"></script>
+<script src="js/app-administrar-alumnos.js?v=89"></script>
+<script src="js/app-alumno.js?v=89"></script>
+<script src="js/app-mensajes.js?v=89"></script>
+<script src="js/app-tareas.js?v=89"></script>
+<script src="js/app-promocion.js?v=89"></script>
+<script src="js/app-boveda-alumnos.js?v=89"></script>
+<script src="js/app-init.js?v=89"></script>
 </body>
 </html>
