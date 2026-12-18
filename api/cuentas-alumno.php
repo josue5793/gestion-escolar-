@@ -70,6 +70,15 @@
      momento (en curso/próxima/terminada) y su marca de hoy (Fase 28).
    - subir_foto           (POST multipart): sube SU foto (Fase 28).
    - quitar_foto          (POST): quita SU foto (Fase 28).
+   - mi_cuenta            (GET): datos de SU cuenta para la zona de
+     configuración (issue #5): nombre, nivel, grado, correo, usuario,
+     estado y foto. Solo lectura; nunca el hash. El alumno sale de la
+     sesión, nunca de un parámetro del cliente.
+   - cambiar_contrasena   (POST): {actual, nueva, confirmar} → cambia
+     SU contraseña (base del issue #6, dentro de la zona de
+     configuración del issue #5). Exige la actual, mínimo 6 caracteres
+     y el mismo hash SHA-256 del resto del sistema. En vista previa
+     responde 403, como toda escritura del alumno.
    Con sesión de maestro (exigir_login(), cualquier maestro):
    - listar               (GET): pendientes + cuentas (con datos del
      alumno). Nunca devuelve el hash.
@@ -165,6 +174,33 @@ function alu_asegurar_esquema_($pdo) {
     } catch (Exception $e) {
         /* Si no se puede agregar, se sigue; las consultas con `foto`
            fallarán con error visible. */
+    }
+    alumno_sesion_version_asegurar_($pdo);
+    try {
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS cuentas_alumno_cambio_intentos ('
+            . 'cuenta_id INT UNSIGNED NOT NULL, '
+            . 'intentos INT UNSIGNED NOT NULL DEFAULT 0, '
+            . 'bloqueado_hasta DATETIME NULL, '
+            . 'actualizado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP '
+            . 'ON UPDATE CURRENT_TIMESTAMP, '
+            . 'PRIMARY KEY (cuenta_id)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS cuentas_alumno_audit ('
+            . 'id INT UNSIGNED NOT NULL AUTO_INCREMENT, '
+            . 'alumno_id INT UNSIGNED NOT NULL, '
+            . 'cuenta_id INT UNSIGNED NULL, '
+            . 'actor VARCHAR(30) NOT NULL, '
+            . 'accion VARCHAR(40) NOT NULL, '
+            . 'detalle VARCHAR(120) NULL, '
+            . 'creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, '
+            . 'PRIMARY KEY (id), KEY idx_cuenta_audit_alumno (alumno_id, creado_en)'
+            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+    } catch (Exception $e) {
+        /* Si no se pueden crear, el cambio de contraseña fallará visible. */
     }
     try {
         $cols = $pdo->query('SHOW COLUMNS FROM asistencia LIKE "origen"')->fetchAll();
@@ -414,7 +450,7 @@ if ($accion === 'entrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $stmt = $pdo->prepare(
             'SELECT ca.id, ca.alumno_id, ca.correo, ca.usuario, ca.contrasena_hash,
-                    ca.estado, ca.activo, a.nombre, a.apellidos, a.nivel, a.grado,
+                    ca.estado, ca.activo, ca.sesion_version, a.nombre, a.apellidos, a.nivel, a.grado,
                     a.activo AS alumno_activo
              FROM cuentas_alumno ca
              JOIN alumnos a ON a.id = ca.alumno_id
@@ -443,6 +479,7 @@ if ($accion === 'entrar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['alumno_nombre'] = $c['apellidos'] . ' ' . $c['nombre'];
     $_SESSION['alumno_nivel'] = $c['nivel'];
     $_SESSION['alumno_grado'] = $c['grado'];
+    $_SESSION['alumno_sesion_version'] = (int)($c['sesion_version'] ?? 0);
     responder_json([
         'ok' => true,
         'nombre' => $c['apellidos'] . ' ' . $c['nombre'],
@@ -471,7 +508,8 @@ if ($accion === 'salir' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     sesion_iniciar();
     unset($_SESSION['alumno_id'], $_SESSION['alumno_nombre'],
-          $_SESSION['alumno_nivel'], $_SESSION['alumno_grado']);
+          $_SESSION['alumno_nivel'], $_SESSION['alumno_grado'],
+          $_SESSION['alumno_sesion_version']);
     session_write_close();
     responder_json(['ok' => true]);
 }
@@ -904,6 +942,95 @@ if ($accion === 'quitar_foto' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     responder_json(['ok' => true, 'foto' => null]);
 }
 
+/* ==================== mi_cuenta (GET, sesión de alumno) ==================== */
+/* Fase 64 (#5): datos mínimos de SU cuenta. En vista previa NO se
+   devuelven correo ni usuario. Nunca hash, foto ni fechas internas. */
+if ($accion === 'mi_cuenta' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $s = alu_exigir_();
+    $previa = !empty($s['vista_previa']);
+    try {
+        $alumno = alu_alumno_para_sesion_($pdo, $s);
+        if (!$alumno) responder_error('Tu cuenta ya no está en la lista de alumnos. Pídele a tu maestro que la revise.', 403);
+        $stmt = $pdo->prepare('SELECT correo, usuario, estado, activo FROM cuentas_alumno WHERE alumno_id = :a LIMIT 1');
+        $stmt->execute([':a' => $s['alumno_id']]);
+        $cuenta = $stmt->fetch();
+    } catch (Exception $e) {
+        responder_error('No se pudieron cargar los datos de tu cuenta.', 500);
+    }
+    responder_json([
+        'ok' => true,
+        'nombre_mostrar' => $alumno['nombre'] . ' ' . $alumno['apellidos'],
+        'nivel' => $alumno['nivel'],
+        'grado' => $alumno['grado'],
+        'tiene_cuenta' => $cuenta !== false,
+        'correo' => (!$previa && $cuenta) ? $cuenta['correo'] : null,
+        'usuario' => (!$previa && $cuenta) ? $cuenta['usuario'] : null,
+        'estado' => $cuenta ? $cuenta['estado'] : null,
+        'activo' => $cuenta ? (int)$cuenta['activo'] : null,
+        'vista_previa' => $previa,
+    ]);
+}
+
+/* ==================== cambiar_contrasena (POST, sesión de alumno) ==================== */
+/* Fase 64 (#6): exige actual, limita a 5 fallos/15 min, audita sin
+   secretos e incrementa sesion_version para invalidar otros
+   dispositivos. Esta sesión se regenera y sigue abierta. */
+if ($accion === 'cambiar_contrasena' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $s = alu_exigir_();
+    bloquear_si_vista_previa_('cambiar la contraseña del alumno');
+    $datos = alu_leer_json();
+    $actual = (string)($datos['actual'] ?? '');
+    $nueva = (string)($datos['nueva'] ?? '');
+    $confirmar = (string)($datos['confirmar'] ?? '');
+    if ($actual === '' || $nueva === '' || $confirmar === '') responder_error('Escribe tu contraseña actual y la nueva (dos veces).', 400);
+    if (strlen($nueva) < 6) responder_error('La contraseña nueva debe tener al menos 6 caracteres.', 400);
+    if ($nueva !== $confirmar) responder_error('La contraseña nueva y su confirmación no coinciden.', 400);
+    if ($nueva === $actual) responder_error('La contraseña nueva es igual a la actual. Elige otra.', 400);
+    try {
+        $stmt = $pdo->prepare('SELECT id, contrasena_hash, estado, activo, sesion_version FROM cuentas_alumno WHERE alumno_id = :a LIMIT 1');
+        $stmt->execute([':a' => $s['alumno_id']]);
+        $cuenta = $stmt->fetch();
+        if (!$cuenta) responder_error('Tu cuenta no existe. Pídele a tu maestro que la revise.', 404);
+        if ((string)$cuenta['estado'] !== 'aprobado' || (int)$cuenta['activo'] !== 1) responder_error('Tu cuenta no está activa. Pídele a tu maestro que la revise.', 403);
+        $cuentaId = (int)$cuenta['id'];
+        $stmt = $pdo->prepare('SELECT intentos, bloqueado_hasta, (bloqueado_hasta IS NOT NULL AND bloqueado_hasta > NOW()) AS bloqueado FROM cuentas_alumno_cambio_intentos WHERE cuenta_id = :id LIMIT 1');
+        $stmt->execute([':id' => $cuentaId]);
+        $intentos = $stmt->fetch();
+        if ($intentos && (int)$intentos['bloqueado'] === 1) {
+            responder_error('Demasiados intentos. Espera 15 minutos o pide ayuda a tu maestro.', 429);
+        }
+        if (!hash_equals(strtolower((string)$cuenta['contrasena_hash']), hash('sha256', $actual))) {
+            $fallos = $intentos ? (int)$intentos['intentos'] + 1 : 1;
+            if ($fallos >= 5) {
+                $pdo->prepare('INSERT INTO cuentas_alumno_cambio_intentos (cuenta_id, intentos, bloqueado_hasta) VALUES (:id, 0, DATE_ADD(NOW(), INTERVAL 15 MINUTE)) ON DUPLICATE KEY UPDATE intentos = 0, bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 15 MINUTE)')
+                    ->execute([':id' => $cuentaId]);
+                $pdo->prepare('INSERT INTO cuentas_alumno_audit (alumno_id, cuenta_id, actor, accion, detalle) VALUES (:a, :c, :actor, :accion, :detalle)')
+                    ->execute([':a' => (int)$s['alumno_id'], ':c' => $cuentaId, ':actor' => 'alumno', ':accion' => 'cambio_contrasena_bloqueado', ':detalle' => '5 intentos fallidos']);
+                responder_error('Demasiados intentos. Espera 15 minutos o pide ayuda a tu maestro.', 429);
+            }
+            $pdo->prepare('INSERT INTO cuentas_alumno_cambio_intentos (cuenta_id, intentos, bloqueado_hasta) VALUES (:id, :n, NULL) ON DUPLICATE KEY UPDATE intentos = :n2, bloqueado_hasta = NULL')
+                ->execute([':id' => $cuentaId, ':n' => $fallos, ':n2' => $fallos]);
+            responder_error('Tu contraseña actual no es correcta. Revísala e inténtalo de nuevo.', 401);
+        }
+        $pdo->beginTransaction();
+        $pdo->prepare('UPDATE cuentas_alumno SET contrasena_hash = :h, sesion_version = sesion_version + 1 WHERE id = :id')
+            ->execute([':h' => hash('sha256', $nueva), ':id' => $cuentaId]);
+        $pdo->prepare('DELETE FROM cuentas_alumno_cambio_intentos WHERE cuenta_id = :id')->execute([':id' => $cuentaId]);
+        $pdo->prepare('INSERT INTO cuentas_alumno_audit (alumno_id, cuenta_id, actor, accion, detalle) VALUES (:a, :c, :actor, :accion, :detalle)')
+            ->execute([':a' => (int)$s['alumno_id'], ':c' => $cuentaId, ':actor' => 'alumno', ':accion' => 'cambio_contrasena', ':detalle' => 'Sesiones de otros dispositivos invalidadas']);
+        $pdo->commit();
+        $nuevaVersion = (int)$cuenta['sesion_version'] + 1;
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        responder_error('No se pudo cambiar tu contraseña. Inténtalo de nuevo.', 500);
+    }
+    sesion_iniciar();
+    session_regenerate_id(true);
+    $_SESSION['alumno_sesion_version'] = $nuevaVersion;
+    session_write_close();
+    responder_json(['ok' => true, 'mensaje' => 'Tu contraseña se cambió. Úsala la próxima vez que entres. Las sesiones en otros dispositivos se cerraron.']);
+}
+
 /* Una acción pública o de alumno con el método equivocado se rechaza
    aquí, con 405, antes del control de sesión de maestro: si no, un
    GET a «entrar» (que solo acepta POST) devolvería un error de sesión
@@ -914,7 +1041,8 @@ if ($accion === 'roster' || $accion === 'registrar'
     || $accion === 'hoy' || $accion === 'registrar_asistencia'
     || $accion === 'companeros' || $accion === 'resumen_asistencia'
     || $accion === 'historial_asistencia' || $accion === 'horario_dia'
-    || $accion === 'subir_foto' || $accion === 'quitar_foto') {
+    || $accion === 'subir_foto' || $accion === 'quitar_foto'
+    || $accion === 'mi_cuenta' || $accion === 'cambiar_contrasena') {
     responder_error('Esa acción no acepta este método.', 405);
 }
 
@@ -1268,7 +1396,7 @@ if ($accion === 'restaurar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
            maestro ya la escribió (o la generó en el frente) y el
            frente la muestra una sola vez. */
         $hash = hash('sha256', $contrasena);
-        $pdo->prepare('UPDATE cuentas_alumno SET contrasena_hash = :h WHERE id = :id')
+        $pdo->prepare('UPDATE cuentas_alumno SET contrasena_hash = :h, sesion_version = sesion_version + 1 WHERE id = :id')
             ->execute([':h' => $hash, ':id' => $id]);
     } catch (Exception $e) {
         responder_error('No se pudo restaurar la contraseña.', 500);

@@ -102,6 +102,7 @@ if (mb_strlen($usuario) > 120 || strlen($contrasena) > 200) {
 
 try {
     $pdo = db();
+    alumno_sesion_version_asegurar_($pdo);
 } catch (Exception $e) {
     responder_error('No se pudo conectar con la base de datos.', 500);
 }
@@ -255,7 +256,7 @@ if (!$docente) {
 try {
     $stmt = $pdo->prepare(
         'SELECT ca.id, ca.alumno_id, ca.correo, ca.usuario, ca.contrasena_hash, '
-        . 'ca.estado, ca.activo, a.nombre, a.apellidos, a.nivel, a.grado, '
+        . 'ca.estado, ca.activo, ca.sesion_version, a.nombre, a.apellidos, a.nivel, a.grado, '
         . 'a.activo AS alumno_activo '
         . 'FROM cuentas_alumno ca '
         . 'JOIN alumnos a ON a.id = ca.alumno_id '
@@ -301,6 +302,7 @@ $_SESSION['alumno_id'] = (int)$cuenta['alumno_id'];
 $_SESSION['alumno_nombre'] = $cuenta['apellidos'] . ' ' . $cuenta['nombre'];
 $_SESSION['alumno_nivel'] = $cuenta['nivel'];
 $_SESSION['alumno_grado'] = $cuenta['grado'];
+$_SESSION['alumno_sesion_version'] = (int)($cuenta['sesion_version'] ?? 0);
 session_write_close();
 responder_json([
     'ok' => true,

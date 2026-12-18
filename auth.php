@@ -140,9 +140,60 @@ function vista_previa_datos_($pdo) {
    la vista previa del maestro (si está activa) o la sesión real
    del alumno. Devuelve null si no hay ninguna. La clave
    vista_previa distingue el modo solo lectura. */
+/* Fase 64: versión de sesión del alumno. Al cambiar/restaurar su
+   contraseña se incrementa cuentas_alumno.sesion_version; las
+   sesiones de otros dispositivos conservan la versión anterior y
+   dejan de ser válidas en su siguiente petición. Columna aditiva. */
+function alumno_sesion_version_asegurar_($pdo) {
+    static $listo = false;
+    if ($listo || $pdo === null || !($pdo instanceof PDO)) return;
+    try {
+        $cols = $pdo->query('SHOW COLUMNS FROM cuentas_alumno LIKE "sesion_version"')->fetchAll();
+        if (!count($cols)) {
+            $pdo->exec('ALTER TABLE cuentas_alumno ADD COLUMN sesion_version INT UNSIGNED NOT NULL DEFAULT 0');
+        }
+        $listo = true;
+    } catch (Exception $e) {
+        /* Tabla aún inexistente o sin permiso: no romper la sesión. */
+    }
+}
+function alumno_sesion_version_valida_($pdo) {
+    if ($pdo === null || !($pdo instanceof PDO)) return true;
+    sesion_iniciar();
+    if (empty($_SESSION['alumno_id'])) { session_write_close(); return false; }
+    $alumnoId = (int)$_SESSION['alumno_id'];
+    $versionSesion = isset($_SESSION['alumno_sesion_version'])
+        ? (int)$_SESSION['alumno_sesion_version'] : null;
+    session_write_close();
+    try {
+        alumno_sesion_version_asegurar_($pdo);
+        $stmt = $pdo->prepare('SELECT sesion_version FROM cuentas_alumno WHERE alumno_id = :id LIMIT 1');
+        $stmt->execute([':id' => $alumnoId]);
+        $f = $stmt->fetch();
+        if (!$f) return true; /* Sin cuenta: lo revisa cada acción. */
+        $versionActual = (int)$f['sesion_version'];
+        if ($versionSesion === null && $versionActual === 0) {
+            sesion_iniciar(); $_SESSION['alumno_sesion_version'] = 0; session_write_close();
+            return true;
+        }
+        if ($versionSesion !== $versionActual) {
+            sesion_iniciar();
+            unset($_SESSION['alumno_id'], $_SESSION['alumno_nombre'],
+                  $_SESSION['alumno_nivel'], $_SESSION['alumno_grado'],
+                  $_SESSION['alumno_sesion_version']);
+            session_write_close();
+            return false;
+        }
+    } catch (Exception $e) {
+        return true; /* Un fallo de lectura nunca expulsa al alumno. */
+    }
+    return true;
+}
+
 function sesion_alumno_efectiva_($pdo) {
     $previa = vista_previa_datos_($pdo);
     if ($previa !== null) return $previa;
+    if (!alumno_sesion_version_valida_($pdo)) return null;
     sesion_alumno_refrescar_($pdo);
     sesion_iniciar();
     if (empty($_SESSION['alumno_id'])) {

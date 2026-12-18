@@ -4,7 +4,7 @@ Sistema web de gestión escolar del **Centro Escolar Veracruz**, creado por el
 **Ing. Josué Hernández Loyo**. Panel docente y portal del alumno en
 PHP/MySQL, sin frameworks: PHP 8, JavaScript y CSS propios.
 
-Versión actual: **v3.2.83** (en vivo, recursos `?v=83`).
+Versión en vivo: **v3.2.84** (recursos `?v=84`), Fase 64 configuración del alumno #5+#6 publicada.
 
 ## Estado reciente
 
@@ -21,8 +21,8 @@ Versión actual: **v3.2.83** (en vivo, recursos `?v=83`).
   Josué ya agregó la llave en el `config.php` del servidor (nunca en este
   repo); queda pendiente su chequeo entrando como `josuehl2` →
   Bóvedas de alumnos para confirmar la activación.
-- Issues abiertos: [#1 Expediente del alumno](https://github.com/josue5793/gestion-escolar-/issues/1)
-  y [#2 Analizar y optimizar el dashboard del profesor](https://github.com/josue5793/gestion-escolar-/issues/2).
+- **Fase 64 — v3.2.84 publicada** (17 dic 2026): configuración del alumno y cambio de contraseña (#5+#6), con vista previa protegida, límite de intentos, auditoría sin secretos e invalidación de sesiones en otros dispositivos.
+- Issues abiertos: #1 Expediente, #2 dashboard profesor, #3 repo reconstruible, #4 límite login y #7 API Android. #5/#6 cerrados con Fase 64.
 - Documentación por fase en [`docs/`](docs/README.md).
 
 ## Qué hace
