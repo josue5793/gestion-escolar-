@@ -3908,3 +3908,11 @@ a:focus-visible,
 .bov-acepto{background:#fff8e1;border:1px solid #e3c878;border-radius:8px;padding:10px 12px}
 .bov-adm-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--borde,#dde5dd);flex-wrap:wrap}
 @media (max-width:720px){.bov-adm-fila{flex-direction:column;align-items:flex-start}}
+
+/* Issue #5: zona de configuración del alumno */
+.alu-config-tarjeta{margin-top:16px;padding:16px}
+.alu-config-tarjeta h3{margin:0 0 10px}
+.alu-config-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--borde,#dde5dd);flex-wrap:wrap}
+.alu-config-fila:last-child{border-bottom:0}
+.alu-config-etiqueta{font-weight:700}
+.alu-config-valor{word-break:break-all}

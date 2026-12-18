@@ -70,6 +70,15 @@
      momento (en curso/próxima/terminada) y su marca de hoy (Fase 28).
    - subir_foto           (POST multipart): sube SU foto (Fase 28).
    - quitar_foto          (POST): quita SU foto (Fase 28).
+   - mi_cuenta            (GET): datos de SU cuenta para la zona de
+     configuración (issue #5): nombre, nivel, grado, correo, usuario,
+     estado y foto. Solo lectura; nunca el hash. El alumno sale de la
+     sesión, nunca de un parámetro del cliente.
+   - cambiar_contrasena   (POST): {actual, nueva, confirmar} → cambia
+     SU contraseña (base del issue #6, dentro de la zona de
+     configuración del issue #5). Exige la actual, mínimo 6 caracteres
+     y el mismo hash SHA-256 del resto del sistema. En vista previa
+     responde 403, como toda escritura del alumno.
    Con sesión de maestro (exigir_login(), cualquier maestro):
    - listar               (GET): pendientes + cuentas (con datos del
      alumno). Nunca devuelve el hash.
@@ -904,6 +913,107 @@ if ($accion === 'quitar_foto' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     responder_json(['ok' => true, 'foto' => null]);
 }
 
+/* ==================== mi_cuenta (GET, sesión de alumno) ==================== */
+/* Issue #5 (zona de configuración del alumno): datos de SU cuenta en
+   solo lectura. El alumno_id sale SIEMPRE de la sesión (alu_exigir_),
+   nunca de un parámetro del cliente, así que nadie puede pedir la
+   cuenta de otro. No se selecciona contrasena_hash. En vista previa
+   el maestro puede leerla (es lectura), igual que el resto del panel;
+   si el alumno previsualizado no tiene cuenta, se devuelve su ficha
+   con correo/usuario en null y tiene_cuenta=false. */
+if ($accion === 'mi_cuenta' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $s = alu_exigir_();
+    try {
+        $alumno = alu_alumno_para_sesion_($pdo, $s);
+        if (!$alumno) {
+            responder_error('Tu cuenta ya no está en la lista de alumnos. Pídele a tu maestro que la revise.', 403);
+        }
+        $stmt = $pdo->prepare(
+            'SELECT id, correo, usuario, estado, activo, foto, creado_en
+             FROM cuentas_alumno WHERE alumno_id = :a LIMIT 1'
+        );
+        $stmt->execute([':a' => $s['alumno_id']]);
+        $cuenta = $stmt->fetch();
+    } catch (Exception $e) {
+        responder_error('No se pudieron cargar los datos de tu cuenta.', 500);
+    }
+    responder_json([
+        'ok' => true,
+        'nombre_mostrar' => $alumno['nombre'] . ' ' . $alumno['apellidos'],
+        'nombre_pila' => $alumno['nombre'],
+        'apellidos_pila' => $alumno['apellidos'],
+        'nivel' => $alumno['nivel'],
+        'grado' => $alumno['grado'],
+        'tiene_cuenta' => $cuenta !== false,
+        'correo' => $cuenta ? $cuenta['correo'] : null,
+        'usuario' => $cuenta ? $cuenta['usuario'] : null,
+        'estado' => $cuenta ? $cuenta['estado'] : null,
+        'activo' => $cuenta ? (int)$cuenta['activo'] : null,
+        'foto' => ($cuenta && !empty($cuenta['foto']))
+            ? foto_url_('alumno', (int)$cuenta['id']) : null,
+        'creado_en' => $cuenta ? $cuenta['creado_en'] : null,
+        'vista_previa' => !empty($s['vista_previa']),
+    ]);
+}
+
+/* ==================== cambiar_contrasena (POST, sesión de alumno) ==================== */
+/* Issue #5/#6: el alumno cambia SU contraseña desde su zona de
+   configuración. La cuenta sale de la sesión, nunca de un id del
+   cliente. Se exige la contraseña actual (hash_equals, como en
+   `entrar`), la nueva cumple la regla de siempre (mínimo 6
+   caracteres) y se guarda con el mismo SHA-256 del resto del
+   sistema (decisión de Josué: facilidad para el alumno). La sesión
+   actual sigue abierta; la nueva contraseña aplica al siguiente
+   inicio de sesión, en web y en la app (misma tabla). En vista
+   previa se bloquea como toda escritura del alumno. */
+if ($accion === 'cambiar_contrasena' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $s = alu_exigir_();
+    bloquear_si_vista_previa_('cambiar la contraseña del alumno');
+    $datos = alu_leer_json();
+    $actual = (string)($datos['actual'] ?? '');
+    $nueva = (string)($datos['nueva'] ?? '');
+    $confirmar = (string)($datos['confirmar'] ?? '');
+    if ($actual === '' || $nueva === '' || $confirmar === '') {
+        responder_error('Escribe tu contraseña actual y la nueva (dos veces).', 400);
+    }
+    if (strlen($nueva) < 6) {
+        responder_error('La contraseña nueva debe tener al menos 6 caracteres.', 400);
+    }
+    if ($nueva !== $confirmar) {
+        responder_error('La contraseña nueva y su confirmación no coinciden.', 400);
+    }
+    if ($nueva === $actual) {
+        responder_error('La contraseña nueva es igual a la actual. Elige otra.', 400);
+    }
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT id, contrasena_hash, estado, activo
+             FROM cuentas_alumno WHERE alumno_id = :a LIMIT 1'
+        );
+        $stmt->execute([':a' => $s['alumno_id']]);
+        $cuenta = $stmt->fetch();
+    } catch (Exception $e) {
+        responder_error('No se pudo revisar tu cuenta. Inténtalo de nuevo.', 500);
+    }
+    if (!$cuenta) {
+        responder_error('Tu cuenta no existe. Pídele a tu maestro que la revise.', 404);
+    }
+    if ((string)$cuenta['estado'] !== 'aprobado' || (int)$cuenta['activo'] !== 1) {
+        responder_error('Tu cuenta no está activa. Pídele a tu maestro que la revise.', 403);
+    }
+    if (!hash_equals(strtolower((string)$cuenta['contrasena_hash']), hash('sha256', $actual))) {
+        responder_error('Tu contraseña actual no es correcta. Revísala e inténtalo de nuevo.', 401);
+    }
+    try {
+        $pdo->prepare('UPDATE cuentas_alumno SET contrasena_hash = :h WHERE id = :id')
+            ->execute([':h' => hash('sha256', $nueva), ':id' => (int)$cuenta['id']]);
+    } catch (Exception $e) {
+        responder_error('No se pudo cambiar tu contraseña. Inténtalo de nuevo.', 500);
+    }
+    responder_json(['ok' => true,
+        'mensaje' => 'Tu contraseña se cambió. Úsala la próxima vez que entres.']);
+}
+
 /* Una acción pública o de alumno con el método equivocado se rechaza
    aquí, con 405, antes del control de sesión de maestro: si no, un
    GET a «entrar» (que solo acepta POST) devolvería un error de sesión
@@ -914,7 +1024,8 @@ if ($accion === 'roster' || $accion === 'registrar'
     || $accion === 'hoy' || $accion === 'registrar_asistencia'
     || $accion === 'companeros' || $accion === 'resumen_asistencia'
     || $accion === 'historial_asistencia' || $accion === 'horario_dia'
-    || $accion === 'subir_foto' || $accion === 'quitar_foto') {
+    || $accion === 'subir_foto' || $accion === 'quitar_foto'
+    || $accion === 'mi_cuenta' || $accion === 'cambiar_contrasena') {
     responder_error('Esa acción no acepta este método.', 405);
 }
 

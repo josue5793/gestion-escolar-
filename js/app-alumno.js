@@ -785,7 +785,7 @@ function aluSalir() {
 /* Fase 37: la sección que está abierta ahora (para avisar al salir
    del chat grupal). Empieza en 'inicio'. */
 var aluSeccionActual_ = 'inicio';
-var ALU_SECCIONES = ['inicio', 'calendario', 'asistencia', 'companeros', 'archivos', 'mensajes', 'chat-grupal', 'tareas', 'boveda'];
+var ALU_SECCIONES = ['inicio', 'calendario', 'asistencia', 'companeros', 'archivos', 'mensajes', 'chat-grupal', 'tareas', 'boveda', 'configuracion'];
 function aluIrSeccion_(sec) {
   if (ALU_SECCIONES.indexOf(sec) === -1) sec = 'inicio';
   /* Fase 37: al salir del chat se avisa al servidor (chat_salir) para
@@ -828,6 +828,94 @@ function aluIrSeccion_(sec) {
   /* Fase 63: la bóveda recarga cada vez que se abre (datos frescos,
      secretos solo en memoria de la pestaña). */
   if (sec === 'boveda' && typeof bovAluAbrir_ === 'function') bovAluAbrir_();
+  /* Issue #5: la configuración recarga los datos de la cuenta cada
+     vez que se abre (siempre frescos desde la sesión) y limpia el
+     formulario de contraseña. */
+  if (sec === 'configuracion') aluCargarConfiguracion_();
+}
+
+/* ---------------- Configuración del alumno (issue #5) ----------------
+   Zona de configuración: datos de SU cuenta en solo lectura
+   (accion=mi_cuenta) y cambio de su contraseña
+   (accion=cambiar_contrasena, base del issue #6). El servidor toma
+   al alumno de la sesión; aquí nunca se manda ningún id. En vista
+   previa se ve la zona pero el servidor bloquea el cambio. */
+function aluCargarConfiguracion_() {
+  var datos = document.getElementById('alu-config-datos');
+  var estado = document.getElementById('alu-config-estado');
+  ['alu-config-actual', 'alu-config-nueva', 'alu-config-confirmar'].forEach(function(id) {
+    var campo = document.getElementById(id);
+    if (campo) campo.value = '';
+  });
+  if (estado) estado.textContent = '';
+  if (datos) datos.innerHTML = '<p class="desc">Cargando los datos de tu cuenta…</p>';
+  aluFetch_('mi_cuenta', {})
+    .then(function(res) { aluRenderConfiguracion_(res); })
+    .catch(function(err) {
+      if (typeof aluCalSesionExpirada_ === 'function' && aluCalSesionExpirada_(err)) return;
+      if (datos) datos.innerHTML = '<p class="desc">No se pudieron cargar los datos de tu cuenta: '
+        + escaparHtml(err.message) + '</p>';
+    });
+}
+function aluRenderConfiguracion_(res) {
+  var datos = document.getElementById('alu-config-datos');
+  if (!datos) return;
+  function fila(etiqueta, valor) {
+    return '<div class="alu-config-fila"><span class="alu-config-etiqueta">'
+      + escaparHtml(etiqueta) + '</span><span class="alu-config-valor">'
+      + escaparHtml(valor) + '</span></div>';
+  }
+  var html = fila('Nombre', res.nombre_mostrar || '')
+    + fila('Grupo', ((res.nivel || '') + ' · ' + (res.grado || '')).trim());
+  if (res.tiene_cuenta) {
+    html += fila('Correo', res.correo || 'Sin correo')
+      + fila('Usuario', res.usuario || 'Sin usuario')
+      + fila('Estado de la cuenta',
+          (res.estado === 'aprobado' ? 'Aprobada' : 'Pendiente de aprobación')
+          + (res.activo === 1 ? '' : ' · Desactivada'));
+  } else {
+    html += '<p class="desc">Este alumno todavía no tiene cuenta de acceso.</p>';
+  }
+  datos.innerHTML = html;
+}
+function aluCambiarContrasena_(boton) {
+  var estado = document.getElementById('alu-config-estado');
+  function val(id) {
+    var campo = document.getElementById(id);
+    return campo ? campo.value : '';
+  }
+  var actual = val('alu-config-actual');
+  var nueva = val('alu-config-nueva');
+  var confirmar = val('alu-config-confirmar');
+  function error(msg) { if (estado) estado.textContent = msg; }
+  if (!actual || !nueva || !confirmar) {
+    error('Escribe tu contraseña actual y la nueva (dos veces).');
+    return;
+  }
+  if (nueva.length < 6) {
+    error('La contraseña nueva debe tener al menos 6 caracteres.');
+    return;
+  }
+  if (nueva !== confirmar) {
+    error('La contraseña nueva y su confirmación no coinciden.');
+    return;
+  }
+  error('');
+  aluFetch_('cambiar_contrasena', {
+    method: 'POST',
+    body: { actual: actual, nueva: nueva, confirmar: confirmar },
+    boton: boton
+  }).then(function(res) {
+    ['alu-config-actual', 'alu-config-nueva', 'alu-config-confirmar'].forEach(function(id) {
+      var campo = document.getElementById(id);
+      if (campo) campo.value = '';
+    });
+    if (estado) estado.textContent = res.mensaje
+      || 'Tu contraseña se cambió. Úsala la próxima vez que entres.';
+  }).catch(function(err) {
+    if (typeof aluCalSesionExpirada_ === 'function' && aluCalSesionExpirada_(err)) return;
+    error(err.message);
+  });
 }
 
 /* ---------------- Compañeros de clase (Fase 25) ----------------

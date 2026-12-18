@@ -458,6 +458,9 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
                (la visibilidad la ajusta bovAjustarVisibilidadAlumno_ y
                el servidor valida el nivel de todos modos). -->
           <button type="button" class="alu-nav-btn" id="alu-nav-boveda" style="display:none;" onclick="aluIrSeccion_('boveda')"><i class="bi bi-safe2-fill"></i> Mi bóveda</button>
+          <!-- Issue #5: zona de configuración del alumno (datos de su
+               cuenta en solo lectura y cambio de contraseña). -->
+          <button type="button" class="alu-nav-btn" id="alu-nav-configuracion" onclick="aluIrSeccion_('configuracion')"><i class="bi bi-gear-fill"></i> Configuración</button>
         </nav>
         <!-- Tarjeta del usuario: su foto (o sus iniciales si no tiene)
              y su grupo; desde aquí cambia su foto. Fase 37: la foto va
@@ -753,6 +756,41 @@ $VERSION_COMPLETA = $VERSION_SITIO . '.' . $VERSION_RECURSOS;
               <button type="button" class="btn-alumno-sec" onclick="bovAluCancelar_()">Cancelar</button>
             </div>
             <p class="desc" id="bov-alu-estado"></p>
+          </form>
+        </section>
+        <!-- Configuración del alumno (issue #5): datos de su cuenta en
+             solo lectura y cambio de su contraseña (base del issue
+             #6). Los datos llegan de api/cuentas-alumno.php?accion=
+             mi_cuenta, siempre desde la sesión; la foto se sigue
+             cambiando desde la tarjeta del usuario en la barra
+             lateral. En vista previa el formulario se ve pero el
+             servidor bloquea el cambio (403). -->
+        <section class="alu-seccion" id="alu-seccion-configuracion" style="display:none;">
+          <h2 class="alu-cal-titulo">Configuración</h2>
+          <p class="desc">Los datos de tu cuenta y tu contraseña. Solo tú puedes ver esta información.</p>
+          <div class="card alu-config-tarjeta">
+            <h3>Mi cuenta</h3>
+            <div id="alu-config-datos"><p class="desc">Cargando los datos de tu cuenta…</p></div>
+            <p class="desc">Tu foto se cambia desde tu tarjeta, en el menú de la izquierda. Si tu correo o tu usuario están mal, pídele a tu maestro que los corrija.</p>
+          </div>
+          <form class="card alu-config-tarjeta" id="alu-config-formulario" onsubmit="event.preventDefault(); aluCambiarContrasena_(document.getElementById('alu-config-guardar'));">
+            <h3>Cambiar mi contraseña</h3>
+            <div class="alu-campo">
+              <label for="alu-config-actual">Contraseña actual</label>
+              <input type="password" id="alu-config-actual" autocomplete="current-password">
+            </div>
+            <div class="alu-campo">
+              <label for="alu-config-nueva">Contraseña nueva (mínimo 6 caracteres)</label>
+              <input type="password" id="alu-config-nueva" autocomplete="new-password">
+            </div>
+            <div class="alu-campo">
+              <label for="alu-config-confirmar">Repite la contraseña nueva</label>
+              <input type="password" id="alu-config-confirmar" autocomplete="new-password">
+            </div>
+            <div class="msg-lectura-acciones">
+              <button type="submit" class="btn-alumno" id="alu-config-guardar">Cambiar contraseña</button>
+            </div>
+            <div id="alu-config-estado" class="estado-msg alumno-estado"></div>
           </form>
         </section>
         </div>
